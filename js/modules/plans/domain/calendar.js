@@ -1,5 +1,7 @@
+// Planlogik (rein): Planwochen, Stufen, Verzögerung, Verschiebungen, Tagesaufgaben, Kalender.
 import { monday, addDays, diffDays, weekday } from '../../../core/dates.js';
-export const SKIP = Symbol('skip'); // delays() liefert unter diesem Schlüssel die entfallenen Einheiten mit
+export const SKIP = Symbol('skip');   // delays() liefert unter diesem Schlüssel die entfallenen/verschobenen Einheiten mit
+export const MOVED = Symbol('moved'); // delays() liefert unter diesem Schlüssel auf andere Tage verschobene Einheiten mit
 export const weekNo = (plan, date) => Math.floor(diffDays(monday(plan.startDate), date) / 7) + 1;
 export const totalWeeks = plan => plan.phases.reduce((s, p) => s + p.durationWeeks, 0);
 export function phaseAt(plan, wk) {
@@ -7,14 +9,20 @@ export function phaseAt(plan, wk) {
   for (const phase of plan.phases) { if (wk >= start && wk < start + phase.durationWeeks) return { phase, start }; start += phase.durationWeeks; }
   return null;
 }
-// Verzögerung je Reihe und entfallene Einheiten aus bestätigten Anpassungen.
+// Verzögerung je Reihe, entfallene und verschobene Einheiten aus bestätigten Anpassungen.
 export function delays(adapt, planId) {
-  const d = {}, skip = new Set();
+  const d = {}, skip = new Set(), moved = [];
   for (const a of adapt) if (a.planId === planId && a.status === 'accepted') for (const e of a.effects || []) {
     if (e.type === 'delay_steps') d[e.trackId] = Math.max(0, (d[e.trackId] || 0) + e.delta);
     if (e.type === 'skip_session') skip.add(`${e.fromDate}|${e.refKey}`);
+    if (e.type === 'move_session' && e.fromDate && e.toDate && e.refKey) {
+      skip.add(`${e.fromDate}|${e.refKey}`);
+      const prevIdx = moved.findIndex(m => m.toDate === e.fromDate && m.refKey === e.refKey);
+      if (prevIdx >= 0) moved.splice(prevIdx, 1);
+      moved.push({ fromDate: e.fromDate, toDate: e.toDate, refKey: e.refKey, optional: !!e.optional });
+    }
   }
-  d[SKIP] = skip; return d;
+  d[SKIP] = skip; d[MOVED] = moved; return d;
 }
 // Tatsächliche Stufe: geplante Stufe der Woche minus Verzögerung, nie unter der ersten.
 export function effStep(t, wk, dl = {}) {
@@ -28,9 +36,36 @@ export function resolve(plan, ref, wk, dl = {}) {
 }
 export function sessionsOn(plan, date, dl = {}) {
   const wk = weekNo(plan, date), ph = wk >= 1 && phaseAt(plan, wk), sch = ph && plan.schedule.find(s => s.phaseId === ph.phase.id);
-  if (!sch) return [];
-  return sch.days.filter(d => d.weekday === weekday(date) && !dl[SKIP]?.has(`${date}|${d.ref.kind}:${d.ref.id}`))
-    .map(d => ({ date, week: wk, phase: ph.phase, optional: !!d.optional, refKey: `${d.ref.kind}:${d.ref.id}`, ...resolve(plan, d.ref, wk, dl) }));
+  const out = [];
+  if (sch) {
+    for (const d of sch.days) {
+      if (d.weekday !== weekday(date) || dl[SKIP]?.has(`${date}|${d.ref.kind}:${d.ref.id}`)) continue;
+      out.push({ date, week: wk, phase: ph.phase, optional: !!d.optional, refKey: `${d.ref.kind}:${d.ref.id}`, ...resolve(plan, d.ref, wk, dl) });
+    }
+  }
+  for (const m of dl[MOVED] || []) {
+    if (m.toDate !== date) continue;
+    const [kind, id] = m.refKey.split(':');
+    const effWk = Math.max(1, wk >= 1 ? wk : weekNo(plan, m.fromDate));
+    const effPh = phaseAt(plan, effWk)?.phase || plan.phases[0];
+    const resolved = resolve(plan, { kind, id }, effWk, dl);
+    if (resolved.workout) out.push({ date, week: effWk, phase: effPh, optional: !!m.optional, movedFrom: m.fromDate, refKey: m.refKey, ...resolved });
+  }
+  return out;
+}
+// Terminvorschläge anhand der optionalen Alltagsroutine (F2). Rein, liefert die nächsten Tage sortiert nach Eignung.
+export function suggestDays(routine, fromDate, days = 7, blockedDates = new Set()) {
+  const out = [];
+  for (let i = 0; i < days; i++) {
+    const d = addDays(fromDate, i), wd = weekday(d), rd = routine?.days?.[wd] || {};
+    const status = rd.status || 'normal';
+    const windows = (rd.windows || []).filter(w => w.from && w.to).map(w => `${w.from}–${w.to}`);
+    const busy = blockedDates.has(d);
+    const score = status === 'no_training' ? 0 : status === 'rest' ? 1 : (busy ? 2 : windows.length ? 4 : 3);
+    const reason = status === 'no_training' ? 'Kein Training laut Routine' : status === 'rest' ? 'Bevorzugter Ruhetag' : windows.length ? `Frei: ${windows.join(', ')}` : busy ? 'Schon belegt' : 'Frei';
+    out.push({ date: d, weekday: wd, score, windows, reason });
+  }
+  return out.sort((a, b) => b.score - a.score || (a.date < b.date ? -1 : 1));
 }
 export function planNowText(plan, today) {
   const wk = weekNo(plan, today), ph = wk >= 1 && phaseAt(plan, wk);

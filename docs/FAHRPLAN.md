@@ -1,5 +1,7 @@
 # MoveHub – Fahrplan: Modulumbau, Security, Apps-Seite
 
+> Historie der Phasen. Das **aktuell Offene** steht in `docs/BACKLOG.md`.
+
 Grundlage: die verbindliche Leitlinie (gespeichert) und der Auftrag Apps-Seite. Reihenfolge laut Vorgabe: **Modulumbau → Security → Apps-Seite**. Jede Phase endet mit grünen Tests, eigenem ZIP-Stand und einer Freigabe von dir („Weiter“).
 
 Zwei Dinge bleiben in allen Phasen unverändert: **Nutzerdaten und Datenbank (Version 2)** sowie Aussehen und Navigation, bis die Apps-Seite an der Reihe ist.
@@ -16,6 +18,24 @@ Zwei Dinge bleiben in allen Phasen unverändert: **Nutzerdaten und Datenbank (Ve
 | **A1** | Apps-Seite, Daten: jede App bekommt Säule und Integrationsstatus, bestehende Apps und Kategorien werden verlustfrei zugeordnet | offen |
 | **A2** | Apps-Seite, Oberfläche: dunkle Seite, vier Säulenkarten, Kartenaufbau, Symmetrie, responsiv, ehrlicher Integrationsstatus | offen |
 | **A3** | Logos und Abnahme: echte Logos einbinden (siehe unten), Checkliste aus Abschnitt 12 des Auftrags, Tests, Doku | offen, braucht deine Dateien |
+
+## Ergänzung: Datenprinzip und Qualität der KI-Planung
+
+**Grundsatz (verbindlich):** So wenig Daten wie möglich dauerhaft speichern, aber so viele relevante Informationen wie nötig für eine gute und sichere Trainingsplanung nutzen. Dauerhafte Speicherung in MoveHub und temporäre Bereitstellung für eine KI-Anfrage sind getrennt zu betrachten. Der Bericht entsteht nur für die Anfrage und wird nicht gespeichert (die Zwischenablage ausgenommen).
+
+| Anforderung | Stand 1.2.5 |
+|---|---|
+| Temporär alles Nötige bereitstellen | Teilweise: Profil, Ziele, Routine, Gewohnheiten, Plan, Protokoll, Gewicht und Planänderungen gehen in den Bericht. Es fehlen strukturierte Angaben zu Leistungsniveau, Trainingserfahrung, Bestleistungen und weiteren Sportarten (z. B. Radfahren). Erholung wird nicht erfasst |
+| Zusammenfassen statt Rohdaten | **Lücke:** Das Protokoll geht als Einzelzeilen der letzten 8 Wochen in den Bericht. Kennzahlen (Wochenvolumen, Erfüllungsquote, Belastungsverteilung, Stufenstand, Gewichtstrend) werden nicht berechnet. GPS-Rohdaten werden nie gespeichert oder übergeben |
+| Keine unnötige Dauerspeicherung | Erfüllt: Der Bericht wird nicht gespeichert, die Originaldaten bleiben in den Quell-Apps |
+| Transparenz und Kontrolle | Weitgehend erfüllt: Vorschau des vollständigen Berichts, Abschnitte abwählbar, Hinweis auf Gesundheitsangaben und Anbieter. Lücke: Einzelfelder (z. B. nur die gesundheitlichen Hinweise) sind nicht einzeln abwählbar. Optionale Datenquellen gibt es noch nicht (Regel für später: nur mit Berechtigung und Information, standardmäßig aus) |
+| Qualität, keine erfundenen Daten, Unsicherheiten | Teilweise: Der Standard-Prompt verbietet erfundene Angaben und verlangt flexible Planung bei Lücken. Die KI wird noch nicht aufgefordert, Annahmen und Unsicherheiten im Plan zu nennen |
+
+**Vorgeschlagene Phase K (KI-Kontext), nach Freigabe:**
+- **K1:** Kennzahlen-Zusammenfassung statt Einzelprotokoll: Wochenvolumen, Erfüllungsquote, Belastungsverteilung, Stufenstand je Reihe, Ausfälle mit Gründen, Beschwerden und Krankheit (Datum und Anzahl), Tennis je Woche, Gewichtstrend. Das Einzelprotokoll bleibt als abwählbarer Abschnitt, standardmäßig aus.
+- **K2:** Profil um optionale Felder ergänzen: aktuelles Leistungsniveau und Bestleistungen, Trainingserfahrung, weitere Sportarten (Radfahren u. a.). Nur im Profil gespeichert, wenn du sie einträgst.
+- **K3:** Prompt: Die KI nennt Annahmen und Unsicherheiten im Plan (Beschreibung und Änderungsprotokoll). Der Bericht zeigt eine Übersicht „Das wird übertragen“ mit Anzahl und Zeitraum je Abschnitt, damit nachvollziehbar ist, was an den Anbieter geht.
+- **K4:** Regel für künftige Datenquellen (z. B. Health Connect): nur nach Freigabe, standardmäßig aus, mit Hinweis. Kein Code, nur Konvention.
 
 ## Security-Schritte im Überblick
 

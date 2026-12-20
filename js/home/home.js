@@ -3,7 +3,7 @@ import { today } from '../core/dates.js';
 import { statusCard } from './domain/home.js';
 import { todaySummary, dayScreen } from '../modules/plans/index.js';
 import { weightForm, developmentFor } from '../modules/progress/index.js';
-import { habitsDue, habitsToday, backupStatus } from '../modules/settings/index.js';
+import { habitsDue, habitsToday, backupStatus, getRoutine } from '../modules/settings/index.js';
 import { esc, kg } from '../core/format.js';
 import { listen } from '../core/events.js';
 const I = { plans: 'M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM3 10h18M8 2v4M16 2v4', apps: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z', prog: 'M4 20V10M10 20V4M16 20v-8M22 20H2', set: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 4v6M9 14v6', user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0' };
@@ -46,4 +46,4 @@ listen('click', 'home', e => {
 });
 
 // Detailansicht „Heute im Detail“: setzt Bausteine der Module zusammen.
-export const detailScreen = async () => dayScreen(await habitsToday(today()));
+export const detailScreen = async () => dayScreen(await habitsToday(today()), await getRoutine());

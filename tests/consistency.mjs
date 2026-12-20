@@ -12,4 +12,6 @@ ok('Service-Worker-Liste: alle Skripte enthalten', files.every(f => assets.inclu
 const v = readFileSync(join(ROOT, 'js/core/version.js'), 'utf8').match(/VERSION = '([^']+)'/)[1];
 ok(`Version ${v} in App und Service Worker gleich`, sw.includes(`movehub-${v}`));
 for (const f of ['manifest.webmanifest', 'schema/movehub-plan.schema.json', 'schema/movehub-backup.schema.json', 'examples/beispielplan-einstieg.json']) { try { JSON.parse(readFileSync(join(ROOT, f), 'utf8')); ok(`${f} ist gültiges JSON`, true); } catch (e) { ok(`${f} ist gültiges JSON`, false, e.message); } }
+import { execFileSync } from 'node:child_process';
+for (const [n, a] of [['Dateiliste in sw.js ist aktuell (tools/sync-sw.mjs)', 'tools/sync-sw.mjs'], ['docs/CODEMAP.md ist aktuell (tools/codemap.mjs)', 'tools/codemap.mjs']]) { let good = true; try { execFileSync('node', [join(ROOT, a), '--check'], { stdio: 'pipe' }); } catch { good = false; } ok(n, good, 'Siehe Hinweis des Werkzeugs'); }
 process.exit(bad ? 1 : 0);

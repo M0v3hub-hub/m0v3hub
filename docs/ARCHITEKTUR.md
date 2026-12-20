@@ -142,6 +142,10 @@ Das Importverhalten bei Problemen:
 - Alle persönlichen Daten bleiben in IndexedDB. Die Anwendung sendet keine Daten an Dritte und enthält keine Analyse- oder Trackingdienste.
 - Backup-Dateien enthalten persönliche Daten. Sie gehören nie in das Repository, und die Anleitung weist darauf hin.
 
+## 9b. Datenprinzip für KI-Anfragen
+
+Dauerhaft gespeichert wird nur, was MoveHub selbst braucht. Für eine KI-Anfrage darf und soll MoveHub dagegen alles temporär zusammenstellen, was für eine gute und sichere Planung nötig ist, möglichst als Zusammenfassung (Kennzahlen statt Rohdaten). Der Bericht wird nicht gespeichert. Der Nutzer sieht vor dem Kopieren genau, was übertragen wird. Fehlende Angaben werden nie erfunden, die KI nennt Annahmen und Unsicherheiten. Aktuelle Lücken und die geplante Phase K stehen in `docs/FAHRPLAN.md`.
+
 ## 9a. Herkunft von Daten (Konvention)
 
 Datensätze, die später aus externen Quellen kommen könnten (Gewicht, Protokolleinträge, Abhakungen), bekommen bei Bedarf ein optionales Feld `source` (z. B. `health-connect`) und, nur wenn nötig, `externalId`. **Ein fehlendes `source` bedeutet: manuell in MoveHub erfasst.** Dadurch ist keine Migration nötig, und externe Daten bleiben von eigenen unterscheidbar. Heute wird nichts davon gebraucht oder angelegt.

@@ -1,3 +1,4 @@
+// Planprüfung (rein): Pflichtfelder, Verweise, Plausibilitätshinweise. Meldungen sind für Nutzer gedacht.
 const ID = /^[a-z0-9][a-z0-9_-]{1,63}$/, DATE = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
 const TYPES = ['walk', 'run_walk', 'run', 'strength', 'mobility', 'tennis', 'other'];
 const TIMED = ['warmup', 'walk', 'jog', 'run', 'recovery', 'cooldown', 'rest'];

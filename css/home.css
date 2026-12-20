@@ -1,0 +1,14 @@
+/* Startseite „Übersicht“ (home) */
+.brand{display:flex;align-items:center;gap:12px;margin:4px 0}.logo{width:44px;height:44px;border-radius:12px;background:var(--navy);display:grid;place-items:center;flex:none}.logo svg{width:26px;height:26px}
+.brand b{font-family:var(--fh);font-size:1.3rem;display:block;line-height:1.1}.brand small{color:var(--mut);font-size:.84rem}
+.prof{margin-left:auto;width:48px;height:48px;display:grid;place-items:center;border-radius:12px;color:var(--ink);border:1px solid var(--line);background:var(--card)}.prof svg,.tile2 svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.motto{color:var(--mut);font-size:.84rem;margin:2px 0 16px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.tile2{display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-height:116px;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:20px;color:var(--ink);text-decoration:none}
+.tile2 i{width:40px;height:40px;border-radius:12px;background:var(--sec);display:grid;place-items:center}
+.tile2 b{font-family:var(--fh);font-size:1rem;display:block;line-height:1.2}.tile2 span{color:var(--mut);font-size:.84rem}
+.status{background:var(--navy);color:#fff;border:1px solid #2A3A4A;border-radius:22px;padding:18px;margin:0 0 20px}
+.status .lbl{display:flex;align-items:center;gap:8px;font-size:.76rem;letter-spacing:.05em;text-transform:uppercase;color:#B9C6D3}
+.status h2{color:#fff;font-size:1.25rem;margin:8px 0 4px}.status p{color:#D5DEE7;margin:0}
+.status .act{display:inline-flex;align-items:center;min-height:48px;padding:0 18px;margin-top:14px;border-radius:12px;background:#fff;color:#1A2B3C;font-weight:700;text-decoration:none}
+@media(min-width:900px){.tiles{grid-template-columns:repeat(4,1fr)}}

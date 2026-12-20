@@ -1,0 +1,17 @@
+{
+  "_hinweis": "Eigentümer je Datenspeicher. Wird von tests/boundaries.mjs und tools/codemap.mjs gelesen.",
+  "owner": {
+    "plans": "plans",
+    "sessionLogs": "plans",
+    "adaptationLog": "plans",
+    "apps": "apps",
+    "categories": "apps",
+    "weights": "progress",
+    "profile": "settings",
+    "settings": "settings",
+    "routine": "settings",
+    "habits": "settings",
+    "habitCompletions": "settings",
+    "meta": "core"
+  }
+}

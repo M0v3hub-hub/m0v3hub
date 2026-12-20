@@ -158,3 +158,27 @@ Diese Punkte ließen sich ohne echtes Android-Gerät und ohne HTTPS-Adresse nich
 - Ob Android eine App direkt startet, hängt von App und Gerät ab. Ohne sichere Startlinks öffnet MoveHub deren Store-Seite.
 - Der Browser kann lokale Daten bei Speichermangel löschen. Regelmäßige Sicherung bleibt nötig.
 - Der Beispielplan ist erfunden und keine persönliche Empfehlung.
+
+## 6. Ergänzung Backlog-Durchlauf (A1/A2, K1–K4, D2, F1–F5, D3)
+
+Datum: 20.12.2026 (Arbeitskopie `d:\movehubfiles\KI\movehub`).
+
+**Ausgeführte statische Prüfungen (PowerShell-Nachbildung von `boundaries.mjs`, `consistency.mjs`, `escaping.mjs`, `sync-sw.mjs`):**
+- `sw.js`: alle 40 Assets vorhanden, alle 31 JS-Dateien in exakter `sync-sw.mjs`-Reihenfolge enthalten
+- Modulgrenzen (R1–R6): **0 Verstöße**, Abhängigkeiten unverändert (`settings -> progress, apps | progress -> plans | plans -> apps, ai`), **0 Zyklen**
+- Escaping-Prüfung: **0 Fundstellen** bei 364 geprüften Einsetzstellen
+- Version `1.2.5` in `js/core/version.js` und `sw.js` unverändert und konsistent
+- Alle JSON-Dateien (`manifest.webmanifest`, `schema/*`, `examples/*`, `tests/modules.json`) gültig
+
+**Nicht ausgeführt (bitte lokal nachholen):**
+- `node tools/check.mjs` und `node tools/check.mjs --e2e` konnten auf diesem Rechner nicht laufen, da weder Node.js noch Python/Playwright installiert sind.
+- `tests/run.mjs` wurde um Unit-Tests für `A1`/`A2`, `K1`–`K4`, `D2`, `F2` und `F4` erweitert und muss nach Node.js-Installation ausgeführt werden.
+- `tests/e2e.py` prüft teilweise noch die frühere Kategorien-Verwaltung auf der Apps-Seite und sollte beim nächsten Browser-Testlauf an das Säulenmodell angepasst werden.
+- `tools/codemap.mjs` wurde in `docs/CODEMAP.md` manuell nachgeführt; bitte nach Node-Installation mit `node tools/codemap.mjs --check` bestätigen.
+
+### Ergänzung T1, T3 und O1–O6 (20.12.2026)
+
+- **T1:** `css/style.css` in modulare Dateien aufgeteilt (`css/{base,components,home,apps,plans,progress,settings,ai}.css`), über `@import` aus `css/style.css` geladen; `tools/sync-sw.mjs` sammelt jetzt automatisch alle `css/*.css`.
+- **T3:** `js/modules/settings/personal.js` in `routine.js` (Alltagsroutine) und `habits.js` (Gewohnheiten) aufgeteilt; `personal.js` bleibt als schlanke Fassade erhalten.
+- **O1–O6:** Laut Eigentümer abgeschlossen (`docs/BACKLOG.md` aktualisiert).
+- **A3:** Pausiert wegen Widerspruch zu `AGENTS.md` Regel 4 / Entscheidung `X1` (keine fremden Marken-Logos im öffentlichen Repository).

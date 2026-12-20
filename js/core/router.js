@@ -12,6 +12,7 @@ let screens = {};
 export const registerScreens = map => { screens = map; };
 export async function render() {
   const key = (location.hash.match(/^#\/(\w+)/) || [])[1] || 'heute', known = screens[key] ? key : 'heute', cur = NAV.some(n => n[0] === known) ? known : 'heute';
+  document.body.dataset.route = known;
   $('#nav').innerHTML = NAV.map(([k, l, d]) => `<a href="#/${k}" ${k === cur ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>${l}</a>`).join('');
   try { $('#view').innerHTML = await screens[known](); }
   catch (e) { $('#view').innerHTML = `<h1>Fehler</h1><div class="card"><p>Die Daten konnten nicht gelesen werden: ${esc(e.message)}</p></div>`; }

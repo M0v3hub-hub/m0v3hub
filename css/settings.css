@@ -1,0 +1,3 @@
+/* Modul Einstellungen & Gewohnheiten (settings) */
+.chip{min-width:44px;font-weight:600}.chip.on{background:var(--acc);color:var(--on);border-color:var(--acc)}
+.habit.done{opacity:.8;border-left:4px solid var(--acc)}

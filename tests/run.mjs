@@ -93,7 +93,7 @@ const hab = [nutri, w2], comp = [{ habitId: 'nutrition', date: mo }];
 const appsL = [{ id: 'fddb', name: 'FDDB' }, { id: 'nrc', name: 'Nike Run Club' }], routineObj = { days: { 1: { status: 'no_training', work: '8–16', windows: [] }, 3: { windows: [{ from: '18:00', to: '19:00' }] } }, preferredTimes: 'abends' };
 const full = buildPrompt('new', '', all, { ...dat, habitLines: habitPromptLines(hab, comp, [], appsL, '2026-02-12'), apps: appsL, routineText: routineText(routineObj), promptExtra: 'Bitte kurze Sätze.' });
 t('Prompt: fünf Ebenen in fester Reihenfolge', ['=== 1. STANDARD-REGELN', '=== 2. PERSÖNLICHE', '=== 3. DAUERHAFTE GEWOHNHEITEN', '=== 4. AKTUELLER FORTSCHRITT', '=== 5. AUFTRAG'].map(x => full.indexOf(x)).every((v, i, a) => v >= 0 && (i === 0 || v > a[i - 1])));
-t('Prompt: Standard-Version, Gewohnheiten getrennt vom Plan, Zusatzregeln', full.includes('Version 2.0') && full.includes('unabhängig vom Trainingsplan') && full.includes('Ernährung dokumentieren') && full.includes('Gewicht erfassen (Gewicht, Mo, Do') && full.includes('Bitte kurze Sätze.'));
+t('Prompt: Standard-Version, Gewohnheiten getrennt vom Plan, Zusatzregeln', full.includes('Version 2.1') && full.includes('unabhängig vom Trainingsplan') && full.includes('Ernährung dokumentieren') && full.includes('Gewicht erfassen (Gewicht, Mo, Do') && full.includes('Bitte kurze Sätze.'));
 t('Prompt: Alltagsroutine und App-Liste enthalten', full.includes('Mo: Training nicht möglich; Arbeit: 8–16') && full.includes('Mi: Trainingsfenster: 18:00–19:00') && full.includes('Bevorzugte Trainingszeiten: abends') && full.includes('nrc = Nike Run Club'));
 t('Prompt: ohne Routine und ohne Gewohnheiten fehlen diese Ebenen, nichts erfunden', (() => { const p = buildPrompt('new', '', all, dat); return !p.includes('ALLTAGSROUTINE') && !p.includes('=== 3.') && !p.includes('Arbeit:'); })());
 t('Prompt: Gewohnheiten abwählbar', !buildPrompt('new', '', { ...all, habits: false }, { ...dat, habitLines: habitPromptLines(hab, comp, [], appsL, '2026-02-12') }).includes('=== 3.') && !buildPrompt('new', '', { ...all, routine: false }, { ...dat, routineText: 'Bevorzugte Trainingszeiten: x' }).includes('ALLTAGSROUTINE'));
@@ -148,4 +148,64 @@ t('Bericht: Hinweis auf leeres Profil im Format', rp.includes('profile: immer ei
 t('Gesundheitsabschnitte sind markiert', ['profile', 'logs', 'weight'].every(k => HEALTH.includes(k)) && !HEALTH.includes('routine'));
 t('Icons: nur Bildformate ohne SVG', safeIcon('data:image/png;base64,iVBORw0KGgo=') && !safeIcon('data:image/svg+xml;base64,PHN2Zz4=') && !safeIcon('javascript:alert(1)') && !safeIcon('data:image/png;base64,AA" onerror="x'));
 t('Plan: durationMin muss eine Zahl sein (kein Text in der Anzeige)', validatePlan({ ...plan, workouts: [{ ...plan.workouts[0], durationMin: '30<b>' }, ...plan.workouts.slice(1)] }).errors.some(e => e.includes('durationMin')));
+
+// --- Apps-Säulenmodell (A1) ---
+import { PILLARS, normalizeApp, needsAppMigration, groupAppsByPillar, integrationLabel } from '../js/modules/apps/domain/pillars.js';
+const migApps = [
+  { id: 'nrc', categoryId: 'training', name: 'Nike Run Club', order: 0, launchUrl: null, fallbackUrl: 'https://play.google.com/store/apps/details?id=com.nike.plusgps' },
+  { id: 'fddb', categoryId: 'ernaehrung', name: 'FDDB', order: 1, launchUrl: null, fallbackUrl: null },
+  { id: 'health-connect', categoryId: 'gesundheit', name: 'Health Connect', order: 2, launchUrl: null, fallbackUrl: null },
+  { id: 'chatgpt', categoryId: 'ki', name: 'ChatGPT', order: 3, launchUrl: 'https://chatgpt.com', fallbackUrl: null },
+  { id: 'spotify', categoryId: 'audio', name: 'Spotify', order: 4, launchUrl: 'https://open.spotify.com', fallbackUrl: null },
+];
+t('Apps A1: Migration ordnet Säulen korrekt und lässt Health Connect/ChatGPT unzugeordnet', (() => {
+  const g = groupAppsByPillar(migApps);
+  return g.pillars.find(x => x.id === 'fitness').apps.length === 1 && g.pillars.find(x => x.id === 'nutrition').apps.length === 1 && g.pillars.find(x => x.id === 'motivation').apps.length === 1 && g.unassigned.length === 2;
+})());
+t('Apps A1: Migration ist idempotent und behält Integration „link“', (() => {
+  const m1 = normalizeApp(migApps[0]), m2 = normalizeApp(m1);
+  return needsAppMigration(migApps[0]) && !needsAppMigration(m1) && m1.pillar === m2.pillar && m1.integration === 'link' && PILLARS.length === 4;
+})());
+t('Apps A2: Integrationsstatus ist wahrheitsgemäß', integrationLabel(normalizeApp(migApps[0]), true) === 'Nur verlinkt' && integrationLabel(normalizeApp(migApps[1]), false) === 'Kein Link');
+
+// --- KI-Kontext (K1–K4, D2) ---
+import { DEFAULT_ON, FUTURE_SOURCES, summarizeLogs, summarizeWeights, transferOverview } from '../js/modules/ai/domain/report.js';
+t('K1: Einzelprotokoll ist standardmäßig aus', DEFAULT_ON.logs === true && DEFAULT_ON.logsRaw === false);
+t('K1: Zusammenfassung enthält Kennzahlen (Erfüllungsquote, Wochenvolumen, Belastung, Stufenstand, Beschwerden, Tennis)', (() => {
+  const s = summarizeLogs([L('2026-02-04', 't-runwalk', { effort: 'light', actualDurationMin: 30, pain: { present: true, location: 'Knie' } }), L('2026-02-06', 't-runwalk', { status: 'not_done', reason: 'illness', illness: true }), tennis], [{ name: 'Joggen', step: 1, total: 4, delay: 1 }], '2026-02-12', true);
+  return s.includes('Erfüllungsquote') && s.includes('30 Min') && s.includes('leicht: 1') && s.includes('Stufe 2/4') && s.includes('Knie') && s.includes('Tennis');
+})());
+t('K1: Ohne logsRaw erscheint kein Einzelprotokoll im Bericht', (() => {
+  const p = buildPrompt('review', '', { ...DEFAULT_ON }, { ...dat, logs: [L('2026-02-04', 't-runwalk', { effort: 'light', workoutId: 'w-rw-2', comment: 'Geheimnotiz' })] });
+  return p.includes('TRAININGSZUSAMMENFASSUNG') && !p.includes('Geheimnotiz') && !p.includes('TRAININGSPROTOKOLL');
+})());
+t('K2/D2: Optionale Profilfelder enthalten und Gesundheitshinweise abwählbar', (() => {
+  const pWith = buildPrompt('new', '', { ...DEFAULT_ON }, { ...dat, profile: { levelAndPbs: '5 km 30 Min', experience: '2 Jahre', otherSports: 'Radfahren', healthNotes: 'Knie links' } });
+  const pNoH = buildPrompt('new', '', { ...DEFAULT_ON, profileHealth: false }, { ...dat, profile: { healthNotes: 'Knie links' } });
+  return pWith.includes('5 km 30 Min') && pWith.includes('Radfahren') && pWith.includes('Knie links') && !pNoH.includes('Knie links');
+})());
+t('K3/K4: Übersicht „Das wird übertragen“ und Konvention künftiger Datenquellen', (() => {
+  const ov = transferOverview(DEFAULT_ON, dat);
+  return ov.some(x => x.key === 'logsRaw' && !x.included) && ov.some(x => x.key === 'logs' && x.included) && FUTURE_SOURCES.every(s => s.defaultOn === false && s.requiresConsent === true) && summarizeWeights([{ date: '2026-01-10', weightKg: 92 }, { date: '2026-02-10', weightKg: 90 }], '2026-02-12').includes('−'.replace('−', '-') + '2 kg');
+})());
+
+// --- Verschiebungen & Terminvorschläge (F2) ---
+import { suggestDays } from '../js/modules/plans/domain/calendar.js';
+t('F2: Verschobene Einheit erscheint am Zieltag statt am Ursprungstag', (() => {
+  const mv = delays([{ planId: plan.planId, status: 'accepted', effects: [{ type: 'move_session', fromDate: '2026-01-05', toDate: '2026-01-06', refKey: 'workout:w-str-1', optional: false }] }], plan.planId);
+  return sessionsOn(plan, '2026-01-05', mv).length === 0 && sessionsOn(plan, '2026-01-06', mv).some(s => s.workout.id === 'w-str-1' && s.movedFrom === '2026-01-05');
+})());
+t('F2: Terminvorschläge bevorzugen freie Zeitfenster vor Ruhetagen', (() => {
+  const s = suggestDays({ days: { 2: { status: 'no_training' }, 3: { status: 'normal', windows: [{ from: '18:00', to: '19:00' }] }, 4: { status: 'rest' } } }, '2026-01-06', 3);
+  return s[0].date === '2026-01-07' && s.at(-1).date === '2026-01-06';
+})());
+
+// --- Fortschritt: Zielentwicklung & Erkenntnisse (F4) ---
+import { goalProgress, insights } from '../js/modules/progress/domain/facts.js';
+t('F4: Zielentwicklung und Erkenntnisse nutzen nur echte Daten', (() => {
+  const gp = goalProgress(plan, [], '2026-01-07');
+  const ins = insights({ logs: [L('2026-02-04', 't-runwalk', { actualDurationMin: 25 }), L('2026-02-06', 't-runwalk', { actualDurationMin: 30 })], weights: [{ date: '2026-02-01', weightKg: 92 }, { date: '2026-02-10', weightKg: 91 }], today: '2026-02-12' });
+  return gp.length === plan.goals.length && ins.some(x => x.pillar === 'Fitness') && ins.some(x => x.pillar === 'Ernährung / Gewicht') && insights({ logs: [], weights: [], today: '2026-02-12' }).length === 0;
+})());
+
 console.log(fails ? `\n${fails} Test(s) fehlgeschlagen` : '\nAlle Tests bestanden'); process.exit(fails ? 1 : 0);

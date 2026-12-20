@@ -10,7 +10,7 @@
 import { readFileSync, readdirSync, statSync, writeFileSync, existsSync } from 'node:fs';
 import { join, dirname, normalize, relative } from 'node:path';
 const ROOT = new URL('..', import.meta.url).pathname, JS = join(ROOT, 'js');
-const OWNER = { plans: 'plans', sessionLogs: 'plans', adaptationLog: 'plans', apps: 'apps', categories: 'apps', weights: 'progress', profile: 'settings', settings: 'settings', routine: 'settings', habits: 'settings', habitCompletions: 'settings', meta: 'core' };
+const OWNER = JSON.parse(readFileSync(join(ROOT, 'tests/modules.json'), 'utf8')).owner;
 const modOf = r => r.startsWith('core/') ? 'core' : r.startsWith('modules/') ? r.split('/')[1] : r.startsWith('home/') ? 'home' : r === 'app.js' ? 'boot' : null;
 const isIndex = r => /^modules\/\w+\/index\.js$/.test(r);
 const files = []; (function walk(d) { for (const n of readdirSync(d)) { const p = join(d, n); statSync(p).isDirectory() ? walk(p) : n.endsWith('.js') && files.push(p); } })(JS);

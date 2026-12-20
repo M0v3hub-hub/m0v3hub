@@ -4,7 +4,7 @@ import { exportAll, checkBackup, restore, download } from '../../core/data/backu
 import { personalSections } from './personal.js';
 import { esc, num } from '../../core/format.js';
 import { VERSION } from '../../core/version.js';
-import { today } from '../../core/dates.js';
+import { today, addDays, fmt } from '../../core/dates.js';
 import { listen } from '../../core/events.js';
 const $ = s => document.querySelector(s);
 let ctx; export const initSettings = c => { ctx = c; };
@@ -17,14 +17,20 @@ export async function backupStatus() {
 
 export async function settingsScreen() {
   const p = await db.get('profile', 'main') || {}, s = await db.get('settings', 'main') || {}, last = await meta('lastBackupAt');
+  const raw = await db.exportRaw();
   const persisted = navigator.storage?.persisted ? await navigator.storage.persisted() : false;
   const f = (id, label, v, extra = '') => `<div><label for="${id}">${label}</label><input id="${id}" name="${id}" value="${esc(v)}" ${extra}></div>`;
+  const kv = (k, n) => `<div class="kv-row"><span>${k}</span><b>${n}</b></div>`;
+  const legacyCount = (raw.weightEntries?.length || 0) + (raw.dailyChecks?.length || 0);
   return `<h1>Einstellungen</h1>
-  <form class="card" data-form="profile"><h2>Persönliches Profil</h2><p class="mut">Bleibt auf diesem Gerät und fließt später in den Bericht für ChatGPT ein.</p>
+  <form class="card" data-form="profile"><h2>Persönliches Profil</h2><p class="mut">Bleibt auf diesem Gerät und fließt nur auf Wunsch in den Bericht für ChatGPT ein.</p>
   <div class="row">${f('ageYears', 'Alter', p.ageYears ?? '', 'type=number inputmode=numeric min=10 max=110')}${f('heightCm', 'Größe (cm)', p.heightCm ?? '', 'type=number inputmode=decimal min=100 max=250')}</div>
   <div class="row">${f('weightKg', 'Gewicht (kg)', p.weightKg ?? '', 'type=number inputmode=decimal step=0.1 min=30 max=400')}${f('sessionsPerWeek', 'Einheiten pro Woche', p.sessionsPerWeek ?? '', 'placeholder="z. B. 3–4"')}</div>
   <label for="goals">Ziele</label><textarea id="goals" name="goals">${esc(p.goals)}</textarea>
   <label for="background">Sportliche Ausgangssituation</label><textarea id="background" name="background">${esc(p.background)}</textarea>
+  <label for="levelAndPbs">Aktuelles Leistungsniveau und Bestleistungen (optional)</label><textarea id="levelAndPbs" name="levelAndPbs" placeholder="z. B. 5 km in 32 Min, 10 Liegestütze">${esc(p.levelAndPbs)}</textarea>
+  <label for="experience">Trainingserfahrung (optional)</label><input id="experience" name="experience" value="${esc(p.experience)}" placeholder="z. B. Wiedereinstieg nach Pause">
+  <label for="otherSports">Weitere Sportarten (optional)</label><input id="otherSports" name="otherSports" value="${esc(p.otherSports)}" placeholder="z. B. Radfahren, Tennis">
   <label for="healthNotes">Gesundheitlich relevante Trainingshinweise</label><textarea id="healthNotes" name="healthNotes">${esc(p.healthNotes)}</textarea>
   <label for="preferred">Bevorzugte Trainingsarten</label><input id="preferred" name="preferred" value="${esc(p.preferred)}">
   <label for="facilities">Vorhandene Trainingsmöglichkeiten</label><input id="facilities" name="facilities" value="${esc(p.facilities)}">
@@ -39,6 +45,13 @@ export async function settingsScreen() {
   <button class="btn" data-act="pick" type="button">Sicherung wiederherstellen</button>
   <input id="file" type="file" accept="application/json,.json" hidden>
   <button class="btn" type="submit">Erinnerung speichern</button></form>
+  <div class="card"><h2>Datenübersicht</h2><p class="mut">Alle Daten liegen ausschließlich lokal auf diesem Gerät.</p>
+  ${kv('Trainingspläne', raw.plans.length)}${kv('Trainingsprotokolle', raw.sessionLogs.length)}${kv('Planänderungen / Verschiebungen', raw.adaptationLog.length)}${kv('Gewichtseinträge', raw.weights.length)}${kv('Apps', raw.apps.length)}${kv('Gewohnheiten', raw.habits.length)}${kv('Gewohnheits-Abhakungen', raw.habitCompletions.length)}
+  ${legacyCount ? `<p class="mut">Altbestand aus Version 1 (unverändert aufbewahrt): ${legacyCount} Einträge.</p>` : ''}
+  <p class="mut">Einzelne Trainingsprotokolle löschst du unter „Fortschritt“ → Trainingsverlauf, einzelne Gewichtseinträge unter „Fortschritt“ → Gewicht.</p></div>
+  <details class="card"><summary><b>Alte Gewohnheits-Abhakungen bereinigen</b></summary><p class="mut">Entfernt nur Abhakungen älter als der gewählte Zeitraum. Empfehlung: vorher sichern. Bereinigung für Protokolle findest du unter „Pläne“, für Gewicht unter „Fortschritt“.</p>
+  <label for="stPrune">Behalten</label><select id="stPrune"><option value="180">Letzte 6 Monate</option><option value="365" selected>Letzte 12 Monate</option><option value="730">Letzte 24 Monate</option></select>
+  <button class="btn d" data-act="prune-habits" type="button">Ältere Abhakungen löschen</button></details>
   <div class="card"><h2>Speicher</h2><p class="mut">${persisted ? 'Der Browser schützt deine Daten vor automatischem Löschen.' : 'Der Browser kann Daten bei Speichermangel löschen. Sichere deshalb regelmäßig.'}</p>
   ${persisted ? '' : '<button class="btn" data-act="persist" type="button">Speicher schützen</button>'}</div>
   <div class="card"><h2>Information</h2><p class="mut">MoveHub ${VERSION}. Kein Ersatz für ärztliche Beratung. Bei Beschwerden Training abbrechen und ärztlich abklären lassen.</p></div>
@@ -54,7 +67,7 @@ listen('submit', 'settings', async e => {
   const form = e.target.closest('form'); if (!form?.dataset.form) return; e.preventDefault();
   const v = Object.fromEntries(new FormData(form));
   if (form.dataset.form === 'profile') {
-    await db.put('profile', { ...(await db.get('profile', 'main')), id: 'main', background: v.background.trim(), healthNotes: v.healthNotes.trim(), preferred: v.preferred.trim(), facilities: v.facilities.trim(), usedApps: v.usedApps.trim(), ageYears: num(v.ageYears), heightCm: num(v.heightCm), weightKg: num(v.weightKg), sessionsPerWeek: v.sessionsPerWeek.trim(), goals: v.goals.trim(), notes: v.notes.trim() });
+    await db.put('profile', { ...(await db.get('profile', 'main')), id: 'main', background: v.background.trim(), levelAndPbs: v.levelAndPbs.trim(), experience: v.experience.trim(), otherSports: v.otherSports.trim(), healthNotes: v.healthNotes.trim(), preferred: v.preferred.trim(), facilities: v.facilities.trim(), usedApps: v.usedApps.trim(), ageYears: num(v.ageYears), heightCm: num(v.heightCm), weightKg: num(v.weightKg), sessionsPerWeek: v.sessionsPerWeek.trim(), goals: v.goals.trim(), notes: v.notes.trim() });
     toast('Profil gespeichert');
   } else {
     const s = await db.get('settings', 'main') || { id: 'main' }, n = num(v.backupIntervalDays);
@@ -68,6 +81,14 @@ listen('click', 'settings', async e => {
     if (act === 'export') { await exportNow(); toast('Sicherung wurde heruntergeladen'); await render(); }
     if (act === 'pick') $('#file').click();
     if (act === 'persist') { toast((await navigator.storage.persist()) ? 'Speicher ist geschützt' : 'Der Browser hat den Schutz abgelehnt'); await render(); }
+    if (act === 'prune-habits') {
+      const days = Number($('#stPrune')?.value || 365), cutoff = addDays(today(), -days);
+      const old = (await db.all('habitCompletions')).filter(c => c.date < cutoff);
+      if (!old.length) return toast('Keine älteren Abhakungen vorhanden.');
+      if (!confirm(`${old.length} Abhakungen vor dem ${fmt(cutoff)} endgültig löschen?\nEmpfehlung: vorher eine Sicherung erstellen.`)) return;
+      for (const c of old) await db.del('habitCompletions', c.id);
+      toast(`${old.length} Abhakungen gelöscht`); await render();
+    }
     if (act === 'reset') {
       if (prompt('Alle lokalen Daten in MoveHub werden unwiderruflich gelöscht. Heruntergeladene Sicherungsdateien und die Zwischenablage bleiben bestehen und musst du selbst löschen. Zum Bestätigen LÖSCHEN eingeben:') !== 'LÖSCHEN') return toast('Nichts gelöscht');
       await db.replaceAll({}); await ctx.seed(); toast('Alle lokalen Daten wurden gelöscht'); await render();

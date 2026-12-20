@@ -1,8 +1,9 @@
+// Modul Fortschritt: Seite „Fortschritt“, Gewichtseinträge (Eigentümer), Diagramme, Meilensteine.
 import * as db from '../../core/data/db.js';
 import { today, addDays, diffDays, monday, fmt } from '../../core/dates.js';
 import { dailyWeights } from './domain/weights.js';
-import { developmentFacts } from './domain/facts.js';
-import { getLogs, getAdaptations, workoutNames } from '../plans/index.js';
+import { developmentFacts, goalProgress, insights } from './domain/facts.js';
+import { getLogs, getAdaptations, activePlanData, workoutNames } from '../plans/index.js';
 import { esc, kg } from '../../core/format.js';
 import { listen } from '../../core/events.js';
 const ST = { completed: 'Erledigt', partial: 'Teilweise', not_done: 'Nicht erledigt', aborted: 'Abgebrochen' };
@@ -40,23 +41,35 @@ export async function progressScreen() {
   const raw = await weights(), ws = dailyWeights(raw), d = today();
   const logs = (await getLogs()).sort((a, b) => a.date + a.loggedAt < b.date + b.loggedAt ? 1 : -1);
   const adapt = (await getAdaptations()).sort((a, b) => a.createdAt < b.createdAt ? 1 : -1);
-  const names = await workoutNames();
+  const names = await workoutNames(), plan = await activePlanData();
+  const goals = goalProgress(plan, logs, d), ins = insights({ logs, weights: ws, today: d });
   const wk = logs.filter(l => l.date > addDays(d, -7) && l.refKey !== 'extra:tennis'), ok = wk.filter(l => l.status === 'completed'), min = wk.reduce((s, l) => s + (l.status === 'completed' ? l.actualDurationMin ?? l.plannedDurationMin ?? 0 : l.status === 'partial' ? l.actualDurationMin ?? 0 : 0), 0);
   const done = logs.filter(l => l.status === 'completed').length;
   const wl = ws.length >= 2 ? `<p>Seit ${fmt(ws[0].date)}: ${ws.at(-1).weightKg - ws[0].weightKg > 0 ? '+' : ''}${kg(ws.at(-1).weightKg - ws[0].weightKg)} kg (${ws.length} Einträge)</p>` : '';
   return `<h1>Fortschritt</h1>
   <div class="card"><h2>Die letzten 7 Tage</h2><p>${ok.length} Einheiten erledigt · ${min} Minuten</p><p class="mut">Insgesamt erledigt: ${done}.</p></div>
+  <div class="card"><h2>Erkenntnisse &amp; Zusammenhänge</h2>${ins.length ? ins.map(x => `<div class="insight-row"><b>${esc(x.pillar)}</b><br><span class="mut">${esc(x.text)}</span></div>`).join('') : '<p class="mut">Sobald mehr Trainings- und Gewichtsdaten vorliegen, erscheinen hier datenbasierte Zusammenhänge.</p>'}<p class="mut">Hinweis: Gewohnheits-Abhakungen (z. B. Ernährung) werden im Modul Einstellungen gepflegt.</p></div>
+  ${goals.length ? `<div class="card"><h2>Zielentwicklung</h2>${goals.map(g => `<div class="kv-row"><span><b>${esc(g.title)}</b>${g.phases.length ? `<br><span class="mut">${esc(g.phases.join(', '))}</span>` : ''}</span><span>${esc(g.state)}</span></div>`).join('')}</div>` : ''}
   <div class="card"><h2>Trainingsminuten pro Woche</h2>${logs.length ? minutesChart(logs, d) : '<p class="mut">Noch keine Daten.</p>'}</div>
   ${ws.length >= 2 ? `<div class="card"><h2>Gewichtsverlauf</h2>${weightChart(ws)}</div>` : ''}
   <div class="card"><h2>Meilensteine</h2>${milestones(logs).map(m => `<p>✓ ${esc(m)}</p>`).join('') || '<p class="mut">Der erste Meilenstein ist die erste erledigte Einheit.</p>'}</div>
   <div class="card"><h2>Gewicht</h2>${wl}<p class="mut">Im Diagramm zählt je Tag der letzte Eintrag. Alle Einträge bleiben gespeichert.</p>${weightForm()}${raw.length ? raw.slice(-8).reverse().map(w => `<div class="h"><span>${fmt(w.date)}${w.time ? ' ' + w.time : ''}${w.comment ? '<br><span class="mut">' + esc(w.comment) + '</span>' : ''}</span><span><b>${kg(w.weightKg)} kg</b> <button class="mini" data-h="wdel" data-id="${esc(w.id)}" aria-label="Eintrag löschen">✕</button></span></div>`).join('') : '<p class="mut">Noch kein Gewicht eingetragen.</p>'}</div>
-  <div class="card"><h2>Trainingsverlauf</h2>${logs.length ? logs.slice(0, 20).map(l => `<p><b>${fmt(l.date)}</b> · ${esc(l.refKey === 'extra:tennis' ? 'Tennis' : names[l.workoutId] || l.workoutId)}<br><span class="mut">${ST[l.status]}${l.effort ? ' · ' + EF[l.effort] : ''}${l.actualDurationMin ? ' · ' + l.actualDurationMin + ' Min' : ''}${l.pain?.present ? ' · Beschwerden' : ''}${l.illness ? ' · krank' : ''}${l.comment ? '<br>' + esc(l.comment) : ''}</span></p>`).join('') : '<p class="mut">Noch keine Einheiten dokumentiert.</p>'}</div>
+  <details class="card"><summary><b>Alte Gewichtseinträge bereinigen</b></summary><p class="mut">Entfernt nur Gewichtseinträge älter als der gewählte Zeitraum. Empfehlung: vorher sichern.</p><label for="hPrune">Behalten</label><select id="hPrune"><option value="180">Letzte 6 Monate</option><option value="365" selected>Letzte 12 Monate</option><option value="730">Letzte 24 Monate</option></select><button class="btn d" data-h="prune-weights">Ältere Gewichtseinträge löschen</button></details>
+  <div class="card"><h2>Trainingsverlauf</h2>${logs.length ? logs.slice(0, 20).map(l => `<div class="h" style="padding:6px 0;border-top:1px solid var(--line)"><span><b>${fmt(l.date)}</b> · ${esc(l.refKey === 'extra:tennis' ? 'Tennis' : names[l.workoutId] || l.workoutId)}<br><span class="mut">${ST[l.status]}${l.effort ? ' · ' + EF[l.effort] : ''}${l.actualDurationMin ? ' · ' + l.actualDurationMin + ' Min' : ''}${l.pain?.present ? ' · Beschwerden' : ''}${l.illness ? ' · krank' : ''}${l.comment ? '<br>' + esc(l.comment) : ''}</span></span><button class="mini" data-action="plans.delLog" data-id="${esc(l.id)}" aria-label="Protokolleintrag löschen">✕</button></div>`).join('') : '<p class="mut">Noch keine Einheiten dokumentiert.</p>'}</div>
   <div class="card"><h2>Planänderungen</h2>${adapt.length ? adapt.slice(0, 15).map(a => `<p><b>${AS[a.status]}</b> · ${fmt(a.createdAt.slice(0, 10))}<br><span class="mut">${esc(a.reason)}</span></p>`).join('') : '<p class="mut">Bisher gab es keine Vorschläge. Der Plan läuft wie geplant.</p>'}</div>`;
 }
 listen('click', 'progress', async e => {
   const el = e.target.closest('[data-h]'); if (!el || !ctx) return;
   try {
     if (el.dataset.h === 'wdel') { if (!confirm('Diesen Gewichtseintrag löschen?')) return; await db.del('weights', el.dataset.id); }
+    if (el.dataset.h === 'prune-weights') {
+      const days = Number(document.getElementById('hPrune')?.value || 365), cutoff = addDays(today(), -days);
+      const old = (await db.all('weights')).filter(w => w.date < cutoff);
+      if (!old.length) return ctx.toast('Keine älteren Gewichtseinträge vorhanden.');
+      if (!confirm(`${old.length} Gewichtseinträge vor dem ${fmt(cutoff)} endgültig löschen?\nEmpfehlung: vorher sichern.`)) return;
+      for (const w of old) await db.del('weights', w.id);
+      ctx.toast(`${old.length} Gewichtseinträge gelöscht`);
+    }
     await ctx.render();
   } catch (err) { ctx.toast(`Fehlgeschlagen: ${err.message}`); }
 });

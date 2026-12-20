@@ -1,3 +1,3 @@
 // Öffentliche Schnittstelle des Moduls Trainingspläne.
-export { plansScreen, dayScreen, initTraining as initPlans, todaySummary, getLogs, getAdaptations, workoutNames, aiContext } from './training.js';
+export { plansScreen, dayScreen, initTraining as initPlans, todaySummary, getLogs, getAdaptations, activePlanData, workoutNames, aiContext } from './training.js';
 export { validatePlan } from './domain/validate.js';
