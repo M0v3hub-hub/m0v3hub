@@ -35,7 +35,7 @@ export async function habitsToday(d) {
 // ---------- Einstellungen ----------
 const habitCard = (h, apps) => {
   const s = h.schedule || {}, app = apps.find(a => a.id === h.linkedAppId), sel = d => (s.weekdays || []).includes(d);
-  return `<div class="card"><div class="h"><h2>${esc(h.name)}</h2><button class="mini wide" data-p="toggle" data-id="${esc(h.id)}" aria-pressed="${!!h.active}">${h.active ? 'Aktiv' : 'Aus'}</button></div>
+  return `<div class="card settings-habit-card"><div class="h"><h2>${esc(h.name)}</h2><button class="mini wide" data-p="toggle" data-id="${esc(h.id)}" aria-pressed="${!!h.active}">${h.active ? 'Aktiv' : 'Aus'}</button></div>
   <p class="mut">${esc(h.category)} · ${esc(scheduleText(h))}${app ? ' · App: ' + esc(app.name) : ''}</p>
   ${s.type === 'weekdays' ? `<p class="mut">${h.kind === 'weight' ? 'Wiegetage' : 'Tage'} wählen:</p><div class="bar" role="group" aria-label="Wochentage">${WD.map((n, i) => `<button class="mini chip ${sel(i + 1) ? 'on' : ''}" data-p="day" data-id="${esc(h.id)}" data-d="${i + 1}" aria-pressed="${sel(i + 1)}">${n}</button>`).join('')}</div><button class="btn" data-p="cleardays" data-id="${esc(h.id)}">Alle Tage abwählen</button>` : ''}
   <details><summary>Bearbeiten</summary><form data-p-form="habit" data-id="${esc(h.id)}">
@@ -49,8 +49,8 @@ const habitCard = (h, apps) => {
 };
 export async function habitsSection() {
   const hs = (await db.all('habits')).sort((a, b) => a.order - b.order), apps = await listApps();
-  return `<h2 class="sec">Gewohnheiten und tägliche Aufgaben</h2><p class="mut">Gelten unabhängig vom Trainingsplan.</p>${hs.map(h => habitCard(h, apps)).join('')}
-  <div class="card"><label>Neue Gewohnheit aus Vorlage<select id="tpl">${TEMPLATES.map((t, i) => `<option value="${i}">${t[0]}</option>`).join('')}</select></label><button class="btn" data-p="addtpl">Vorlage hinzufügen (zunächst aus)</button><button class="btn" data-p="addown">Eigene Gewohnheit anlegen</button></div>`;
+  return `<section class="settings-habits"><header class="settings-section-heading"><h2 class="sec">Gewohnheiten und tägliche Aufgaben</h2><p class="mut">Gelten unabhängig vom Trainingsplan.</p></header>${hs.map(h => habitCard(h, apps)).join('')}
+  <div class="card settings-habit-add"><label>Neue Gewohnheit aus Vorlage<select id="tpl">${TEMPLATES.map((t, i) => `<option value="${i}">${t[0]}</option>`).join('')}</select></label><button class="btn" data-p="addtpl">Vorlage hinzufügen (zunächst aus)</button><button class="btn" data-p="addown">Eigene Gewohnheit anlegen</button></div></section>`;
 }
 
 const newHabit = async (o) => { const hs = await db.all('habits'); await db.put('habits', { id: 'h-' + Date.now().toString(36), kind: 'check', active: false, reminder: null, linkedAppId: null, builtIn: false, order: hs.reduce((m, x) => Math.max(m, x.order), -1) + 1, ...o, schedule: { type: o.type || 'daily', weekdays: [], everyDays: 1, startDate: today() } }); };
