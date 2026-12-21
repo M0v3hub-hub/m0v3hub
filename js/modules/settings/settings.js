@@ -117,7 +117,7 @@ listen('change', 'settings', async e => {
     const when = c.exportedAt ? new Date(c.exportedAt).toLocaleString('de-DE') : 'unbekannt';
     if (!confirm(`Sicherung vom ${when}: ${c.plans} Pläne, ${c.logs} Protokolleinträge, ${c.weights} Gewichtswerte.\n\nAlle aktuellen Daten werden ersetzt. Fortfahren?`)) return;
     if (confirm('Den aktuellen Stand vorher als Datei sichern? (OK = ja, Abbrechen = nein)')) await exportNow();
-    await restore(b); ctx.applyAppearance((await db.get('settings', 'main'))?.appearance || 'system'); toast('Sicherung wiederhergestellt'); await render();
+    await restore(b); await removeHealthNotes(); await ctx.purgePlanHealthData?.(); ctx.applyAppearance((await db.get('settings', 'main'))?.appearance || 'system'); toast('Sicherung wiederhergestellt'); await render();
   } catch (err) { toast(err instanceof SyntaxError ? 'Die Datei ist kein gültiges JSON.' : err.message); }
   e.target.value = '';
 });
