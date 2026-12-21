@@ -42,6 +42,7 @@ export function routineText(r) {
     const t = [DAYSTATUS[x.status], x.work && `Arbeit: ${x.work}`, x.commitments && `Termine/Familie: ${x.commitments}`, w && `Trainingsfenster: ${w}`].filter(Boolean).join('; ');
     if (t) L.push(`${WD[i - 1]}: ${t}`);
   }
+  if (r.maxTrainingDurationMin) L.push(`Maximal gewünschte Trainingsdauer: ${r.maxTrainingDurationMin} Minuten.`);
   if (r.preferredTimes) L.push(`Bevorzugte Trainingszeiten: ${r.preferredTimes}`);
   if (r.flexible) L.push(`Flexible Zeitfenster: ${r.flexible}`);
   return L.join('\n');
