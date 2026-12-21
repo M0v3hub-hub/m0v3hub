@@ -34,7 +34,7 @@
 .progress-panel .chart{max-width:100%;color:currentColor}
 .progress-panel .ct{fill:currentColor;opacity:.85}
 .progress-panel input,.progress-panel textarea,.progress-panel select{background:#fff;color:#142334;border-color:rgba(20,35,52,.2);max-width:100%}
-.progress-panel .btn,.progress-panel .mini{min-height:44px}
+.progress-panel .btn,.progress-panel .mini{min-height:48px}
 .progress-motivation-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .progress-motivation .progress-inner{border-color:rgba(20,35,52,.2);background:rgba(255,255,255,.18)}
 .progress-motivation .progress-track{background:rgba(20,35,52,.18)}
