@@ -429,10 +429,20 @@ Die vollständige Liste aller Code- und Testdateien mit konkretem Änderungsinha
 
 ### Tatsächliche Testergebnisse
 
-- Status bei Dokumentationserstellung: **noch nicht ausgeführt / CI ausstehend**.
-- Die Logiktests enthalten neue Prüfungen, dass alte Schmerz-/Krankheitsfelder die Progressionsentscheidung nicht mehr beeinflussen und weder aus Profil, Plan, Protokoll noch Anpassungsdaten in den KI-Bericht gelangen.
-- Die Browserprüfungen enthalten neue Prüfungen für den Wegfall medizinischer Phasenfreigaben, den bereinigten Planimport, vier Bereichsflächen, exakte Bereichsfarben, Desktop-Zweispaltenlayout, mobilen horizontalen Überlauf und identische Farben bei gesetztem Dark-Theme.
-- Ergebnisse werden erst nach dem tatsächlichen GitHub-Actions-Lauf als bestanden dokumentiert.
+<badge color="success">Bestanden</badge> GitHub Actions „MoveHub Tests“, Lauf **#53**, Run-ID `50916047040`, getesteter Code-Commit `5ec36812ff5ce2784a2a9eca44f4c08dcc6ea478`.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Logik-Tests | Bestanden |
+| Modulgrenzen | Bestanden |
+| Konsistenz inkl. `docs/CODEMAP.md` | Bestanden |
+| Escaping | Bestanden |
+| Browser-E2E | Bestanden |
+| Gesamtergebnis `node tools/check.mjs --e2e` | **Alle Prüfungen bestanden** |
+
+Die Browserprüfung bestätigte die vier Bereichsflächen, exakte Säulenfarben, Desktop-Zweispaltenlayout, mobilen horizontalen Überlauf, unveränderte Farben im Dark Mode, entfernte medizinische Phasenfreigaben, bereinigte Planimporte, vorhandene Gewichtsdaten und die Entfernung alter Profilnotizen.
+
+Nach dem erfolgreichen Lauf wurde nur die Dokumentation um diese Ergebnisse ergänzt; der reine Dokumentations-Folgecommit wurde nicht separat erneut getestet.
 
 ### Noch offen
 
