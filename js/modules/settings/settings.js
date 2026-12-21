@@ -25,7 +25,7 @@ export async function settingsScreen() {
   return `<div class="settings-page"><header class="settings-heading"><h1>Einstellungen</h1><p class="mut">Profil, Alltag, Gewohnheiten und Datensicherheit an einem Ort.</p></header>
   <form class="card settings-card settings-profile" data-form="profile"><div class="settings-card-head"><h2>Persönliches Profil</h2><p class="mut">Bleibt auf diesem Gerät und fließt nur auf Wunsch in den Bericht für ChatGPT ein.</p></div>
   <div class="settings-profile-group"><h3>Stammdaten</h3><div class="row">${f('ageYears', 'Alter', p.ageYears ?? '', 'type=number inputmode=numeric min=10 max=110')}${f('heightCm', 'Größe (cm)', p.heightCm ?? '', 'type=number inputmode=decimal min=100 max=250')}</div>
-  <div class="row">${f('weightKg', 'Gewicht (kg)', p.weightKg ?? '', 'type=number inputmode=decimal step=0.1 min=30 max=400')}${f('sessionsPerWeek', 'Einheiten pro Woche', p.sessionsPerWeek ?? '', 'placeholder="z. B. 3–4"')}</div></div>
+  <div class="row">${f('weightKg', 'Ausgangsgewicht (kg)', p.weightKg ?? '', 'type=number inputmode=decimal step=0.1 min=30 max=400')}${f('sessionsPerWeek', 'Gewünschte Einheiten pro Woche', p.sessionsPerWeek ?? '', 'placeholder="z. B. 3–4"')}</div></div>
   <div class="settings-profile-group"><h3>Ziele und Trainingsprofil</h3><label for="goals">Ziele</label><textarea id="goals" name="goals">${esc(p.goals)}</textarea>
   <label for="background">Sportliche Ausgangssituation</label><textarea id="background" name="background">${esc(p.background)}</textarea>
   <label for="levelAndPbs">Aktuelles Leistungsniveau und Bestleistungen (optional)</label><textarea id="levelAndPbs" name="levelAndPbs" placeholder="z. B. 5 km in 32 Min, 10 Liegestütze">${esc(p.levelAndPbs)}</textarea>
