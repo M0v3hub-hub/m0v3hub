@@ -115,7 +115,7 @@ export function transferOverview(sec, d) {
   const recentWeights = weights.filter(x => x.date >= addDays(today, -84));
   const decidedAdapt = adapt.filter(x => x.status !== 'proposed').slice(-10);
   const fitnessApps = apps.filter(a => a.pillar === 'fitness');
-  const profileCount = [pr.ageYears, pr.heightCm, pr.sessionsPerWeek, pr.goals, pr.background, pr.experience, pr.otherSports, pr.preferred, pr.facilities, pr.usedApps, pr.notes].filter(Boolean).length;
+  const profileCount = [pr.ageYears, pr.heightCm, pr.sessionsPerWeek, pr.goals, pr.background, pr.experience, pr.otherSports, pr.preferred, pr.facilities, pr.usedApps].filter(Boolean).length;
   const items = [
     ['profile', 'Stammdaten und Trainingsprofil', `${profileCount} Profilfeld(er)`],
     ['performance', 'Aktueller Leistungsstand und Gewicht', `${pr.levelAndPbs ? 'Leistungsstand hinterlegt' : 'kein Leistungsstand'}; ${weights.at(-1) ? 'aktueller Gewichtseintrag vorhanden' : pr.weightKg ? 'nur Profil-Ausgangsgewicht vorhanden' : 'kein Gewichtseintrag'}`],
@@ -154,7 +154,6 @@ export function buildPrompt(kind, note, sec, d) {
       pr.preferred && `Bevorzugte Trainingsarten: ${pr.preferred}`,
       pr.facilities && `Trainingsmöglichkeiten: ${pr.facilities}`,
       pr.usedApps && `Verwendete Apps: ${pr.usedApps}`,
-      pr.notes && `Weitere Notizen: ${pr.notes}`,
     ]);
     P.push(`### PROFIL UND ZIELE\n${t || 'Keine Angaben hinterlegt.'}`);
   }
