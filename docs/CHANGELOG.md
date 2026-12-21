@@ -442,7 +442,7 @@ Die Funktionsdaten stammen ausschließlich aus bereits vorhandenen Speichern und
 - Neu: `progressSnapshot(date)` – aktive Planquote aus bis zum Stichtag fälligen Pflichteinheiten, inklusive bestehender Verschiebungen und bestätigter Anpassungen.
 - Neu: `completedPlanHistory()` – ausschließlich Pläne mit Status `completed`, inklusive gespeichertem Abschlusszeitpunkt.
 - Neu: `getHabitHistory()` – minimierter, rein lesender Snapshot bereits vorhandener Gewohnheits-Abhakungen.
-- Neu: Fortschrittschronik abgeschlossener Trainingseinheiten auf Basis des gespeicherten `loggedAt)-Zeitpunkts. Einträge ohne tatsächlichen Zeitstempel werden nicht mit einem erfundenen Zeitpunkt ergänzt.
+- Neu: Fortschrittschronik abgeschlossener Trainingseinheiten auf Basis des gespeicherten `loggedAt`-Zeitpunkts. Einträge ohne tatsächlichen Zeitstempel werden nicht mit einem erfundenen Zeitpunkt ergänzt.
 - Angepasst: Gesundheits- und Krankheitsdokumentation, medizinische Planfreigaben und deren KI-Übertragung vollständig entfernt.
 - Angepasst: Fortschrittsseite in vier farbige Säulen gegliedert.
 
@@ -463,7 +463,7 @@ Die Funktionsdaten stammen ausschließlich aus bereits vorhandenen Speichern und
 
 - Gewohnheitshistorie zeigt ausschließlich vorhandene Abhakungen. Wenn keine historischen Abhakungen gespeichert sind, wird kein Verlauf aus dem heutigen Aktiv-/Inaktiv-Status erfunden.
 - Die Health-Säule verwendet ausschließlich bereits gespeicherte Gewichtsdaten; es entsteht kein Gesundheits- oder medizinischer Score.
-- Der Abschlussverlauf zeigt nur Einheiten mit vorhandenem `loggedAt)-Zeitstempel; alte Einträge ohne diesen Zeitstempel erscheinen nicht in dieser Chronik.
+- Der Abschlussverlauf zeigt nur Einheiten mit vorhandenem `loggedAt`-Zeitstempel; alte Einträge ohne diesen Zeitstempel erscheinen nicht in dieser Chronik.
 - Die Gesamtzahl erledigter Einheiten zählt alle abgeschlossenen Protokolleinträge einschließlich manuell erfasstem Tennis. Die aktive Planquote zählt dagegen ausschließlich Pflichttermine des aktiven Plans.
 - Allgemeine Trainingsnotizen bleiben lokale Trainingsnotizen; sie werden nicht als Rohkommentar an ChatGPT übertragen. Freitext kann grundsätzlich beliebige Inhalte enthalten und wird nicht automatisch medizinisch interpretiert.
 - Android-/PWA-Gerätetest steht noch aus.
