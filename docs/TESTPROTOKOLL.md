@@ -409,3 +409,43 @@ Die Änderungen an Einstellungen und Apps-Seite waren im Repository enthalten, w
 
 ### Erwartetes Verhalten nach Veröffentlichung
 Nach erfolgreicher Veröffentlichung von Release 1.2.6 sollte MoveHub beim nächsten Online-Aufruf den neuen Service Worker erkennen und „Neue Version verfügbar“ anzeigen. Nach Antippen von „Jetzt aktualisieren“ wird der neue Cache aktiviert und die Anwendung neu geladen. Die vorhandenen persönlichen Daten bleiben in IndexedDB erhalten. Falls kein Hinweis erscheint, zuerst den Abschluss der GitHub-Pages-Veröffentlichung abwarten und MoveHub anschließend vollständig schließen und online erneut öffnen. App-Daten nicht löschen.
+
+## Fortschritt: Säulenlayout und Ausschluss von Gesundheitsdaten (21.12.2026)
+
+### Prüfziele
+
+- Aktiver Plan: Nur bis heute fällige Pflichttermine zählen; zukünftige Termine verändern den Nenner nicht. Verschiebungen und bestätigte Auslassungen werden über die bestehende Kalenderlogik berücksichtigt.
+- Gesamtzahl: Abgeschlossene Protokolleinträge werden gezählt; Tennis wird als abgeschlossene Aktivität mitgezählt.
+- Planhistorie: Nur Datensätze mit dem expliziten Status `completed` erscheinen.
+- Abschlusschronik: Nur tatsächliche `loggedAt`-Zeitstempel verwenden; fehlende Zeitstempel nicht schätzen.
+- Körperentwicklung: Nur bestehende Gewichtseinträge.
+- Ernährung/Gewohnheiten: Nur tatsächlich vorhandene Abhakungen; keine Rekonstruktion aus aktuellem Zustand, keine Kalorien-/Makro-/Qualitätsbewertung.
+- Datenschutz: Keine Schmerz-/Krankheitsfelder, Gesundheitsnotizen, medizinischen Phasenfreigaben oder entsprechenden KI-Berichtsabschnitte. Alte bekannte Felder aus Profil, Plänen, Trainingsprotokollen und Anpassungen werden beim Start entfernt.
+- Layout: Fitness oben volle Breite; Health und Nutrition nebeneinander am Desktop; Motivation unten volle Breite; auf schmalen Viewports vertikal gestapelt. Säulenfarben müssen in Light und Dark unverändert bleiben.
+
+### Geänderte Dateien
+
+Die vollständige Liste aller Code- und Testdateien mit konkretem Änderungsinhalt und Grund steht im Abschnitt „Fortschritt: Vier Bereiche und Ausschluss von Gesundheitsdaten“ in `docs/CHANGELOG.md`. Die dortige Liste umfasst `js/modules/progress/history.js`, `css/progress.css`, Plan-/Einstellungs-/KI-Schnittstellen, `js/app.js`, `tests/run.mjs` und `tests/e2e.py`; die Dokumentationsdateien `docs/CHANGELOG.md`, `docs/TESTPROTOKOLL.md` und `docs/CODEMAP.md` selbst sind ebenfalls geändert.
+
+### Tatsächliche Testergebnisse
+
+<badge color="success">Bestanden</badge> GitHub Actions „MoveHub Tests“, Lauf **#60**, Run-ID `50917571416`, Code-/Test-Commit `4ede2fd3edec13f4451ed79e34758614efaad162` (zusätzlich bestätigt: Lauf #53, Run-ID `50916047040`).
+
+| Prüfung | Ergebnis |
+|---|---|
+| Logik-Tests | Bestanden |
+| Modulgrenzen | Bestanden |
+| Konsistenz inkl. `docs/CODEMAP.md` | Bestanden |
+| Escaping | Bestanden |
+| Browser-E2E | Bestanden |
+| Gesamtergebnis `node tools/check.mjs --e2e` | **Alle Prüfungen bestanden** |
+
+Die Browserprüfung bestätigte die vier Bereichsflächen, exakte Säulenfarben, Desktop-Zweispaltenlayout, mobilen horizontalen Überlauf, unveränderte Farben im Dark Mode, entfernte medizinische Phasenfreigaben, bereinigte Planimporte, vorhandene Gewichtsdaten, die Entfernung alter Profilnotizen sowie die historische Gewohnheitsanzeige. Ein zusätzlicher Migrationstest prüft die Entfernung alter Schmerz-/Krankheitsfelder aus Plan, Protokoll und Anpassungsdaten. Der Read-only-Test vergleicht den gespeicherten Gewohnheitsbestand vor und nach dem Aufruf der Fortschrittsseite; er blieb unverändert.
+
+Nach dem erfolgreichen Lauf wurde nur die Dokumentation um diese Ergebnisse ergänzt; der reine Dokumentations-Folgecommit wurde nicht separat erneut getestet.
+
+### Noch offen
+
+- Sichtprüfung auf einem realen Android-Gerät; diese kann die automatisierte Chromium-Prüfung nicht ersetzen.
+- PWA-Update und tatsächliche Darstellung nach Veröffentlichung separat verifizieren.
+- Die nach Lauf #60 erfolgte reine Dokumentationsaktualisierung wurde nicht erneut ausgeführt.

@@ -1,9 +1,8 @@
 // Regelwerk: reine Funktion. Gleiche Eingabe liefert gleiche Vorschläge. Nichts wird still geändert.
 import { weekNo, effStep, delays, sessionsOn } from './calendar.js';
 import { addDays, fmt } from '../../../core/dates.js';
-const bad = l => l.pain?.present || l.illness;
 const EFN = { hard: 'anstrengend', very_hard: 'sehr anstrengend' };
-const why = l => l.illness ? 'fiel wegen Krankheit aus' : l.pain?.present ? 'ging mit Beschwerden einher' : EFN[l.effort] ? `war ${EFN[l.effort]}` : l.status === 'aborted' ? 'wurde abgebrochen' : l.status === 'partial' ? 'wurde nur teilweise geschafft' : 'wurde nicht geschafft';
+const why = l => EFN[l.effort] ? `war ${EFN[l.effort]}` : l.status === 'aborted' ? 'wurde abgebrochen' : l.status === 'partial' ? 'wurde nur teilweise geschafft' : 'wurde nicht geschafft';
 
 export function evaluate(plan, logs, adapt, today, now) {
   const out = [], mine = adapt.filter(a => a.planId === plan.planId), seen = new Set(mine.map(a => a.id)), dl = delays(adapt, plan.planId), wk = weekNo(plan, today);
@@ -15,7 +14,7 @@ export function evaluate(plan, logs, adapt, today, now) {
     const L = logs.filter(l => l.trackId === t.id).sort((a, b) => (a.date + a.loggedAt < b.date + b.loggedAt ? -1 : 1));
     if (!L.length) continue;
     const last = L[L.length - 1], eff = effStep(t, wk, dl), r = rule.repeat || {};
-    const problem = l => (r.efforts || []).includes(l.effort) || (r.statuses || []).includes(l.status) || (bad(l) && l.status !== 'completed');
+    const problem = l => (r.efforts || []).includes(l.effort) || (r.statuses || []).includes(l.status);
     let n = 0; for (let i = L.length - 1; i >= 0 && problem(L[i]); i--) n++;
     const rg = rule.regress;
     if (n > 0 && eff > 0) {
@@ -24,7 +23,7 @@ export function evaluate(plan, logs, adapt, today, now) {
       else push(`repeat|${t.id}|${last.id}`, rule.id, `Die letzte Einheit „${t.name}“ (${fmt(last.date)}) ${why(last)}. Wir wiederholen die Stufe, bevor es weitergeht.`, [{ type: 'delay_steps', trackId: t.id, delta: 1 }]);
     } else if (n === 0 && (dl[t.id] || 0) > 0 && rule.advance) {
       const adv = rule.advance, k = L.slice(-adv.minSessionsInRow);
-      const ok = k.length >= adv.minSessionsInRow && k.every(l => l.status === 'completed' && !bad(l) && (!l.effort || adv.allowedEfforts.includes(l.effort)));
+      const ok = k.length >= adv.minSessionsInRow && k.every(l => l.status === 'completed' && (!l.effort || adv.allowedEfforts.includes(l.effort)));
       const recent = mine.filter(a => a.status === 'accepted' && a.decidedAt >= addDays(today, -7) && a.effects.some(e => e.trackId === t.id && e.delta < 0)).length;
       if (ok && recent < lim) push(`advance|${t.id}|${last.id}`, rule.id, `${adv.minSessionsInRow} Einheiten „${t.name}“ in Folge waren gut verträglich. Du kannst wieder eine Stufe aufholen.`, [{ type: 'delay_steps', trackId: t.id, delta: -1 }]);
     }

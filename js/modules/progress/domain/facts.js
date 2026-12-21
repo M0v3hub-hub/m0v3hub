@@ -48,9 +48,6 @@ export function insights({ logs = [], weights = [], today }) {
   const tennis28 = logs.filter(l => l.refKey === 'extra:tennis' && l.date >= from28 && l.date <= today).length;
   if (tennis28) out.push({ pillar: 'Fitness', text: `Tennis in den letzten 4 Wochen: ${tennis28}× eingetragen.` });
 
-  const pain28 = logs.filter(l => l.date >= from28 && l.date <= today && (l.pain?.present || l.illness)).length;
-  if (pain28) out.push({ pillar: 'Gesundheit', text: `${pain28} Eintrag/Einträge mit Beschwerden oder Krankheit in den letzten 4 Wochen. Belastung konservativ halten und bei Bedarf ärztlich abklären lassen.` });
-
   const w28 = weights.filter(w => w.date >= from28 && w.date <= today).sort((a, b) => a.date < b.date ? -1 : 1);
   if (w28.length >= 2) {
     const d = Math.round((w28.at(-1).weightKg - w28[0].weightKg) * 10) / 10;

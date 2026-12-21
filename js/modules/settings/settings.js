@@ -7,7 +7,14 @@ import { VERSION } from '../../core/version.js';
 import { today, addDays, fmt } from '../../core/dates.js';
 import { listen } from '../../core/events.js';
 const $ = s => document.querySelector(s);
-let ctx; export const initSettings = c => { ctx = c; };
+let ctx; export const initSettings = c => { ctx = c; return removeHealthNotes(); };
+async function removeHealthNotes() {
+  const profile = await db.get('profile', 'main');
+  if (profile && (Object.hasOwn(profile, 'healthNotes') || Object.hasOwn(profile, 'notes'))) {
+    const clean = { ...profile }; delete clean.healthNotes; delete clean.notes;
+    await db.put('profile', clean);
+  }
+}
 const toast = m => ctx.toast(m), render = () => ctx.render();
 const meta = async k => (await db.get('meta', k))?.value;
 export async function backupStatus() {
@@ -33,11 +40,9 @@ export async function settingsScreen() {
   <label for="levelAndPbs">Aktuelles Leistungsniveau und Bestleistungen (optional)</label><textarea id="levelAndPbs" name="levelAndPbs" placeholder="z. B. 5 km in 32 Min, 10 Liegestütze">${esc(p.levelAndPbs)}</textarea>
   <label for="experience">Trainingserfahrung (optional)</label><input id="experience" name="experience" value="${esc(p.experience)}" placeholder="z. B. Wiedereinstieg nach Pause">
   <label for="otherSports">Weitere Sportarten (optional)</label><input id="otherSports" name="otherSports" value="${esc(p.otherSports)}" placeholder="z. B. Radfahren, Tennis">
-  <label for="healthNotes">Gesundheitlich relevante Trainingshinweise</label><textarea id="healthNotes" name="healthNotes">${esc(p.healthNotes)}</textarea>
   <label for="preferred">Bevorzugte Trainingsarten</label><input id="preferred" name="preferred" value="${esc(p.preferred)}">
   <label for="facilities">Vorhandene Trainingsmöglichkeiten</label><input id="facilities" name="facilities" value="${esc(p.facilities)}">
-  <label for="usedApps">Verwendete Fitness- und Gesundheits-Apps</label><input id="usedApps" name="usedApps" value="${esc(p.usedApps)}">
-  <label for="notes">Weitere Notizen</label><textarea id="notes" name="notes">${esc(p.notes)}</textarea>
+  <label for="usedApps">Verwendete Fitness-Apps</label><input id="usedApps" name="usedApps" value="${esc(p.usedApps)}">
   <button class="btn p">Profil speichern</button></div></form>
   <div class="settings-personal">${await personalSections()}</div>
   <form class="card settings-card settings-backup" data-form="settings"><div class="settings-card-head"><h2>Datensicherung</h2></div>
@@ -56,7 +61,7 @@ export async function settingsScreen() {
   <button class="btn d" data-act="prune-habits" type="button">Ältere Abhakungen löschen</button></details>
   <div class="card settings-card settings-storage"><h2>Speicher</h2><p class="mut">${persisted ? 'Der Browser schützt deine Daten vor automatischem Löschen.' : 'Der Browser kann Daten bei Speichermangel löschen. Sichere deshalb regelmäßig.'}</p>
   ${persisted ? '' : '<button class="btn" data-act="persist" type="button">Speicher schützen</button>'}</div>
-  <div class="card settings-card settings-info"><h2>Information</h2><p class="mut">MoveHub ${VERSION}. Kein Ersatz für ärztliche Beratung. Bei Beschwerden Training abbrechen und ärztlich abklären lassen.</p></div>
+  <div class="card settings-card settings-info"><h2>Information</h2><p class="mut">MoveHub ${VERSION}. Dein persönlicher Hub für Trainingsplanung und Fortschritt.</p></div>
   <details class="card settings-card settings-reset"><summary><b>Lokale Daten zurücksetzen</b></summary><p class="mut">Löscht alles in MoveHub auf diesem Gerät. Heruntergeladene Sicherungsdateien und die Zwischenablage bleiben bestehen. Vorher sichern.</p><button class="btn d" data-act="reset" type="button">Alles löschen</button></details></div>`;
 }
 
@@ -69,7 +74,7 @@ listen('submit', 'settings', async e => {
   const form = e.target.closest('form'); if (!form?.dataset.form) return; e.preventDefault();
   const v = Object.fromEntries(new FormData(form));
   if (form.dataset.form === 'profile') {
-    await db.put('profile', { ...(await db.get('profile', 'main')), id: 'main', background: v.background.trim(), levelAndPbs: v.levelAndPbs.trim(), experience: v.experience.trim(), otherSports: v.otherSports.trim(), healthNotes: v.healthNotes.trim(), preferred: v.preferred.trim(), facilities: v.facilities.trim(), usedApps: v.usedApps.trim(), ageYears: num(v.ageYears), heightCm: num(v.heightCm), weightKg: num(v.weightKg), sessionsPerWeek: v.sessionsPerWeek.trim(), goals: v.goals.trim(), notes: v.notes.trim() });
+    await db.put('profile', { ...(await db.get('profile', 'main')), id: 'main', background: v.background.trim(), levelAndPbs: v.levelAndPbs.trim(), experience: v.experience.trim(), otherSports: v.otherSports.trim(), preferred: v.preferred.trim(), facilities: v.facilities.trim(), usedApps: v.usedApps.trim(), ageYears: num(v.ageYears), heightCm: num(v.heightCm), weightKg: num(v.weightKg), sessionsPerWeek: v.sessionsPerWeek.trim(), goals: v.goals.trim() });
     toast('Profil gespeichert');
   } else {
     const s = await db.get('settings', 'main') || { id: 'main' }, n = num(v.backupIntervalDays);
@@ -112,7 +117,7 @@ listen('change', 'settings', async e => {
     const when = c.exportedAt ? new Date(c.exportedAt).toLocaleString('de-DE') : 'unbekannt';
     if (!confirm(`Sicherung vom ${when}: ${c.plans} Pläne, ${c.logs} Protokolleinträge, ${c.weights} Gewichtswerte.\n\nAlle aktuellen Daten werden ersetzt. Fortfahren?`)) return;
     if (confirm('Den aktuellen Stand vorher als Datei sichern? (OK = ja, Abbrechen = nein)')) await exportNow();
-    await restore(b); ctx.applyAppearance((await db.get('settings', 'main'))?.appearance || 'system'); toast('Sicherung wiederhergestellt'); await render();
+    await restore(b); await removeHealthNotes(); await ctx.purgePlanHealthData?.(); ctx.applyAppearance((await db.get('settings', 'main'))?.appearance || 'system'); toast('Sicherung wiederhergestellt'); await render();
   } catch (err) { toast(err instanceof SyntaxError ? 'Die Datei ist kein gültiges JSON.' : err.message); }
   e.target.value = '';
 });

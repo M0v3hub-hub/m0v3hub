@@ -97,3 +97,13 @@ async function markHabit(id, done) {
 }
 action('settings.habitDone', async el => { try { await markHabit(el.dataset.id, true); await ctx.render(); } catch (err) { ctx.toast(`Fehlgeschlagen: ${err.message}`); } });
 action('settings.habitUndo', async el => { try { await markHabit(el.dataset.id, false); await ctx.render(); } catch (err) { ctx.toast(`Fehlgeschlagen: ${err.message}`); } });
+
+// Lesender Zugriff für den Fortschrittsbereich: nur vorhandene Gewohnheiten und Abhakungen.
+export async function getHabitHistory() {
+  // Read-only, minimierter Snapshot: keine Beschreibungen, Erinnerungen oder Bearbeitungsdaten.
+  const [habits, completions] = await Promise.all([db.all('habits'), db.all('habitCompletions')]);
+  return {
+    habits: habits.map(({ id, name, category, kind }) => ({ id, name, category, kind })),
+    completions: completions.map(({ habitId, date, doneAt }) => ({ habitId, date, doneAt: doneAt || null })),
+  };
+}

@@ -82,8 +82,8 @@ Start (app.js)
 | `modules/plans/domain/calendar.js` | Planlogik (rein): Planwochen, Stufen, Verzögerung, Verschiebungen, Tagesaufgaben, Kalender. | `SKIP`, `MOVED`, `weekNo`, `totalWeeks`, `phaseAt`, `delays`, `effStep`, `resolve`, `sessionsOn`, `suggestDays`, `planNowText`, `logId`, `phaseDates` |
 | `modules/plans/domain/progression.js` | Regelwerk: reine Funktion. Gleiche Eingabe liefert gleiche Vorschläge. Nichts wird still geändert. | `evaluate` |
 | `modules/plans/domain/validate.js` | Planprüfung (rein): Pflichtfelder, Verweise, Plausibilitätshinweise. Meldungen sind für Nutzer gedacht. | `validatePlan` |
-| `modules/plans/index.js` | Öffentliche Schnittstelle des Moduls Trainingspläne. | `plansScreen`, `dayScreen`, `initPlans`, `todaySummary`, `getLogs`, `getAdaptations`, `activePlanData`, `workoutNames`, `aiContext`, `validatePlan` |
-| `modules/plans/training.js` | Modul Trainingspläne: Seite „Pläne“, Import, Verwaltung, Tagesansicht, Rückmeldung, Vorschläge. | `initTraining`, `plansScreen`, `dayScreen`, `todaySummary`, `getLogs`, `getAdaptations`, `activePlanData`, `workoutNames`, `aiContext` |
+| `modules/plans/index.js` | Öffentliche Schnittstelle des Moduls Trainingspläne. | `plansScreen`, `dayScreen`, `initPlans`, `todaySummary`, `getLogs`, `getAdaptations`, `activePlanData`, `workoutNames`, `aiContext`, `progressSnapshot`, `completedPlanHistory`, `purgeHealthData`, `validatePlan` |
+| `modules/plans/training.js` | Modul Trainingspläne: Seite „Pläne“, Import, Verwaltung, Tagesansicht, Rückmeldung, Vorschläge. | `initTraining`, `purgeHealthData`, `plansScreen`, `dayScreen`, `todaySummary`, `getLogs`, `getAdaptations`, `activePlanData`, `progressSnapshot`, `completedPlanHistory`, `workoutNames`, `aiContext` |
 
 **apps**
 
@@ -107,9 +107,9 @@ Start (app.js)
 | Datei | Zweck | Exporte |
 |---|---|---|
 | `modules/settings/domain/habits.js` | Dauerhafte Gewohnheiten: unabhängig vom Trainingsplan. | `WD`, `CATEGORIES`, `defaultHabits`, `TEMPLATES`, `isDue`, `isDone`, `scheduleText`, `adherence`, `routineText`, `habitPromptLines` |
-| `modules/settings/habits.js` | Dauerhafte Gewohnheiten: Oberfläche Einstellungen und Tagesansicht (aus personal.js ausgelagert, T3). | `initHabits`, `seedHabits`, `habitsToday`, `habitsSection`, `habitsDue`, `habitsPromptLines` |
-| `modules/settings/index.js` | Öffentliche Schnittstelle des Moduls Einstellungen (Profil, Routine, Gewohnheiten, Datenverwaltung). | `settingsScreen`, `initSettings`, `backupStatus`, `habitsToday`, `habitsDue`, `seedHabits`, `initPersonal`, `getRoutine`, `aiContext`, `defaultHabits` |
-| `modules/settings/personal.js` | Bündelt Alltagsroutine (routine.js) und Gewohnheiten (habits.js) – aufgeteilt in T3. | `initPersonal`, `personalSections`, `aiContext`, `seedHabits`, `habitsToday`, `habitsDue`, `getRoutine` |
+| `modules/settings/habits.js` | Dauerhafte Gewohnheiten: Oberfläche Einstellungen und Tagesansicht (aus personal.js ausgelagert, T3). | `initHabits`, `seedHabits`, `habitsToday`, `habitsSection`, `habitsDue`, `habitsPromptLines`, `getHabitHistory` |
+| `modules/settings/index.js` | Öffentliche Schnittstelle des Moduls Einstellungen (Profil, Routine, Gewohnheiten, Datenverwaltung). | `settingsScreen`, `initSettings`, `backupStatus`, `habitsToday`, `habitsDue`, `seedHabits`, `initPersonal`, `getRoutine`, `aiContext`, `getHabitHistory`, `defaultHabits` |
+| `modules/settings/personal.js` | Bündelt Alltagsroutine (routine.js) und Gewohnheiten (habits.js) – aufgeteilt in T3. | `initPersonal`, `personalSections`, `aiContext`, `seedHabits`, `habitsToday`, `habitsDue`, `getRoutine`, `getHabitHistory` |
 | `modules/settings/routine.js` | Alltagsroutine und Verfügbarkeit (aus personal.js ausgelagert, T3). | `initRoutine`, `getRoutine`, `routineSection` |
 | `modules/settings/settings.js` | Modul Einstellungen: Profil, Datensicherung, Speicher, Zurücksetzen (Routine und Gewohnheiten: personal.js). | `initSettings`, `backupStatus`, `settingsScreen` |
 
@@ -118,7 +118,7 @@ Start (app.js)
 | Datei | Zweck | Exporte |
 |---|---|---|
 | `modules/ai/chatgpt.js` | Oberfläche des KI-Moduls: Dialog „Mit ChatGPT planen“ (Auswahl, Übersicht, Vorschau, Kopieren). Kennt keine Fachmodule. | `gptOpen`, `initChatgpt`, `gptScreen` |
-| `modules/ai/domain/report.js` | Zentraler Prompt- und Kontextgenerator. Drei Datenbereiche (A Stammdaten/Routine, B aktueller Kontext, C Gewohnheiten) plus Standard-Regeln und Auftrag. | `STANDARD_PROMPT_VERSION`, `HEALTH`, `SECTIONS`, `DEFAULT_ON`, `FUTURE_SOURCES`, `KINDS`, `summarizeLogs`, `summarizeWeights`, `transferOverview`, `buildPrompt` |
+| `modules/ai/domain/report.js` | Zentraler Prompt- und Kontextgenerator. Drei Datenbereiche (A Stammdaten/Routine, B aktueller Kontext, C Gewohnheiten) plus Standard-Regeln und Auftrag. | `STANDARD_PROMPT_VERSION`, `SECTIONS`, `DEFAULT_ON`, `FUTURE_SOURCES`, `KINDS`, `summarizeLogs`, `summarizeWeights`, `transferOverview`, `buildPrompt` |
 | `modules/ai/index.js` | Öffentliche Schnittstelle des KI-Moduls. Es sammelt Beiträge der Module (core/registry), baut den Bericht und kennt keine Fachdaten. | `gptOpen`, `gptScreen`, `initAi`, `prepareRequest`, `summarizeLogs`, `summarizeWeights`, `transferOverview`, `SECTIONS`, `DEFAULT_ON`, `FUTURE_SOURCES`, `KINDS`, `STANDARD_PROMPT_VERSION` |
 
 ### Abhängigkeiten zwischen Modulen

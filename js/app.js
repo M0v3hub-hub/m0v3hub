@@ -7,9 +7,9 @@ import { toast } from './core/ui.js';
 import { esc } from './core/format.js';
 import { today } from './core/dates.js';
 import { seedApps, appsScreen, initApps, aiContext as appsAi } from './modules/apps/index.js';
-import { plansScreen, initPlans, validatePlan, aiContext as plansAi } from './modules/plans/index.js';
+import { plansScreen, initPlans, validatePlan, purgeHealthData as purgePlanHealthData, aiContext as plansAi } from './modules/plans/index.js';
 import { progressScreen, initProgress, aiContext as progressAi } from './modules/progress/index.js';
-import { settingsScreen, initSettings, seedHabits, initPersonal, defaultHabits, aiContext as settingsAi } from './modules/settings/index.js';
+import { settingsScreen, initSettings, seedHabits, initPersonal, getHabitHistory, defaultHabits, aiContext as settingsAi } from './modules/settings/index.js';
 import { initAi } from './modules/ai/index.js';
 import { homeScreen, detailScreen } from './home/home.js';
 const $ = s => document.querySelector(s);
@@ -39,7 +39,7 @@ registerAiContext(appsAi); registerAiContext(plansAi); registerAiContext(progres
 registerScreens({ heute: homeScreen, tag: detailScreen, plaene: plansScreen, apps: appsScreen, fortschritt: progressScreen, einstellungen: settingsScreen });
 start();
 const ctx = { render, toast, applyAppearance };
-initApps(ctx); initPlans(ctx); initProgress(ctx); initAi(ctx); initPersonal(ctx); initSettings({ ...ctx, seed });
+initApps(ctx); const planCleanup = initPlans(ctx); initProgress({ ...ctx, getHabitHistory }); initAi(ctx); initPersonal(ctx); const settingsCleanup = initSettings({ ...ctx, seed, purgePlanHealthData });
 
 function watchUpdates(reg) {
   const show = w => { const b = $('#banner'); b.hidden = false; b.innerHTML = 'Neue Version verfügbar <button>Jetzt aktualisieren</button>'; b.querySelector('button').onclick = () => w.postMessage('SKIP_WAITING'); };
@@ -50,6 +50,7 @@ function watchUpdates(reg) {
   try {
     if (await db.needsMigration() && confirm('MoveHub erweitert die Datenstruktur. Deine Daten bleiben erhalten. Soll vorher eine Sicherungsdatei mit den bisherigen Daten gespeichert werden? (Empfohlen)')) download({ kind: 'movehub-rohdaten-vor-update', exportedAt: new Date().toISOString(), data: await db.legacyExport() }, `movehub-rohdaten-vor-update-${today()}.json`);
     await seed();
+    await Promise.all([planCleanup, settingsCleanup]);
     applyAppearance((await db.get('settings', 'main'))?.appearance || 'system');
   } catch (e) { $('#view').innerHTML = `<h1>Speicher nicht verfügbar</h1><div class="card"><p>MoveHub kann hier keine Daten speichern (${esc(e.message)}). Im privaten Modus ist das oft blockiert.</p></div>`; return; }
   await render();
