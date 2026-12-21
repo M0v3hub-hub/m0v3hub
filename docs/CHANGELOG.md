@@ -370,3 +370,37 @@ Keine neuen MoveHub-Funktionen und keine neuen exportierten Modul-Funktionen. Er
 - Android-/Gerätetest und reale Darstellung auf dem Nutzergerät sind weiterhin nicht Bestandteil dieser CI.
 - Das Verhalten des Artefakt-Uploads bei einem tatsächlichen Fehler ist konfiguriert, aber noch nicht durch einen absichtlich fehlschlagenden Workflow-Lauf verifiziert.
 - Ein grüner CI-Lauf belegt die vorhandenen automatisierten Prüfungen auf dem festgesetzten Ubuntu-Runner, nicht die Fehlerfreiheit aller denkbaren Geräte- und Nutzungsszenarien.
+
+
+## Release 1.2.6 – Service-Worker-Cache erneuern (21.12.2026)
+
+### Ziel und Umsetzung
+Nach dem Merge der globalen Darstellungseinstellung und der Apps-Designanpassung blieben auf der installierten PWA die alten Oberflächen sichtbar. Ursache: Die App-Dateien wurden weiterhin unter dem unveränderten Service-Worker-Cache-Namen `movehub-1.2.5` bereitgestellt. Dadurch konnte der Browser die alten CSS- und JavaScript-Dateien aus dem bestehenden Cache weiterverwenden.
+
+Das Patch-Release 1.2.6 erhöht die App-Version und den Service-Worker-Cache-Namen gemeinsam. Beim Update installiert der Browser damit einen neuen Cache mit den aktuellen Dateien. Die bestehende Update-Benachrichtigung („Neue Version verfügbar“ / „Jetzt aktualisieren“) übernimmt den Wechsel. Datenbank, IndexedDB-Inhalte und fachliche Funktionen werden nicht verändert.
+
+### Vollständige Liste der geänderten Dateien
+
+| Datei | Konkreter Änderungsinhalt | Grund |
+|---|---|---|
+| `js/core/version.js` | App-Versionskonstante von `1.2.5` auf `1.2.6` erhöht. | Die im Projekt geführte App-Version muss dem Release entsprechen. |
+| `sw.js` | Cache-Kennung von `movehub-1.2.5` auf `movehub-1.2.6` erhöht; die bestehende Asset-Dateiliste bleibt unverändert. | Ein neuer Cache erzwingt die Installation der aktuellen App-Dateien und entfernt beim Aktivieren den alten Cache. |
+| `docs/BEREITSTELLUNG.md` | Veraltete Anweisung zur manuellen Änderung einer Versionskonstante in `js/app.js` ersetzt. Dokumentiert nun `tools/release.mjs`, die synchronisierte Versionierung und das Aktualisieren einer installierten PWA. | Release-Ablauf und tatsächliche Projektstruktur wieder in Übereinstimmung bringen. |
+| `docs/CHANGELOG.md` | Ursache, Lösung, Dateiliste, unveränderte Funktionen, Prüfstatus und offene Geräteprüfung ergänzt. | Release dauerhaft nachvollziehbar dokumentieren. |
+| `docs/TESTPROTOKOLL.md` | Cache-Update-Prüfungen und noch ausstehende CI-/Android-Prüfungen ergänzt. | Verifizieren, dass die App nicht nur auf GitHub, sondern auch in der installierten PWA aktualisiert wird. |
+
+### Neue bzw. angepasste Funktionen
+- Keine neue fachliche Funktion.
+- Angepasst: Release 1.2.6 verwendet einen neuen Service-Worker-Cache und kann dadurch die bereits vorhandenen aktuellen App-Dateien installieren.
+- Die bestehende Update-Anzeige und der Ablauf über „Jetzt aktualisieren“ bleiben unverändert.
+
+### Unverändert gebliebene Funktionen und Daten
+- Keine Änderung an HTML, CSS, App-Logik, Einstellungen, Apps-Seite oder Navigation.
+- Keine Änderung an Datenbankversion, IndexedDB-Speichern, Sicherungsformaten oder persönlichen Daten.
+- Die Asset-Dateiliste in `sw.js` bleibt unverändert.
+- Der Update-Ablauf bleibt: neue Version installieren, auf ausdrückliche Nutzeraktion warten, anschließend den neuen Service Worker aktivieren und die Seite neu laden.
+
+### Tests und Ergebnis
+- Das Release-Werkzeug `tools/release.mjs 1.2.6` wurde mit der vorhandenen Release-/Service-Worker-Logik in einer lokalen Validierungsstruktur ausgeführt. Es erzeugte `VERSION = '1.2.6'` und `const V='movehub-1.2.6'`; `tools/sync-sw.mjs --check` meldete `OK Dateiliste in sw.js ist aktuell`. Die Validierungsstruktur bildet die im aktuellen `sw.js` aufgeführte Asset-Dateiliste ab; sie ersetzt keinen vollständigen Testlauf im Repository.
+- Der vollständige Repository-Testlauf `node tools/check.mjs` bzw. `node tools/check.mjs --e2e` ist für diesen Release-Branch noch durch CI zu bestätigen.
+- Offen: Update auf einem echten Android-Gerät bzw. in der installierten PWA prüfen; sicherstellen, dass der Hinweis erscheint, die App neu startet und die persönlichen Daten erhalten bleiben.

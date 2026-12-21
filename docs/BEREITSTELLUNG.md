@@ -25,7 +25,9 @@ Die App läuft danach auch ohne Netz. Nur das Öffnen anderer Apps, ChatGPT und 
 2. Beim nächsten Öffnen zeigt MoveHub oben „Neue Version verfügbar“. Auf „Jetzt aktualisieren“ tippen.
 3. Deine Daten bleiben erhalten. Sie liegen nicht in den App-Dateien.
 
-**Für Änderungen am Code:** Zähle in `sw.js` die Version in der ersten Zeile hoch (z. B. `movehub-1.0.1`) und in `js/app.js` die Konstante `VERSION`. Sonst liefert das Handy die alte Version aus dem Zwischenspeicher. Beide Zahlen müssen übereinstimmen.
+**Für jedes neue Release:** Versionsnummer ausschließlich mit `node tools/release.mjs X.Y.Z` erhöhen (zum Beispiel `node tools/release.mjs 1.2.6`). Das Werkzeug aktualisiert gemeinsam `js/core/version.js`, den Cache-Namen in `sw.js` und die dortige Asset-Dateiliste. Diese Werte nicht von Hand ändern. Anschließend `node tools/check.mjs` ausführen und alle Änderungen committen bzw. nach `main` übernehmen. So erhält der Service Worker einen neuen Cache-Namen und installiert die aktuellen App-Dateien.
+
+**PWA nach einem Update aktualisieren:** Gerät online verbinden und MoveHub öffnen. Sobald „Neue Version verfügbar“ erscheint, „Jetzt aktualisieren“ antippen. MoveHub lädt danach die neue Version und startet neu; persönliche Daten in IndexedDB bleiben erhalten. Erscheint kein Hinweis, zuerst prüfen, ob GitHub Pages die aktuelle `main`-Version bereits veröffentlicht hat, dann MoveHub vollständig schließen und erneut online öffnen. App-Daten nicht löschen.
 
 ## Lokal ausprobieren (optional)
 
