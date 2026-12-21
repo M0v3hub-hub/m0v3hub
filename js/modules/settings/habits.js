@@ -97,3 +97,8 @@ async function markHabit(id, done) {
 }
 action('settings.habitDone', async el => { try { await markHabit(el.dataset.id, true); await ctx.render(); } catch (err) { ctx.toast(`Fehlgeschlagen: ${err.message}`); } });
 action('settings.habitUndo', async el => { try { await markHabit(el.dataset.id, false); await ctx.render(); } catch (err) { ctx.toast(`Fehlgeschlagen: ${err.message}`); } });
+
+// Lesender Zugriff für den Fortschrittsbereich: nur vorhandene Gewohnheiten und Abhakungen.
+export async function getHabitHistory() {
+  return { habits: await db.all('habits'), completions: await db.all('habitCompletions') };
+}
