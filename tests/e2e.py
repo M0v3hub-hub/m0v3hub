@@ -1,5 +1,5 @@
 """Ende-zu-Ende-Test im Browser (optional, Entwickler): python3 tests/e2e.py  (benötigt Playwright + Chromium)."""
-import json, datetime, os, subprocess, sys, tempfile, time
+import atexit, json, datetime, os, subprocess, sys, tempfile, time
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); PORT = 8765; BASE = f"http://localhost:{PORT}/"
 srv = subprocess.Popen([sys.executable, "-m", "http.server", str(PORT), "--directory", ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
@@ -17,9 +17,29 @@ plan["startDate"] = (today - datetime.timedelta(days=today.weekday() + 21)).isof
 plan["schedule"][1]["days"][1]["weekday"] = iso_wd  # Laufeinheit liegt auf dem heutigen Wochentag
 for i_, d_ in enumerate(plan["schedule"][1]["days"]):  # an jedem Wochentag soll heute genau die Laufeinheit anstehen
     if i_ != 1 and d_["weekday"] == iso_wd: d_["weekday"] = iso_wd % 7 + 1
-tmp = tempfile.mkdtemp()
+tmp = os.environ.get("MOVEHUB_TEST_RESULTS") or tempfile.mkdtemp()
+os.makedirs(tmp, exist_ok=True)
+trace_saved = False
+def save_diagnostics():
+    global trace_saved
+    try:
+        if "pg" in globals() and not pg.is_closed():
+            pg.screenshot(path=os.path.join(tmp, "failure.png"), full_page=True)
+    except Exception:
+        pass
+    try:
+        if "ctx" in globals() and not trace_saved:
+            ctx.tracing.stop(path=os.path.join(tmp, "playwright-trace.zip"))
+            trace_saved = True
+    except Exception:
+        pass
+    try:
+        if srv.poll() is None: srv.terminate()
+    except Exception:
+        pass
+atexit.register(save_diagnostics)
 with sync_playwright() as p:
-    b = p.chromium.launch(); ctx = b.new_context(viewport={"width": 390, "height": 844}, accept_downloads=True); pg = ctx.new_page()
+    b = p.chromium.launch(); ctx = b.new_context(viewport={"width": 390, "height": 844}, accept_downloads=True); ctx.tracing.start(screenshots=True, snapshots=True, sources=True); pg = ctx.new_page()
     pg.on("pageerror", lambda e: errs.append(str(e))); pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
     def dlg(d):
         m = d.message
@@ -189,5 +209,8 @@ with sync_playwright() as p:
     badbk = json.loads(json.dumps(old)); del badbk["data"]["plans"][0]["plan"]["goals"]; badp = os.path.join(tmp, "badplan.json"); json.dump(badbk, open(badp, "w", encoding="utf-8")); q.locator("#nav a", has_text="Einstellungen").click(); q.wait_for_timeout(300)
     q.set_input_files("#file", badp); until(q, "() => document.querySelector('#toast').textContent.includes('fehlerhaft')"); q.locator("#nav a", has_text="Fortschritt").click(); q.wait_for_timeout(300)
     ok("Sicherung mit fehlerhaftem Plan wird abgelehnt, bestehende Daten bleiben", "99 kg" in q.inner_text("main"))
+    if not all(r[1] for r in res):
+        pg.screenshot(path=os.path.join(tmp, "failure.png"), full_page=True)
+    ctx.tracing.stop(path=os.path.join(tmp, "playwright-trace.zip")); trace_saved = True
     b.close()
-srv.terminate(); print(f"\n{sum(r[1] for r in res)} von {len(res)} Prüfungen bestanden"); print("Screenshot:", os.path.join(tmp, "heute.png")); sys.exit(0 if all(r[1] for r in res) else 1)
+srv.terminate(); print(f"\n{sum(r[1] for r in res)} von {len(res)} Prüfungen bestanden"); print("Testergebnisse:", tmp); print("Screenshot:", os.path.join(tmp, "heute.png")); sys.exit(0 if all(r[1] for r in res) else 1)

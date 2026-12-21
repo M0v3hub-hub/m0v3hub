@@ -204,3 +204,15 @@ Hier stehen die sichtbaren Neuerungen des jeweiligen Entwicklungsstands. Der neu
 - **Unverändert:** Produktionscode, UI-Funktionen, Datenmodell, Architektur, Modulgrenzen und Apps-Seite. `main` blieb unberührt.
 - **Tests:** GitHub Actions meldet Logiktests, Modulgrenzen, Konsistenz, Escaping und Browser-Tests sämtlich erfolgreich; Gesamtergebnis `success`.
 - **Offen:** Android-/Gerätetest und reale Darstellung auf dem Nutzergerät sind weiterhin nicht durchgeführt.
+
+
+## CI-Workflow-Stabilisierung (21.12.2026)
+
+- Workflow-Umgebung festgesetzt: `ubuntu-24.04`, Node.js `22.24.0`, Python `3.12.16`; Playwright `1.66.1` und Greenlet `3.5.6` sind in `tests/requirements-ci.txt` gepinnt. Die Chromium-Version wird dadurch passend zur festgelegten Playwright-Version installiert.
+- GitHub-Actions werden auf konkrete Commit-SHAs der geprüften Major-Versionen festgelegt: Checkout v7, Setup Node v7, Setup Python v7 und Upload Artifact v7. Damit entfallen die Node-20-Deprecation-Warnungen der zuvor verwendeten Action-Versionen.
+- Concurrency bricht laufende Prüfungen nicht mehr durch Folge-Pushes ab (`cancel-in-progress: false`). Ein neuerer wartender Lauf kann weiterhin einen älteren wartenden Lauf ersetzen.
+- Bei fehlgeschlagenen Browserprüfungen erzeugt `tests/e2e.py` einen Screenshot und einen Playwright-Trace. GitHub Actions lädt diese Diagnose für sieben Tage als Artefakt hoch. Auch bei einer unerwarteten Python-Ausnahme werden Trace und Screenshot über einen Exit-Handler gesichert, soweit Browser und Kontext noch verfügbar sind.
+- Anwendungslogik, UI, Datenmodell, Architektur und Apps-Seite wurden nicht geändert.
+- **Neue Funktionen:** keine; ausschließlich Test-/CI-Diagnostik und reproduzierbarere Testumgebung.
+- **Unverändert:** alle bisherigen fachlichen Prüfungen und deren Reihenfolge; `node tools/check.mjs --e2e` bleibt der zentrale Suite-Aufruf.
+- **Tests:** Die Workflow-Änderung wird durch den nachfolgenden GitHub-Actions-Lauf geprüft. Ergebnis und Lauf-ID werden nach Abschluss ergänzt. Android-/Gerätetest bleibt außerhalb der CI und ist nicht Bestandteil dieses Nachweises.
