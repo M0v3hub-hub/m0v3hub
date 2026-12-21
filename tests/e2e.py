@@ -159,7 +159,7 @@ with sync_playwright() as p:
     q.evaluate("location.hash='#/tag'"); q.wait_for_timeout(300)
     ok("Migration: frühere Ernährungsabhakung bleibt als Erledigung erhalten", q.evaluate("""() => new Promise(res => { const r = indexedDB.open('movehub'); r.onsuccess = () => { const q = r.result.transaction('habitCompletions').objectStore('habitCompletions').getAll(); q.onsuccess = () => res(q.result.length === 1 && q.result[0].date === '2026-01-02'); }; })"""))
     q.reload(); q.wait_for_selector("#nav a"); ok("Migration wiederholt sich nicht und startet ohne Fehler", not errs2, "; ".join(errs2[:2]))
-    # Dunkelmodus, Desktop, Ruhetag und Wiegetag
+    # Dunkelmodus, Desktop, Ruhetag und Wiegetag; Import-Schaltfläche über eindeutigen Namen wählen.
     c3 = b.new_context(viewport={"width": 1280, "height": 800}, color_scheme="dark"); r = c3.new_page(); r.on("dialog", lambda d: d.accept()); r.goto(BASE); r.wait_for_selector(".tile2")
     col = r.evaluate("[getComputedStyle(document.body).backgroundColor, getComputedStyle(document.querySelector('.tile2')).backgroundColor, getComputedStyle(document.body).color].join('|')")
     ok("Dunkelmodus: Hintergrund, Karten und Text laut Farbschema", col == "rgb(14, 21, 29)|rgb(23, 33, 44)|rgb(240, 244, 248)", col)
