@@ -7,7 +7,7 @@ import { VERSION } from '../../core/version.js';
 import { today, addDays, fmt } from '../../core/dates.js';
 import { listen } from '../../core/events.js';
 const $ = s => document.querySelector(s);
-let ctx; export const initSettings = c => { ctx = c; void removeHealthNotes(); };
+let ctx; export const initSettings = c => { ctx = c; return removeHealthNotes(); };
 async function removeHealthNotes() {
   const profile = await db.get('profile', 'main');
   if (profile && Object.hasOwn(profile, 'healthNotes')) {
@@ -43,7 +43,6 @@ export async function settingsScreen() {
   <label for="preferred">Bevorzugte Trainingsarten</label><input id="preferred" name="preferred" value="${esc(p.preferred)}">
   <label for="facilities">Vorhandene Trainingsmöglichkeiten</label><input id="facilities" name="facilities" value="${esc(p.facilities)}">
   <label for="usedApps">Verwendete Fitness-Apps</label><input id="usedApps" name="usedApps" value="${esc(p.usedApps)}">
-  <label for="notes">Weitere Notizen</label><textarea id="notes" name="notes">${esc(p.notes)}</textarea>
   <button class="btn p">Profil speichern</button></div></form>
   <div class="settings-personal">${await personalSections()}</div>
   <form class="card settings-card settings-backup" data-form="settings"><div class="settings-card-head"><h2>Datensicherung</h2></div>
@@ -75,7 +74,7 @@ listen('submit', 'settings', async e => {
   const form = e.target.closest('form'); if (!form?.dataset.form) return; e.preventDefault();
   const v = Object.fromEntries(new FormData(form));
   if (form.dataset.form === 'profile') {
-    await db.put('profile', { ...(await db.get('profile', 'main')), id: 'main', background: v.background.trim(), levelAndPbs: v.levelAndPbs.trim(), experience: v.experience.trim(), otherSports: v.otherSports.trim(), preferred: v.preferred.trim(), facilities: v.facilities.trim(), usedApps: v.usedApps.trim(), ageYears: num(v.ageYears), heightCm: num(v.heightCm), weightKg: num(v.weightKg), sessionsPerWeek: v.sessionsPerWeek.trim(), goals: v.goals.trim(), notes: v.notes.trim() });
+    await db.put('profile', { ...(await db.get('profile', 'main')), id: 'main', background: v.background.trim(), levelAndPbs: v.levelAndPbs.trim(), experience: v.experience.trim(), otherSports: v.otherSports.trim(), preferred: v.preferred.trim(), facilities: v.facilities.trim(), usedApps: v.usedApps.trim(), ageYears: num(v.ageYears), heightCm: num(v.heightCm), weightKg: num(v.weightKg), sessionsPerWeek: v.sessionsPerWeek.trim(), goals: v.goals.trim() });
     toast('Profil gespeichert');
   } else {
     const s = await db.get('settings', 'main') || { id: 'main' }, n = num(v.backupIntervalDays);
