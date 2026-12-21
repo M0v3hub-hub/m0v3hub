@@ -60,20 +60,20 @@ with sync_playwright() as p:
     ok("Einstellungen mobil: einspaltige Tages- und Feldgruppen ohne horizontalen Überlauf", not layout["overflow"] and layout["days"] == 1 and layout["fields"] == 1, str(layout))
     pg.fill("#background", "Einsteiger"); pg.locator("form[data-form=profile] .btn.p").click(); toast("Profil gespeichert")
     # Apps
-    nav("Apps"); ok("App-Hub: 8 Standard-Apps", pg.locator(".pillars .app-item").count() == 8 and "FDDB" in pg.inner_text("main"))
+    nav("Apps"); ok("App-Hub: 8 Standard-Apps", pg.locator(".pillars .pillar-body .app-item").count() == 8 and "FDDB" in pg.inner_text("main"))
     pg.locator("[data-ap=toggle]").click()
     pg.locator("[data-ap=addapp]").click(); pg.fill("#apName", "Testapp"); pg.fill("#apLaunch", "javascript:alert(1)"); pg.locator("[data-ap=save]").click()
     ok("Unsichere Links werden abgelehnt", toast("https://") and pg.locator("#apName").count() == 1)
     pg.fill("#apLaunch", "https://example.org"); pg.locator("[data-ap=save]").click(); pg.wait_for_selector("[data-ap=toggle]"); pg.locator("[data-ap=toggle]").click()
     pg.reload(); pg.wait_for_selector("#nav a"); nav("Apps")
     ok("Neue App bleibt nach Neustart erhalten", "Testapp" in pg.inner_text("main"))
-    pg.locator("[data-ap=toggle]").click(); pg.locator(".app-item[data-ap=edit]", has_text="Testapp").click(); pg.locator("[data-ap=del]").click(); pg.wait_for_timeout(250)
+    pg.locator("[data-ap=toggle]").click(); pg.locator(".pillar-body .app-item[data-ap=edit]", has_text="Testapp").click(); pg.locator("[data-ap=del]").click(); pg.wait_for_timeout(250)
     ok("App löschen", "Testapp" not in pg.inner_text("main"))
     # Profil
     nav("Einstellungen"); pg.fill("#heightCm", "180"); pg.locator("form[data-form=profile] .btn.p").click(); toast("Profil gespeichert")
     pg.reload(); pg.wait_for_selector("#nav a"); nav("Einstellungen"); ok("Profil bleibt nach Neustart erhalten", pg.input_value("#heightCm") == "180")
     # Import
-    nav("Pläne"); pg.locator("[data-t=imp-new]").click(); pg.fill("#plText", '{"a":1}'); pg.locator("[data-t=imp-check]").click(); pg.wait_for_timeout(400)
+    nav("Pläne"); pg.get_by_role("button", name="Plan importieren", exact=True).click(); pg.fill("#plText", '{"a":1}'); pg.locator("[data-t=imp-check]").click(); pg.wait_for_timeout(400)
     ok("Fehlerhafter Plan wird mit Ursache abgelehnt", "Pflichtfeld fehlt" in pg.inner_text("main"))
     pg.fill("#plText", "```json\n" + json.dumps(plan) + "\n```"); pg.locator("[data-t=imp-check]").click(); pg.locator("[data-t=imp-go]").click(); toast("Plan gespeichert")
     pg.locator("[data-t=act]").click(); pg.wait_for_timeout(300)
