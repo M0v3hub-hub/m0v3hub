@@ -314,3 +314,42 @@ Die festgesetzten Playwright-Abhängigkeiten wurden erfolgreich installiert. Die
 - Android-/Gerätetest weiterhin nicht durchgeführt.
 - Fehlerartefakt-Upload ist eingerichtet; sein Verhalten bei einem tatsächlichen Fehler wurde noch nicht separat mit einem absichtlich fehlschlagenden Lauf geprüft.
 - CI deckt die dokumentierten automatisierten Szenarien ab, nicht jede reale Geräte-/Browserkombination.
+
+
+## Abschluss der Übernahme in main – PR #1 (21.12.2026)
+
+### Repository- und Merge-Stand
+
+- Pull Request [#1 – Agent/settings-ai-UI](https://github.com/M0v3hub-hub/m0v3hub/pull/1) wurde nach Freigabe vollständig gemergt.
+- Zielbranch: `main`.
+- Merge-Commit: `7d9b9af18aaaff24873de178262bea778440c189`.
+- Umfang des Pull Requests: 62 Commits, 21 geänderte Dateien. Die vollständige Datei-für-Datei-Aufstellung mit konkreten Änderungen und Gründen steht im Abschlussabschnitt von `docs/CHANGELOG.md).
+
+### Erfolgreich nachgewiesene CI-Läufe
+
+| Lauf | Commit | Ergebnis |
+|---|---|---|
+| [50712545815](https://github.com/M0v3hub-hub/m0v3hub/actions/runs/50712545815) | `acdf4a9d42803e4ceabc4372f5065935d8a61db5` | success |
+| [50712741129](https://github.com/M0v3hub-hub/m0v3hub/actions/runs/50712741129) | `7266d8bb7a9cc540c58cd416b2b3b37439c7325e` | success |
+
+In beiden Läufen waren die folgenden Prüfschritte erfolgreich:
+- Logik-Tests
+- Modulgrenzen
+- Konsistenz
+- Escaping
+- Browser-Tests
+
+Abschlussmeldung der Läufe: „Alle Prüfungen bestanden“.
+
+**Wichtige Abgrenzung:** Für den Merge-Commit `7d9b9af18aaaff24873de178262bea778440c189` wurde bei der Abschlussprüfung kein eigener Push-Workflow-Lauf gefunden. Die beiden oben genannten erfolgreichen Läufe beziehen sich auf die Implementierungs- und PR-Branch-Commits vor dem Merge, nicht auf den Merge-Commit selbst.
+
+### Zusätzliche Rückmeldung / nicht automatisiert abgedeckt
+
+- Der Nutzer meldete zum ersten Android-Test: „sieht ganz gut aus“. Eine vollständige Geräte-Testmatrix mit einzeln dokumentierten Prüfpunkten und Ergebnissen liegt nicht vor.
+- Android-Installation, Offline-Verhalten, Update, Dateiauswahl/Downloads, Tastatureingaben und Darstellung auf unterschiedlichen Geräten bleiben als separate manuelle Prüfpunkte bestehen.
+- Fehlerartefakt-Upload bei absichtlich provoziertem CI-Fehler nicht separat getestet.
+- CI-Erfolg deckt die vorhandenen automatisierten Szenarien ab, nicht jede reale Geräte-/Browserkombination.
+
+### Ergebnis
+
+Der PR-Stand ist in `main` übernommen. Die automatisierten CI-Prüfungen waren auf dem letzten Branch-Commit erfolgreich. Ein gesonderter CI-Nachweis für den Merge-Commit selbst liegt nicht vor. Keine Aussage über darüber hinausgehende vollständige Geräteabnahme.
