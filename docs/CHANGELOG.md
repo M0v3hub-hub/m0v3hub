@@ -6,6 +6,8 @@ Hier stehen die sichtbaren Neuerungen des jeweiligen Entwicklungsstands. Der neu
 
 ### Entwicklungszweig `agent/settings-ai-ui` – umgesetzte Dateien
 
+> Der Branch ist implementiert, aber noch nicht gemergt. `main` bleibt unverändert. Node-/Browser-Tests wurden in dieser Umgebung nicht ausgeführt.
+
 | Datei | Konkrete Änderung | Grund |
 |---|---|---|
 | `js/modules/settings/routine.js` | Tagesfenster responsiv gruppiert; optionales Feld `maxTrainingDurationMin` validiert und gespeichert, bestehende Routinenfelder beim Speichern erhalten | Verfügbare Zeit und gewünschte maximale Trainingsdauer trennen |
@@ -25,19 +27,7 @@ Hier stehen die sichtbaren Neuerungen des jeweiligen Entwicklungsstands. Der neu
 
 **Unverändert geblieben:** `js/modules/apps/`, `js/modules/plans/`, `js/core/`, `js/app.js`, `js/home/`, Fortschritt, Datenbankversion 2 und die manuelle ChatGPT-Übergabe. Bestehende Profil-, Gewohnheits-, Sicherungs-, Wiederherstellungs- und Löschfunktionen wurden nicht entfernt. Neue Routinenangabe optional; alte Backups bleiben lesbar.
 
-## Aktueller Arbeitsstand – MoveHub 1.2.5
-
-> **Neuer Entwicklungszweig: Einstellungen und KI-Übergabe (in Umsetzung)**
->
-> Die Arbeit erfolgt auf `agent/settings-ai-ui`. `main` bleibt unangetastet; Apps- und Pläne-Modul werden nicht verändert.
->
-> - Einstellungen werden in Profil, Routine, Gewohnheiten und Datenverwaltung klarer gruppiert und responsiv gestaltet.
-> - Optionales Feld `routine.maxTrainingDurationMin` trennt verfügbare Zeit von der maximal gewünschten Trainingsdauer. Alte Routinen und Sicherungen bleiben kompatibel.
-> - KI-Bericht wird in A) Stammdaten/Routine, B) aktuellen Kontext/Fortschritt und C) Gewohnheiten gegliedert.
-> - ChatGPT soll konkrete Workouts in dynamisch gelieferten Fitness-Apps suchen und zuerst Empfehlungen zur Annahme/Ablehnung vorlegen. Neue Apps werden manuell vom Nutzer hinzugefügt; der Plan bleibt bis zur Entscheidung unverändert.
-> - Änderungen und Dateiliste siehe Abschnitt „Technische und dokumentarische Änderungen“ unten. Node-/Browser-Tests wurden in dieser Umgebung noch nicht ausgeführt; siehe Testprotokoll.
-
-## Aktueller Arbeitsstand – MoveHub 1.2.5
+## Vorheriger Arbeitsstand – MoveHub 1.2.5
 
 > **Schwerpunkt: Trainingspläne und F2 – Einheiten verschieben**
 >
