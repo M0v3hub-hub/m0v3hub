@@ -425,7 +425,7 @@ Nach erfolgreicher Veröffentlichung von Release 1.2.6 sollte MoveHub beim näch
 
 ### Geänderte Dateien
 
-Die vollständige Liste aller Code- und Testdateien mit konkretem Änderungsinhalt und Grund steht im Abschnitt „Fortschritt: Vier Bereiche und Ausschluss von Gesundheitsdaten“ in `docs/CHANGELOG.md`. Die dortige Liste umfasst `js/modules/progress/history.js`, `css/progress.css`, Plan-/Einstellungs-/KI-Schnittstellen, `js/app.js`, `tests/run.mjs` und `tests/e2e.py`; die Dokumentationsdateien selbst sind ebenfalls geändert.
+Die vollständige Liste aller Code- und Testdateien mit konkretem Änderungsinhalt und Grund steht im Abschnitt „Fortschritt: Vier Bereiche und Ausschluss von Gesundheitsdaten“ in `docs/CHANGELOG.md`. Die dortige Liste umfasst `js/modules/progress/history.js`, `css/progress.css`, Plan-/Einstellungs-/KI-Schnittstellen, `js/app.js`, `tests/run.mjs` und `tests/e2e.py`; die Dokumentationsdateien `docs/CHANGELOG.md`, `docs/TESTPROTOKOLL.md` und `docs/CODEMAP.md` selbst sind ebenfalls geändert.
 
 ### Tatsächliche Testergebnisse
 
