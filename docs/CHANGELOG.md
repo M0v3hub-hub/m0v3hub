@@ -4,6 +4,29 @@ Hier stehen die sichtbaren Neuerungen des jeweiligen Entwicklungsstands. Der neu
 
 ## Aktueller Arbeitsstand – MoveHub 1.2.5
 
+### Entwicklungszweig `agent/settings-ai-ui` – umgesetzte Dateien
+
+| Datei | Konkrete Änderung | Grund |
+|---|---|---|
+| `js/modules/settings/routine.js` | Tagesfenster responsiv gruppiert; optionales Feld `maxTrainingDurationMin` validiert und gespeichert, bestehende Routinenfelder beim Speichern erhalten | Verfügbare Zeit und gewünschte maximale Trainingsdauer trennen |
+| `js/modules/settings/domain/habits.js` | Routinentext enthält maximale gewünschte Dauer | KI erhält die Angabe ohne separate Datenkopie |
+| `js/modules/settings/settings.js` | Einstellungsbereiche strukturiert, Gruppen für Profil, Routine, Gewohnheiten, Sicherung und Wartung | Bedienbarkeit und Übersicht verbessern |
+| `js/modules/settings/habits.js` | Gewohnheitskarten semantisch gruppiert; Funktionen und Handler unverändert | Neue Gestaltung ohne Funktionsverlust |
+| `css/settings.css` | Responsive Gruppen, Tageskarten, Grid, Abstände und Hell-/Dunkel-Token über bestehende CSS-Variablen | UI-Prompt umsetzen |
+| `js/modules/ai/domain/report.js` | Prompt 2.2; A/B/C-Datenbereiche, aktuelle Leistung/Gewicht in B, Fitness-App-Filter, zweistufiger Workout-Abgleich | Saubere Trennung und expliziter Empfehlungs-/Entscheidungsablauf |
+| `schema/movehub-backup.schema.json` | Optionales `data.routine.maxTrainingDurationMin` dokumentiert | Sicherungsformat transparent und rückwärtskompatibel halten |
+| `docs/ARCHITEKTUR.md` | Routinenfeld im Datenmodell dokumentiert | Quelle der Daten dokumentieren |
+| `tests/run.mjs` | Prüfungen für A/B/C, Fitness-App-Filter, Nutzerentscheidung und Routinezeitlimit ergänzt | Regressionen gezielt erkennen |
+| `docs/BACKLOG.md` | S4/K5 auf implementiert gesetzt, Tests noch offen | Arbeitsstand nachhalten |
+| `docs/TESTPROTOKOLL.md` | Ausstehende Testläufe ausdrücklich dokumentiert | Keine unbestätigten Testergebnisse |
+| `docs/ENTSCHEIDUNGEN.md` | E16/E17 dokumentiert | Datenfeld und Variante A festhalten |
+| `docs/CHANGELOG.md` | Dieser Dateiüberblick | Vollständige Änderungsnachvollziehbarkeit |
+| `docs/UEBERGABEPROMPT.md` | Branch und verbindlicher Funktionsumfang aktualisiert | Nächste Arbeit korrekt übergeben |
+
+**Unverändert geblieben:** `js/modules/apps/`, `js/modules/plans/`, `js/core/`, `js/app.js`, `js/home/`, Fortschritt, Datenbankversion 2 und die manuelle ChatGPT-Übergabe. Bestehende Profil-, Gewohnheits-, Sicherungs-, Wiederherstellungs- und Löschfunktionen wurden nicht entfernt. Neue Routinenangabe optional; alte Backups bleiben lesbar.
+
+## Aktueller Arbeitsstand – MoveHub 1.2.5
+
 > **Neuer Entwicklungszweig: Einstellungen und KI-Übergabe (in Umsetzung)**
 >
 > Die Arbeit erfolgt auf `agent/settings-ai-ui`. `main` bleibt unangetastet; Apps- und Pläne-Modul werden nicht verändert.
@@ -12,7 +35,7 @@ Hier stehen die sichtbaren Neuerungen des jeweiligen Entwicklungsstands. Der neu
 > - Optionales Feld `routine.maxTrainingDurationMin` trennt verfügbare Zeit von der maximal gewünschten Trainingsdauer. Alte Routinen und Sicherungen bleiben kompatibel.
 > - KI-Bericht wird in A) Stammdaten/Routine, B) aktuellen Kontext/Fortschritt und C) Gewohnheiten gegliedert.
 > - ChatGPT soll konkrete Workouts in dynamisch gelieferten Fitness-Apps suchen und zuerst Empfehlungen zur Annahme/Ablehnung vorlegen. Neue Apps werden manuell vom Nutzer hinzugefügt; der Plan bleibt bis zur Entscheidung unverändert.
-> - Teststatus und vollständige Dateiliste folgen nach Abschluss. Noch keine Browser-/Node-Tests für diesen Zweig bestätigt.
+> - Änderungen und Dateiliste siehe Abschnitt „Technische und dokumentarische Änderungen“ unten. Node-/Browser-Tests wurden in dieser Umgebung noch nicht ausgeführt; siehe Testprotokoll.
 
 ## Aktueller Arbeitsstand – MoveHub 1.2.5
 
