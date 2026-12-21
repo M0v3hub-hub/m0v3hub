@@ -5,6 +5,10 @@ if (process.argv.includes('--e2e')) steps.push(['Browser-Tests', 'python3', ['te
 let bad = 0;
 for (const [name, cmd, args] of steps) {
   try { execFileSync(cmd, args, { cwd: new URL('..', import.meta.url).pathname, stdio: 'pipe' }); console.log(`OK     ${name}`); }
-  catch (e) { bad++; console.log(`FEHLER ${name}\n${String(e.stdout || '').split('\n').filter(l => /FEHLER|Fehler|Fundstelle|Verstöße/.test(l)).slice(0, 8).join('\n')}`); }
+  catch (e) {
+    bad++;
+    const stdout = String(e.stdout || '').trim(), stderr = String(e.stderr || '').trim();
+    console.log(`FEHLER ${name}${stdout ? '\n--- Ausgabe ---\n' + stdout : ''}${stderr ? '\n--- Fehlerausgabe ---\n' + stderr : ''}`);
+  }
 }
 console.log(bad ? `\n${bad} Prüfung(en) fehlgeschlagen` : '\nAlle Prüfungen bestanden'); process.exit(bad ? 1 : 0);
