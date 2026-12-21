@@ -449,3 +449,28 @@ Nach dem erfolgreichen Lauf wurde nur die Dokumentation um diese Ergebnisse erg�
 - Sichtprüfung auf einem realen Android-Gerät; diese kann die automatisierte Chromium-Prüfung nicht ersetzen.
 - PWA-Update und tatsächliche Darstellung nach Veröffentlichung separat verifizieren.
 - Die nach Lauf #60 erfolgte reine Dokumentationsaktualisierung wurde nicht erneut ausgeführt.
+
+
+## Einstellungen: lokales Feedback und Darstellungsposition (21.12.2026)
+
+### Automatisierte Prüfpunkte
+- Position der Darstellungsauswahl direkt vor „Erinnerung speichern“; bestehende Theme-Auswahl bleibt nach Reload erhalten.
+- Feedback-Bereich steht als letzter Einstellungsbereich am Seitenende und ist initial eingeklappt.
+- Feedback-Eintrag mit Kategorie, Titel und Beschreibung anlegen und nach Seitenneuladen wiederfinden.
+- Vorhandenen Eintrag bearbeiten; Titel, Beschreibung und Status aktualisieren.
+- Separaten JSON-Export prüfen: gültiges Format, Einträge enthalten, keine Profil-/Plan-/Gewichts- oder sonstigen MoveHub-Daten enthalten.
+- Feedback-Eintrag nach normaler Backup-Wiederherstellung weiterhin vorhanden.
+- Feedback-Eintrag löschen.
+- Vorhandene Browserprüfung auf externe Netzwerkanfragen bleibt aktiv; Feedback darf keine Übertragung auslösen.
+
+### Ergebnis
+- Testcode ergänzt in tests/e2e.py.
+- Erfolgreicher GitHub-Actions-Lauf [#73](https://github.com/M0v3hub-hub/m0v3hub/actions/runs/50920625847), Run-ID 50920625847, getesteter Commit c41034e2247ba365b6672f3d5134e0592c6d4b17.
+- Gesamtergebnis: success – „Alle Prüfungen bestanden“.
+- Logik-Tests: bestanden.
+- Modulgrenzen: bestanden.
+- Konsistenz: bestanden.
+- Escaping: bestanden.
+- Browser-E2E: bestanden; einschließlich aller oben genannten Feedback- und Darstellungsprüfungen sowie bestehender Regressionstests.
+- Vorlauf #72 erreichte 90 von 91 Prüfungen. Die verbleibende Prüfung war eine zeitkritische Browserabfrage nach dem asynchronen Öffnen des Bearbeitungsformulars. Der Test wurde um ein explizites Warten auf den Formularwert ergänzt; Lauf #73 bestätigt alle Prüfschritte erfolgreich.
+- Android-/PWA-Gerätetest: noch nicht durchgeführt.
