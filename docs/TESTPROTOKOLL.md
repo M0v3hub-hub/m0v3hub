@@ -446,6 +446,6 @@ Nach dem erfolgreichen Lauf wurde nur die Dokumentation um diese Ergebnisse erg�
 
 ### Noch offen
 
-- Vollständige CI-Prüfung einschließlich Browser-E2E.
 - Sichtprüfung auf einem realen Android-Gerät; diese kann die automatisierte Chromium-Prüfung nicht ersetzen.
 - PWA-Update und tatsächliche Darstellung nach Veröffentlichung separat verifizieren.
+- Der nachfolgende Korrekturlauf für die zuletzt ergänzte Read-only-Historie-Prüfung steht noch aus.
