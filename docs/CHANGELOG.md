@@ -1,5 +1,39 @@
 # MoveHub – Changelog
 
+## Korrekturen nach CI-Lauf 50710203824
+
+### Geänderte Dateien
+
+| Datei | Konkrete Änderung | Grund |
+|---|---|---|
+| `tests/run.mjs` | Den zweiten Import von `transferOverview` aus `report.js` entfernt; der erste Import bleibt bestehen. | Verhindert den Syntaxfehler „Identifier has already been declared“. |
+| `tests/e2e.py` | App-Anzahl über `.pillars .pillar-body .app-item` geprüft; Test-App im Bearbeitungsmodus über den tatsächlichen App-Button selektiert; Planimport über den eindeutigen Buttonnamen „Plan importieren“ ausgelöst. | Die bisherigen Selektoren entsprachen nicht der tatsächlichen DOM-Struktur bzw. waren nicht eindeutig. |
+| `tools/check.mjs` | Vollständige Standard- und Fehlerausgabe fehlgeschlagener Teilprüfungen ausgegeben. | Damit konkrete Ursachen in CI-Logs sichtbar sind. |
+| `docs/CODEMAP.md` | Beschreibung von `report.js` auf die aktuelle A/B/C-Kontextstruktur angepasst. | Dokumentation an den tatsächlichen Code angepasst. |
+
+### Neue bzw. unveränderte Funktionen
+
+- Neu: aussagekräftigere CI-Fehlerausgaben.
+- Korrigiert: reine Testselektoren und ein doppelter Testimport.
+- Unverändert: produktive App-Funktionen, Datenhaltung und Modulverhalten.
+- Unverändert: Apps-Seite und ihre Implementierung; es wurden nur Tests angepasst, die sie prüfen.
+
+### Tests und Ergebnis
+
+- CI-Lauf `50710203824`: fehlgeschlagen.
+- Bestanden: Modulgrenzen, Konsistenz und Escaping.
+- Noch fehlgeschlagen: Logiktests wegen doppeltem Import; Browserprüfung wegen App-Selektor und mehrdeutigem Planimport-Selektor.
+- Diese Ursachen sind in den Folge-Commits `57aab1a` und `158e163` korrigiert.
+- Ein erfolgreicher Folgelauf steht noch aus. Keine der neuen Korrekturen wird vor einem erfolgreichen Lauf als bestanden bezeichnet.
+
+### Offene Punkte
+
+- Vollständige CI-Prüfung erneut ausführen und Ergebnis dokumentieren.
+- Falls weitere Fehler auftreten, ausschließlich die konkret nachgewiesenen Ursachen beheben.
+- Android-/Gerätetest bleibt separat offen.
+
+---
+
 Hier stehen die sichtbaren Neuerungen des jeweiligen Entwicklungsstands. Der neueste Eintrag steht oben.
 
 ## Aktueller Arbeitsstand – MoveHub 1.2.5
