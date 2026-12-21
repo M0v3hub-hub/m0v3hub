@@ -472,3 +472,44 @@ Die Funktionsdaten stammen ausschließlich aus bereits vorhandenen Speichern und
 - Die Gesamtzahl erledigter Einheiten zählt alle abgeschlossenen Protokolleinträge einschließlich manuell erfasstem Tennis. Die aktive Planquote zählt dagegen ausschließlich Pflichttermine des aktiven Plans.
 - Allgemeine Trainingsnotizen bleiben lokale Trainingsnotizen; sie werden nicht als Rohkommentar an ChatGPT übertragen. Freitext kann grundsätzlich beliebige Inhalte enthalten und wird nicht automatisch medizinisch interpretiert.
 - Android-/PWA-Gerätetest steht noch aus.
+
+
+## Einstellungen: Darstellung verschieben und lokales Feedback (21.12.2026)
+
+### Ziel und Umsetzung
+- Die Auswahl Hell/Dunkel/Systemeinstellung wurde aus dem oberen Einstellungsbereich entfernt und in den bestehenden Datensicherungsbereich direkt vor dessen Speichern-Schaltfläche verschoben. Speicherung und sofortige globale Theme-Anwendung bleiben unverändert.
+- Am Ende der Einstellungsseite gibt es einen standardmäßig eingeklappten Bereich „Feedback & Weiterentwicklung“.
+- Feedback kann als Fehler/Bug, Verbesserung, Feature-Wunsch oder Beobachtung angelegt werden. Jeder Eintrag enthält Titel, Beschreibung, Status, Erstellungs- und Änderungszeitpunkt.
+- Einträge können bearbeitet und gelöscht werden. Der Status kann Offen, In Bearbeitung oder Erledigt sein.
+- Speicherung ausschließlich lokal im bestehenden IndexedDB-Metadatenspeicher (meta, Schlüssel feedbackEntries). Kein neuer Store, keine Migration, keine externe Übertragung, kein GitHub-Zugriff und keine Abhängigkeit.
+- Separater JSON-Export im Format movehub-feedback enthält ausschließlich Feedback-Einträge sowie Export-/App-Metadaten. Export löscht keine lokalen Einträge und enthält keine Profil-, Trainings-, Gewichts- oder sonstigen MoveHub-Daten.
+- Eine normale MoveHub-Backup-Wiederherstellung erhält die bereits lokal vorhandenen Feedback-Einträge. Das vollständige Zurücksetzen lokaler MoveHub-Daten entfernt sie wie die übrigen lokalen Daten.
+
+### Vollständige Liste der geänderten Dateien
+
+| Datei | Konkreter Änderungsinhalt | Grund |
+|---|---|---|
+| js/modules/settings/settings.js | Darstellungsblock innerhalb des bestehenden Einstellungsformulars direkt vor den Speichern-Button verschoben. Feedback aus meta/feedbackEntries lesen und als eingeklappten letzten Bereich darstellen. Erstellen, Bearbeiten, Löschen, Statuspflege und separaten JSON-Export ergänzt. Bestehende Feedback-Einträge werden bei einer Backup-Wiederherstellung erhalten; vollständiger Reset löscht sie über die vorhandene Datenbank-Resetfunktion. | Feedback ohne neue Datenbankstruktur und ohne Cloud-Dienst erfassen; vorhandene Darstellungseinstellung an die gewünschte Position verschieben. |
+| css/settings.css | Zurückhaltende Gestaltung des Feedback-Details-Bereichs, der Eintragsliste, Statusanzeige und mobil umbrechenden Aktionen ergänzt. | Der Bereich soll am Seitenende unaufdringlich bleiben und auf schmalen Displays bedienbar sein. |
+| tests/e2e.py | Browserprüfungen für Position der Darstellungsauswahl, standardmäßig eingeklappten letzten Feedback-Bereich, Erstellen, Anzeige nach Rendern, Bearbeiten, Status, isolierten JSON-Export und Löschen ergänzt. | Tatsächliche Benutzerabläufe und Exportumfang automatisiert absichern. |
+| docs/CHANGELOG.md | Diesen Abschnitt mit vollständiger Dateiübersicht, Gründen, Funktionsabgrenzung und Teststatus ergänzt. | Änderungen nachvollziehbar und vollständig dokumentieren. |
+| docs/TESTPROTOKOLL.md | Testziele und tatsächliche CI-Ergebnisse dieses Änderungspakets ergänzen, sobald der Lauf abgeschlossen ist. | Testnachweise und offene Einschränkungen transparent halten. |
+
+### Neue und unverändert gebliebene Funktionen
+- Neu: lokales Feedback mit vier Kategorien, drei Statuswerten, Bearbeiten, Löschen und eigenständigem JSON-Export.
+- Neu: Feedback bleibt bei normaler Backup-Wiederherstellung auf dem Gerät erhalten.
+- Unverändert: Darstellungsauswahl, Theme-Anwendung und Speicherung im bestehenden Einstellungsdatensatz.
+- Unverändert: übrige Profil-, Routine-, Gewohnheits-, Sicherungs-, Datenübersichts- und Wartungsfunktionen.
+- Nicht enthalten: Cloud-Synchronisierung, GitHub-Integration, automatische Übermittlung, Feedback-Import oder neue Datenbank-Stores.
+
+### Tests und Ergebnis
+- Erfolgreicher GitHub-Actions-Lauf [#73](https://github.com/M0v3hub-hub/m0v3hub/actions/runs/50920625847), Run-ID 50920625847, getesteter Code-/Test-Commit c41034e2247ba365b6672f3d5134e0592c6d4b17.
+- Bestanden: Logiktests, Modulgrenzen, Konsistenz, Escaping und vollständige Browser-E2E-Prüfung; Gesamtergebnis success, Abschlussmeldung „Alle Prüfungen bestanden“.
+- Die Browserprüfungen bestätigen Position und Speicherung der Darstellungsauswahl, den eingeklappten Feedback-Bereich, Anlegen, Wiederfinden nach Reload, Bearbeiten/Status, den isolierten JSON-Export, Erhalt bei Backup-Wiederherstellung und Löschen. Die bestehende Prüfung auf externe Netzwerkanfragen blieb ebenfalls erfolgreich.
+- Vorläufe #70 und #71 scheiterten zunächst an einem fehlenden Template-String-Ausdruck für den verschobenen Darstellungsblock; dies wurde behoben. Lauf #72 erreichte 90/91 Prüfungen; die einzige Restabweichung war eine asynchrone Testabfrage unmittelbar nach dem Klick auf „Bearbeiten“. Der Test wartet nun ausdrücklich auf das geladene Formularfeld; Lauf #73 bestätigt den vollständigen Erfolg.
+- Manuelle Android-/PWA-Sichtprüfung ist separat erforderlich; ein CI-Erfolg ersetzt sie nicht.
+
+### Offene Punkte / Einschränkungen
+- Feedback ist geräte- bzw. Browserprofil-lokal. Für einen Gerätewechsel muss der JSON-Export manuell übertragen werden; ein Import ist bewusst nicht Teil dieses Umfangs.
+- Wie alle lokalen IndexedDB-Daten kann Feedback durch Browserdatenlöschung oder den vollständigen MoveHub-Reset verloren gehen. Der separate JSON-Export ist dafür die vorgesehene Sicherung.
+- Die Darstellung auf einem realen Android-Gerät wurde mit der automatisierten Browserprüfung nicht nachgewiesen.
