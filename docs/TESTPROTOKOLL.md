@@ -1,11 +1,13 @@
 # MoveHub 1.2.5 – Testprotokoll
 
-## Aktueller Branch `agent/settings-ai-ui` – Prüfstatus
+## Historischer Prüfstand des Entwicklungszweigs `agent/settings-ai-ui`
+
+Die folgenden Angaben dokumentieren den damaligen Stand vor Abschluss der CI-Läufe und dem Merge. Der aktuelle Merge- und Teststatus steht im Abschlussabschnitt am Ende dieser Datei.
 
 - Implementierte Änderungen: Einstellungsoberfläche, optionale maximale Trainingsdauer, A/B/C-KI-Kontext und zweistufiger Workout-Abgleich.
 - Neue Logikprüfungen in `tests/run.mjs`: Kontexttrennung, Fitness-App-Filter, Annahme vor JSON, neuer Planentwurf ohne JSON, Routinenzeitlimit.
-- **GitHub Actions ergänzt:** `.github/workflows/tests.yml` startet bei Push auf `agent/settings-ai-ui`, bei Pull Requests nach `main` und manuell. Der Workflow richtet Node.js 22, Python 3.12 sowie Playwright mit Chromium ein und führt `node tools/check.mjs --e2e` aus.
-- **Testergebnis noch offen:** Die Tests wurden hier nicht lokal ausgeführt. Der erste GitHub-Actions-Lauf muss abgeschlossen sein, bevor Ergebnisse als bestanden oder fehlgeschlagen dokumentiert werden.
+- GitHub Actions wurde für Pushes auf `agent/settings-ai-ui`, Pull Requests nach `main` und manuelle Starts ergänzt; Node.js 22, Python 3.12 sowie Playwright mit Chromium werden eingerichtet.
+- Der damalige Prüfstatus war noch offen; spätere erfolgreiche Läufe und die Merge-Übernahme sind im Abschlussabschnitt dokumentiert.
 - Die vorhandenen Testzahlen weiter unten beziehen sich auf den vorherigen Stand und sind kein Nachweis für diesen Branch.
 - `tests/e2e.py` wurde an die Prompt-Version 2.2 und die A/B/C-Gliederung angepasst. Zusätzlich prüft der Browser-Test das Speichern von `maxTrainingDurationMin` sowie einspaltige mobile Einstellungsgruppen ohne horizontalen Überlauf.
 - Ein lokaler Checkout-/Testversuch war in dieser Umgebung wegen nicht auflösbarer GitHub-Netzwerkadresse nicht möglich. Deshalb keine Testergebnisse für diesen Branch behauptet.
@@ -323,7 +325,7 @@ Die festgesetzten Playwright-Abhängigkeiten wurden erfolgreich installiert. Die
 - Pull Request [#1 – Agent/settings-ai-UI](https://github.com/M0v3hub-hub/m0v3hub/pull/1) wurde nach Freigabe vollständig gemergt.
 - Zielbranch: `main`.
 - Merge-Commit: `7d9b9af18aaaff24873de178262bea778440c189`.
-- Umfang des Pull Requests: 62 Commits, 21 geänderte Dateien. Die vollständige Datei-für-Datei-Aufstellung mit konkreten Änderungen und Gründen steht im Abschlussabschnitt von `docs/CHANGELOG.md).
+- Umfang des Pull Requests: 62 Commits, 21 geänderte Dateien. Die vollständige Datei-für-Datei-Aufstellung mit konkreten Änderungen und Gründen steht im Abschlussabschnitt von `docs/CHANGELOG.md`.
 
 ### Erfolgreich nachgewiesene CI-Läufe
 
