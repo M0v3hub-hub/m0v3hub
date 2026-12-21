@@ -60,7 +60,7 @@ with sync_playwright() as p:
     ok("Einstellungen mobil: einspaltige Tages- und Feldgruppen ohne horizontalen Überlauf", not layout["overflow"] and layout["days"] == 1 and layout["fields"] == 1, str(layout))
     pg.fill("#background", "Einsteiger"); pg.locator("form[data-form=profile] .btn.p").click(); toast("Profil gespeichert")
     # Apps
-    nav("Apps"); ok("App-Hub: 8 Standard-Apps", pg.locator(".pillars .pillar-body .app-item").count() == 8 and "FDDB" in pg.inner_text("main"))
+    nav("Apps"); ok("App-Hub: 8 Standard-Apps", pg.locator(".apps-page .app-item").count() == 8 and "FDDB" in pg.inner_text("main"))
     pg.locator("[data-ap=toggle]").click()
     pg.locator("[data-ap=addapp]").click(); pg.fill("#apName", "Testapp"); pg.fill("#apLaunch", "javascript:alert(1)"); pg.locator("[data-ap=save]").click()
     ok("Unsichere Links werden abgelehnt", toast("https://") and pg.locator("#apName").count() == 1)

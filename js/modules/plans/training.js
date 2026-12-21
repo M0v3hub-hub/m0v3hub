@@ -7,7 +7,7 @@ import { validatePlan } from './domain/validate.js';
 import { evaluate } from './domain/progression.js';
 import { listApps, appUrl } from '../apps/index.js';
 import { gptOpen, gptScreen } from '../ai/index.js';
-import { esc } from '../../core/format.js';
+import { esc, safe } from '../../core/format.js';
 import { listen, action } from '../../core/events.js';
 const ST = { completed: 'Erledigt', partial: 'Teilweise erledigt', not_done: 'Nicht erledigt', aborted: 'Abgebrochen' };
 const EF = { very_light: 'sehr leicht', light: 'leicht', medium: 'mittel', hard: 'anstrengend', very_hard: 'sehr anstrengend' };

@@ -234,3 +234,12 @@ Datum: 20.12.2026 (Arbeitskopie `d:\movehubfiles\KI\movehub`).
 - Browserprüfung: Der App-Hub-Test nutzte einen zu breiten DOM-Selektor; der Selektor wurde auf `.pillars .pillar-body .app-item` eingegrenzt. Der Planimport-Test verwendete einen Selektor, der zwei Buttons traf; er verwendet nun den eindeutigen Buttonnamen „Plan importieren“.
 - `tools/check.mjs` gibt vollständige Fehlerausgaben aus, damit Folgefehler diagnostizierbar sind.
 - Ergebnis der Korrekturen: noch nicht durch einen nachfolgenden CI-Lauf bestätigt.
+
+
+## Folgekorrekturen nach CI-Lauf 50710397595 (21.12.2026)
+
+- **Produktiver Fehler behoben:** `js/modules/plans/training.js` verwendete `safe()` beim Erzeugen der App-Verknüpfung in der Trainingsansicht, importierte die Funktion aber nicht. Der fehlende Import wurde ergänzt. Der CI-Fehler `ReferenceError: safe is not defined` erklärte auch, warum die Heute-Ansicht und nachgelagerte Browserprüfungen scheiterten.
+- **Logiktest korrigiert:** Die Fixture für die Workout-App-Liste enthält nun die Säulenzuordnung der Apps. Die Produktionslogik filtert absichtlich nur `pillar === 'fitness'`.
+- **Apps-Browserprüfung korrigiert:** Die Zählung umfasst jetzt auch die zwei bewusst nicht zugeordneten Standard-Apps im Bereich „Nicht zugeordnete Apps“.
+- **Vorherige Fehler:** Modulgrenzen, Konsistenz und Escaping waren in diesem Lauf erfolgreich. Logik- und Browserprüfungen blieben wegen der oben dokumentierten Fehler erfolglos.
+- **Status:** Korrekturen eingepflegt; erneuter CI-Lauf ausstehend. Android-/Gerätetest nicht durchgeführt.

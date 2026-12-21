@@ -1,3 +1,36 @@
+## Folgekorrekturen nach CI-Lauf 50710397595
+
+### Geänderte Dateien
+
+| Datei | Konkrete Änderung | Grund |
+|---|---|---|
+| `js/modules/plans/training.js` | `safe` zusätzlich aus `core/format.js` importiert. | Die Heute-/Tagesansicht rief `safe()` zur Prüfung von App-Links auf, ohne die Funktion zu importieren. Das verursachte `ReferenceError: safe is not defined` und unterbrach das Rendern. |
+| `tests/run.mjs` | Test-Fixture für die Workout-App-Liste um die tatsächlichen `pillar`-Werte ergänzt. | Der Prompt filtert absichtlich ausschließlich Apps der Säule `fitness`; die Testdaten hatten keine Säulenzuordnung und bildeten echte App-Datensätze nicht korrekt ab. |
+| `tests/e2e.py` | App-Anzahl über `.apps-page .app-item` statt nur innerhalb der vier Säulenkarten geprüft. | Zwei der acht Standard-Apps sind bewusst nicht zugeordnet und erscheinen im separaten Bereich „Nicht zugeordnete Apps“. |
+
+### Neue bzw. unverändert gebliebene Funktionen
+
+- Behoben: App-URL-Prüfung in der Trainingsansicht verwendet jetzt den bereits bestehenden gemeinsamen URL-Validator.
+- Korrigiert: Testdaten und DOM-Auswahl bilden die bestehende Apps-Architektur korrekt ab.
+- Unverändert: Apps-Seite und ihre produktive Implementierung, Datenmodell, Datenbank und Modularchitektur.
+- Unverändert: Planimport- und Aktivierungslogik; die Korrektur behebt den anschließenden Renderfehler.
+
+### Tests und Ergebnis
+
+- CI-Lauf `50710397595`: fehlgeschlagen.
+- Bestanden: Modulgrenzen, Konsistenz und Escaping.
+- Logiktest fehlgeschlagen: Fitness-App-Testdaten ohne `pillar: 'fitness'`; Ursache identifiziert und Test-Fixture korrigiert.
+- Browserprüfungen fehlgeschlagen: App-Anzahl zählte nicht zugeordnete Apps nicht mit; Selektor korrigiert.
+- Browserfehler `safe is not defined` identifiziert; fehlender Import in `training.js` ergänzt.
+- Die Änderungen sind noch nicht durch einen nachfolgenden CI-Lauf bestätigt. Kein Test wird vor erfolgreichem Lauf als bestanden bezeichnet.
+
+### Offene Punkte
+
+- Vollständigen CI-Lauf abwarten und alle verbleibenden Fehler anhand des Logs beheben.
+- Android-/Gerätetest bleibt separat offen.
+
+---
+
 # MoveHub – Changelog
 
 ## Korrekturen nach CI-Lauf 50710203824
