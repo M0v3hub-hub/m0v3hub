@@ -2,6 +2,49 @@
 
 Der Pull Request [#1 – Agent/settings-ai-UI](https://github.com/M0v3hub-hub/m0v3hub/pull/1) wurde nach Freigabe vollständig in `main` übernommen. Merge-Commit: `7d9b9af18aaaff24873de178262bea778440c189`. Der PR enthielt 62 Commits und Änderungen an 21 Dateien. Die folgende Liste beschreibt den gesamten im Pull Request ausgewiesenen Datei-Umfang; sie ergänzt die weiter unten stehenden Detailabschnitte zu einzelnen Entwicklungs- und Korrekturrunden.
 
+## Apps-Design und globaler Light-/Dark-Mode
+
+### Ziel und Umsetzung
+
+Die Apps-Seite übernimmt für Hintergrund, äußere Flächen und neutrale Texte die globalen Design-Tokens. Die vier farbigen Bereichskästen, ihre Farben, die interne App-Anordnung, Original-Logos und App-Verknüpfungen bleiben bestehen. Zusätzlich gibt es unter Einstellungen einen zentralen Darstellungsmodus: **Hell**, **Dunkel** oder **Systemeinstellung**. Die Auswahl wird im bestehenden lokalen Datensatz `settings/main` gespeichert, wirkt sofort ohne Neuladen und gilt anwendungsweit. Bei „Systemeinstellung“ reagiert MoveHub auch auf einen Wechsel des Betriebssystem-Farbschemas.
+
+### Vollständige Liste der geänderten Dateien
+
+| Datei | Konkreter Änderungsinhalt | Grund |
+|---|---|---|
+| `css/apps.css` | Den fest erzwungenen dunklen Hintergrund und die fest codierten neutralen Text-/Flächenfarben der Apps-Seite entfernt. Äußere Flächen, Bearbeiten-Schaltfläche, Status-/Hinweistexte, nicht zugeordnete Apps, App-Formular und Logo-Vorschau verwenden nun `var(--bg)`/globale Tokens über die vorhandenen Grundstile. Die vier Säulenfarben und das Grid bleiben unverändert. | Die Apps-Seite soll sich in Light und Dark wie ein natürlicher Teil der restlichen Anwendung verhalten, ohne ihr Säulenlayout neu zu gestalten. |
+| `css/base.css` | Bestehende globale Tokens um explizite Theme-Auswahl erweitert: Systemeinstellung über `prefers-color-scheme`, erzwungenes Hell und erzwungenes Dunkel über `data-theme`; zusätzlich `color-scheme` für native Formelemente. | Alle Seiten und systemnahe Steuerelemente sollen denselben ausgewählten Modus verwenden. |
+| `js/app.js` | Globale Theme-Anwendung ergänzt, die gespeicherte Auswahl beim Start lädt, die Browser-/PWA-Theme-Farbe aktualisiert und bei Systemeinstellung auf Änderungen des Betriebssystems reagiert. Neue Installationen erhalten `appearance: 'system'`; der Theme-Handler wird den Einstellungen bereitgestellt. | Die Auswahl muss ohne Neuladen global wirksam sein und beim nächsten Start erhalten bleiben. |
+| `js/modules/settings/settings.js` | Abschnitt „Darstellung“ mit den drei Auswahlwerten ergänzt; Änderung wird sofort in `settings/main` gespeichert und angewendet. Wiederherstellung übernimmt das Erscheinungsbild aus der Sicherung; lokales Zurücksetzen stellt die Systemeinstellung wieder her. | Den Modus direkt in den vorhandenen Einstellungen steuerbar machen und konsistent mit Sicherung/Wiederherstellung halten. |
+| `tests/e2e.py` | Browserprüfungen für Standardwert, sofortige globale Wirkung, Light/Dark/System, Betriebssystemwechsel, Apps-Hintergrund, Bereichsfarben, App-Links, Logo-Transparenz sowie Desktop-/Smartphone-Layout ergänzt. | Die neue Funktion und die ausdrücklich unveränderten Apps-Eigenschaften gegen Regressionen absichern. |
+| `docs/CHANGELOG.md` | Ziel, vollständige Dateiliste, Änderungsgründe, unveränderte Funktionen und Prüfstatus dieser Runde dokumentiert. | Änderungen und Grenzen dauerhaft nachvollziehbar halten. |
+| `docs/TESTPROTOKOLL.md` | Die geplanten konkreten Theme- und Apps-Browserprüfungen sowie den zunächst ausstehenden CI-Nachweis dokumentiert. | Tatsächlich ausgeführte Tests von noch ausstehenden Prüfungen unterscheiden. |
+
+### Neue bzw. angepasste Funktionen
+
+- Neu: globale Auswahl Hell/Dunkel/Systemeinstellung in den Einstellungen.
+- Neu: sofortige Anwendung, Speicherung und Wiederherstellung des gewählten Modus.
+- Neu: automatische Reaktion auf Änderungen des Betriebssystem-Farbschemas, wenn „Systemeinstellung“ gewählt ist.
+- Angepasst: neutrale äußere Gestaltung der Apps-Seite verwendet die globalen Tokens.
+
+### Unverändert gebliebene Funktionen und Bereiche
+
+- Die vier Säulen bleiben in Farbe, Reihenfolge, Aufbau und Position erhalten: Fitness `#0F7A7A`, Ernährung `#5C7A2E`, Gesundheit `#1E4E9A`, Motivation `#E9762B`.
+- App-Logos, ihre transparente Darstellung, App-Größe und -Anordnung, Verlinkungen, Bearbeiten/Hinzufügen/Löschen und sonstige Interaktionen werden funktional nicht geändert.
+- Datenbankversion, Stores, Datenmodell der Fachmodule, Router, Navigation und Modulgrenzen bleiben unverändert. Die Darstellungseinstellung ist ein optionales Feld im bereits vorhandenen Settings-Datensatz; keine Datenbankmigration ist erforderlich.
+- Andere Fachmodule behalten ihre bestehende Struktur und Funktion; sie verwenden lediglich die zentralen CSS-Tokens, die nun manuell überschrieben werden können.
+
+### Tests und Ergebnis
+
+- Status bei dieser Dokumentationserstellung: Änderungen sind auf `feature/global-theme-apps-design` eingespielt; der vollständige GitHub-Actions-Lauf steht noch aus.
+- Die E2E-Prüfungen sind ergänzt, aber vor einem erfolgreichen CI-Lauf nicht als bestanden zu werten.
+- Android-/Gerätetest ist nicht Bestandteil des automatisierten CI-Laufs und bleibt separat offen.
+
+### Offene Punkte
+
+- Vollständigen CI-Lauf abwarten und alle Teilprüfungen anhand des tatsächlichen Ergebnisses dokumentieren.
+- Darstellung und native Statusleiste auf einem realen Android-Gerät zusätzlich prüfen.
+
 ## Vollständige Dateiliste des Pull Requests
 
 | Datei | Konkreter Änderungsinhalt | Grund |
