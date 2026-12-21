@@ -7,8 +7,10 @@ export { seedHabits, habitsToday, habitsDue, getRoutine, getHabitHistory };
 export const initPersonal = c => { initRoutine(c); initHabits(c); };
 export const personalSections = async () => `${await routineSection()}${await habitsSection()}`;
 export async function aiContext() {
+  const profile = { ...((await db.get('profile', 'main')) || {}) };
+  delete profile.healthNotes; delete profile.notes;
   return {
-    profile: (await db.get('profile', 'main')) || {},
+    profile,
     routineText: routineText(await getRoutine()),
     habitLines: await habitsPromptLines(),
   };
