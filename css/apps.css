@@ -5,7 +5,7 @@
 .sub{display:inline-block;font-size:.72rem;color:var(--mut);padding:6px}
 .apps-page{color:var(--ink)}
 .apps-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin:4px 0 16px}
-.apps-head h1{margin:0;color:var(--navy);font-size:1.55rem}
+.apps-head h1{margin:0;color:var(--ink);font-size:1.55rem}
 .apps-sub{margin:4px 0 0;color:var(--mut);font-size:.92rem}
 .apps-edit-btn{background:var(--sec);color:var(--ink);border-color:var(--line);min-height:48px;flex:none}
 .pillars{display:grid;grid-template-columns:1fr 1fr;gap:12px;grid-auto-rows:1fr}
