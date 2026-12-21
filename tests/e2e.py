@@ -140,6 +140,13 @@ with sync_playwright() as p:
     pg.locator("summary", has_text="Gewicht manuell eintragen").click(); f = pg.locator("details form[data-h-form=weight]").first; f.locator("input[name=kg]").fill("90.5"); f.locator(".btn").click(); toast("Gewicht gespeichert")
     nav("Fortschritt"); t = pg.inner_text("main")
     ok("Fortschritt: Verlauf, Gewicht, Planänderung, Diagramm", "90,5 kg" in t and "Bestätigt" in t and "Erste Einheit" in t and pg.locator("svg.chart").count() >= 1, t[:300])
+    ok("Fortschritt zeigt vier Bereiche und übernommene Farbtokens", all(x in t for x in ["Fitness", "Health", "Nutrition", "Motivation"]) and pg.evaluate("""() => ['.progress-fitness','.progress-health','.progress-nutrition','.progress-motivation'].map(s => getComputedStyle(document.querySelector(s)).backgroundColor).join('|')""") == "rgb(15, 122, 122)|rgb(30, 78, 154)|rgb(92, 122, 46)|rgb(233, 118, 43)")
+    ok("Fortschritt bleibt mobil ohne horizontalen Überlauf", pg.evaluate("document.documentElement.scrollWidth <= window.innerWidth"))
+    pg.set_viewport_size({"width": 1280, "height": 900}); pg.wait_for_timeout(150)
+    ok("Health und Nutrition stehen am Desktop nebeneinander", pg.evaluate("""() => { const a=document.querySelector('.progress-health').getBoundingClientRect(), b=document.querySelector('.progress-nutrition').getBoundingClientRect(); return Math.abs(a.top-b.top)<4 && a.right<=b.left+4; }"""))
+    pg.evaluate("""() => { document.documentElement.dataset.theme='dark'; return true; }""")
+    ok("Säulenfarben bleiben im Dark Mode identisch", pg.evaluate("""() => ['.progress-fitness','.progress-health','.progress-nutrition','.progress-motivation'].map(s => getComputedStyle(document.querySelector(s)).backgroundColor).join('|')""") == "rgb(15, 122, 122)|rgb(30, 78, 154)|rgb(92, 122, 46)|rgb(233, 118, 43)")
+    pg.evaluate("""() => { document.documentElement.dataset.theme='light'; return true; }"""); pg.set_viewport_size({"width":390,"height":844}); pg.wait_for_timeout(150)
     nav("Pläne"); pg.locator("[data-t=imp-new]").click(); p2 = json.loads(json.dumps(plan)); p2["revision"] = 2; p2["changeLog"] = [{"revision": 2, "summary": "Teständerung"}]
     pg.fill("#plText", json.dumps(p2)); pg.locator("[data-t=imp-check]").click(); pg.wait_for_timeout(400); vt = pg.inner_text("main")
     ok("Planänderung zeigt Unterschiede und Beschreibung", "Änderungen gegenüber Revision 1" in vt and "Teständerung" in vt and "Unverändert bleiben" in vt)
