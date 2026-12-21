@@ -1,3 +1,48 @@
+# Release 1.2.7 – 22.12.2026
+
+**Status:** Release-Kandidat; die Funktionsänderungen sind in main übernommen. Der Versions- und Cache-Commit wird über den Release-PR eingebracht.
+
+## Umfang dieses Releases
+
+- Fortschritt: vier übersichtliche Bereiche, aktive Planentwicklung, abgeschlossene Planhistorie, Trainingseinheiten und historische Gewohnheiten.
+- Datenschutz: strukturierte Gesundheits-, Krankheits-, Schmerz- und Beschwerdefelder sowie medizinische Plan-Gates aus den betreffenden Oberflächen und KI-Berichten entfernt; bekannte Altbestände werden bereinigt. Allgemeine Freitextfelder außerhalb der erfassten Felder können weiterhin beliebige Nutzereingaben enthalten.
+- Einstellungen: Darstellungsauswahl Hell/Dunkel/System an das Ende des Einstellungsformulars verschoben.
+- Feedback: lokale Einträge für Fehler, Verbesserungen, Feature-Wünsche und Beobachtungen, mit Bearbeiten/Löschen/Status und eigenständigem JSON-Export. Keine Cloud oder externe Übertragung.
+- Alle persönlichen Daten bleiben lokal; es wurde keine neue Datenbankstruktur eingeführt.
+
+## Versions- und Cache-Änderungen
+
+- js/core/version.js: Version auf 1.2.7 erhöht.
+- sw.js: Cache auf movehub-1.2.7 erhöht und Asset-Liste mit tools/sync-sw.mjs aus dem aktuellen Projektbaum neu erzeugt.
+- Der Release-Schritt folgt dem vorgesehenen Verfahren node tools/release.mjs 1.2.7; die resultierende Asset-Liste wurde gegen den aktuellen Git-Baum geprüft.
+
+## Release-Dateien
+
+| Datei | Inhalt / Grund |
+|---|---|
+| js/core/version.js | neue App-Version 1.2.7 |
+| sw.js | neuer Cache-Name und synchronisierte Asset-Liste, damit Geräte die aktualisierten App-Dateien laden |
+| README.md | Release-Abschnitt und Funktionsübersicht |
+| docs/CHANGELOG.md | dieser Release-Überblick; Detailabschnitte zu PR #4 und PR #6 folgen weiter unten |
+| docs/TESTPROTOKOLL.md | Release-Testnachweise und offene manuelle Prüfung |
+
+Die vollständigen dateibezogenen Änderungslisten für die beiden Funktionspakete stehen in den jeweiligen Detailabschnitten dieses Changelogs.
+
+## Tests und Freigabe
+
+- PR #4 – Fortschritt/Datenschutz: GitHub Actions Lauf #60, Run-ID 50917571416, getesteter Code-/Test-Commit 4ede2fd3edec13f4451ed79e34758614efaad162: **success** (Logik, Modulgrenzen, Konsistenz, Escaping und Browser-Tests).
+- PR #6 – Einstellungen/Feedback: GitHub Actions Lauf #75, Run-ID 50922071059, getesteter Commit e5bbcd278c5a4036e52df453ddf5770d3993d02d: **success** (vollständige Prüfsuite einschließlich Browser-E2E).
+- Lauf #74 schlug zunächst bei einer neuen Restore-Testsequenz fehl, weil der Test das versteckte Datei-Input direkt statt über die UI-Dateiauswahl bediente. Der Test wurde auf den tatsächlichen Button-/Dateiauswahlablauf umgestellt; Lauf #75 bestätigt den Erfolg.
+- Die Release-Änderungen an Version, Service Worker und Dokumentation werden im Release-PR erneut durch CI geprüft.
+
+## Offen / Einschränkungen
+
+- Eine manuelle Sichtprüfung auf einem realen Android-Gerät ist nicht Bestandteil der CI und muss nach dem Pages-Update erfolgen.
+- Feedback ist lokal im jeweiligen Browserprofil. Für einen Gerätewechsel ist der JSON-Export manuell zu übertragen; ein Import ist nicht enthalten.
+- Die bekannte Alt-Datenbereinigung entfernt strukturierte bekannte Felder, kann aber keine beliebigen Gesundheitsangaben in generischen Freitextfeldern erkennen.
+
+---
+
 # Abschlussdokumentation – Übernahme des Entwicklungsstands in main (21.12.2026)
 
 Der Pull Request [#1 – Agent/settings-ai-UI](https://github.com/M0v3hub-hub/m0v3hub/pull/1) wurde nach Freigabe vollständig in `main` übernommen. Merge-Commit: `7d9b9af18aaaff24873de178262bea778440c189`. Der PR enthielt 62 Commits und Änderungen an 21 Dateien. Die folgende Liste beschreibt den gesamten im Pull Request ausgewiesenen Datei-Umfang; sie ergänzt die weiter unten stehenden Detailabschnitte zu einzelnen Entwicklungs- und Korrekturrunden.
