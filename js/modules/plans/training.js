@@ -417,7 +417,8 @@ export async function progressSnapshot(date = today()) {
   const plan = cleanPlan(rec.plan), logs = (await getLogs()).filter(l => l.planId === plan.planId);
   const adapt = (await getAdaptations()).filter(a => a.planId === plan.planId), dl = delays(adapt, plan.planId);
   let planned = 0, completed = 0;
-  const end = date < plan.startDate ? plan.startDate : date;
+  if (date < plan.startDate) return { plan, planned: 0, completed: 0, phase: '', week: 0 };
+  const end = date;
   for (let d = plan.startDate; d <= end; d = addDays(d, 1)) {
     const wk = weekNo(plan, d); if (wk < 1 || wk > totalWeeks(plan)) continue;
     for (const s of sessionsOn(plan, d, dl).filter(x => !x.optional)) {
