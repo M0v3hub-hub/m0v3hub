@@ -174,7 +174,7 @@ Hier stehen die sichtbaren Neuerungen des jeweiligen Entwicklungsstands. Der neu
 
 ### Entwicklungszweig `agent/settings-ai-ui` – umgesetzte Dateien
 
-> Der Branch ist implementiert, aber noch nicht gemergt. `main` bleibt unverändert. Der GitHub-Actions-Testworkflow wurde ergänzt. Ein erfolgreicher Lauf ist erst nach Abschluss des ersten Actions-Durchlaufs belegt; lokal wurden die Tests in dieser Umgebung nicht ausgeführt.
+> Historischer Stand zum Zeitpunkt dieses Eintrags: Der Entwicklungszweig war implementiert, aber noch nicht gemergt. Die spätere Übernahme in `main` und der abschließende Prüfstatus sind im aktuellen Abschlussabschnitt am Anfang dieser Datei dokumentiert.
 
 | Datei | Konkrete Änderung | Grund |
 |---|---|---|
