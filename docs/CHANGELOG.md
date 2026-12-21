@@ -1,3 +1,71 @@
+# Abschlussdokumentation – Übernahme des Entwicklungsstands in main (21.12.2026)
+
+Der Pull Request [#1 – Agent/settings-ai-UI](https://github.com/M0v3hub-hub/m0v3hub/pull/1) wurde nach Freigabe vollständig in `main` übernommen. Merge-Commit: `7d9b9af18aaaff24873de178262bea778440c189`. Der PR enthielt 62 Commits und Änderungen an 21 Dateien. Die folgende Liste beschreibt den gesamten im Pull Request ausgewiesenen Datei-Umfang; sie ergänzt die weiter unten stehenden Detailabschnitte zu einzelnen Entwicklungs- und Korrekturrunden.
+
+## Vollständige Dateiliste des Pull Requests
+
+| Datei | Konkreter Änderungsinhalt | Grund |
+|---|---|---|
+| `.github/workflows/tests.yml` | GitHub-Actions-Testworkflow ergänzt und anschließend stabilisiert: feste Runner-/Action-/Node-/Python-Versionen, reproduzierbare Playwright-Installation, Timeout, Concurrency-Regel und Diagnoseartefakte bei Fehlern. | Automatisierte und reproduzierbare Prüfungen für Pushes, Pull Requests und manuelle Läufe ermöglichen und Fehler besser untersuchbar machen. |
+| `css/settings.css` | Responsive Gestaltung der Einstellungsbereiche, Tagesfenster und Gewohnheitsgruppen sowie Abstände und Hell-/Dunkel-Darstellung über vorhandene Designvariablen angepasst. | Die Einstellungen gemäß dem abgestimmten UI-Konzept übersichtlicher und auf schmalen Displays nutzbar machen. |
+| `docs/ARCHITEKTUR.md` | Optionales Routinenfeld `maxTrainingDurationMin` in der Beschreibung des Datenmodells ergänzt. | Die Speicherung und Verwendung der maximal gewünschten Trainingsdauer nachvollziehbar dokumentieren. |
+| `docs/BACKLOG.md` | Die zugehörigen Aufgaben S4/K5 auf den implementierten Stand gesetzt und den Teststatus nachgeführt. | Backlog und tatsächlichen Umsetzungsstand synchron halten. |
+| `docs/CHANGELOG.md` | Funktionsübersicht, Entwicklungs- und CI-Korrekturen, Dateilisten, Gründe, Testergebnisse und Einschränkungen dokumentiert; dieser Abschluss ergänzt Merge und vollständigen PR-Dateiumfang. | Dauerhafte Änderungsnachvollziehbarkeit und eine verlässliche Projektübergabe gewährleisten. |
+| `docs/CODEMAP.md` | Zuordnung/Beschreibung des KI-Berichtsmoduls `report.js` auf die aktuelle A/B/C-Kontextstruktur aktualisiert. | Codeübersicht mit der tatsächlichen Modulverantwortung in Einklang halten. |
+| `docs/ENTSCHEIDUNGEN.md` | Entscheidungen E16/E17 zu Routinenfeld und Variante A des KI-Workout-Abgleichs dokumentiert. | Verbindliche Produkt- und Umsetzungsentscheidungen nachvollziehbar festhalten. |
+| `docs/TESTPROTOKOLL.md` | Neue KI-/Einstellungsprüfungen, CI-Fehlerverlauf, erfolgreiche CI-Läufe und Testgrenzen dokumentiert; dieser Abschluss ergänzt Merge-Stand und PR-Dateiliste. | Tatsächliche Prüfergebnisse von offenen bzw. nicht geprüften Bereichen trennen. |
+| `docs/UEBERGABEPROMPT.md` | Branch- und Funktionsstand sowie den verbindlichen Umfang für die Weiterarbeit aktualisiert. | Anschlussarbeiten auf den tatsächlich umgesetzten Stand ausrichten. |
+| `js/modules/ai/chatgpt.js` | Erläuterung im ChatGPT-Dialog an die drei Kontextbereiche A/B/C angepasst. | Die sichtbare Erklärung soll der tatsächlichen Struktur des übergebenen KI-Berichts entsprechen. |
+| `js/modules/ai/domain/report.js` | Prompt-Version 2.2 und A/B/C-Datenstruktur umgesetzt; aktueller Leistungsstand und Gewicht dem Bereich B zugeordnet; Fitness-App-Liste dynamisch und separat abwählbar gemacht; zweistufigen Workout-Abgleich mit Nutzerentscheidung beschrieben. | Stammdaten, aktuellen Kontext und Gewohnheiten trennen sowie zuerst vorhandene Workouts abgleichen und vor einem Plan-JSON die Nutzerentscheidung abwarten. |
+| `js/modules/plans/training.js` | ChatGPT-Einstieg auch bei aktivem Trainingsplan verfügbar gemacht; fehlenden Import des bereits verwendeten URL-/Formathelfers `safe` ergänzt. | KI-Bericht auch aus dem Zustand mit aktivem Plan erreichbar machen und einen Renderfehler in der Trainingsansicht beheben. |
+| `js/modules/settings/domain/habits.js` | Routinentext um die optionale maximale gewünschte Trainingsdauer ergänzt. | Die Angabe ohne separate Datenkopie für den KI-Kontext bereitstellen. |
+| `js/modules/settings/habits.js` | Gewohnheitskarten semantisch gruppiert; bestehende Funktionen und Handler beibehalten. | Die Darstellung strukturieren, ohne das Verhalten der Gewohnheiten zu ändern. |
+| `js/modules/settings/routine.js` | Tagesfenster responsiv gruppiert; optionales Feld `maxTrainingDurationMin` validiert und gespeichert; vorhandene Routinenfelder beim Speichern erhalten. | Verfügbare Zeitfenster von der maximal gewünschten Dauer einer Trainingseinheit unterscheiden und bestehende Routinenwerte schützen. |
+| `js/modules/settings/settings.js` | Einstellungsbereiche für Profil, Routine, Gewohnheiten, Sicherung und Wartung strukturiert. | Die Einstellungsseite klarer gliedern und Bedienbereiche besser auffindbar machen. |
+| `schema/movehub-backup.schema.json` | Optionales Feld `data.routine.maxTrainingDurationMin` im Backup-Schema ergänzt. | Das Sicherungsformat dokumentieren und die neue Angabe schema-seitig abbilden; das Feld bleibt optional. |
+| `tests/e2e.py` | Browserprüfungen für A/B/C-Prompt, Routinezeitlimit, mobile Darstellung und tatsächliche UI-Zustände angepasst; fehlerhafte/mehrdeutige Selektoren korrigiert; Playwright-Trace und Fehler-Screenshots ergänzt. | Die neuen Einstellungen und KI-Abläufe regressionsprüfen und Tests an die tatsächliche Oberfläche statt an veraltete Erwartungen anpassen. |
+| `tests/requirements-ci.txt` | Neue CI-Abhängigkeitsdatei mit fest gepinnten Versionen `playwright==1.66.1` und `greenlet==3.5.6`. | Reproduzierbare Browser-Testumgebung sicherstellen. |
+| `tests/run.mjs` | Logiktests für A/B/C-Kontext, Fitness-App-Filter, Nutzerentscheidung und Routinezeitlimit ergänzt; Test-Fixtures um tatsächliche App-Säulenzuordnungen korrigiert und doppelten Import entfernt. | Neue Anforderungen absichern und Testdaten/Syntax an die tatsächlichen Schnittstellen anpassen. |
+| `tools/check.mjs` | Bei fehlgeschlagenen Teilprüfungen vollständige Standard- und Fehlerausgabe in den CI-Logs ausgeben. | Fehlerursachen statt nur verkürzter Fehlermeldungen sichtbar machen. |
+
+## Funktionsumfang und Abgrenzung
+
+**Neu bzw. angepasst**
+- Einstellungsoberfläche für Profil, Alltagsroutine, Gewohnheiten, Sicherung und Wartung neu gegliedert.
+- Optionale maximale Trainingsdauer in der Alltagsroutine; Validierung, Speicherung, Routinentext und Backup-Schema berücksichtigen das Feld.
+- KI-Bericht mit getrennten Bereichen A (Stammdaten/Routine), B (aktueller Kontext/Fortschritt) und C (Gewohnheiten/tägliche Aufgaben).
+- Fitness-Apps werden dynamisch als Trainingsquellen übergeben und können im Bericht separat abgewählt werden.
+- KI-Workflow: zuerst vorhandene Workouts abgleichen; neue Apps/Workouts erst erwägen, wenn kein passender Treffer vorhanden ist; vor einem Plan-JSON die Nutzerentscheidung abwarten. Die Annahme/Verwerfung erfolgt im ChatGPT-Dialog; die App-Verwaltung in MoveHub bleibt manuell über die bestehende Apps-Verwaltung.
+- ChatGPT-Einstieg auch bei aktivem Trainingsplan; fehlender Helferimport in der Trainingsansicht behoben.
+- CI-Umgebung und Browserdiagnostik reproduzierbarer gemacht.
+
+**Unverändert bzw. bewusst nicht erweitert**
+- Keine neue exportierte Modul-Funktion und kein neuer Speicher-Store aus den Einstellungs-/KI-Ergänzungen.
+- Datenbankversion bleibt 2; App-Version bleibt 1.2.5.
+- Keine Änderung an Router, `js/app.js`, Kern-Modularchitektur oder Modulabhängigkeiten.
+- Die produktive Apps-Seite und `js/modules/apps/` wurden nicht geändert; Anpassungen an Tests, die Apps prüfen, sind reine Testkorrekturen.
+- Keine automatische App-Aufnahme oder zusätzliche Freigabeoberfläche in MoveHub; akzeptierte Apps werden weiterhin manuell über die bestehende Apps-Verwaltung ergänzt.
+- Vorhandene Gewohnheits-, Wiegetag-, Sicherungs-, Wiederherstellungs- und Wartungsabläufe bleiben erhalten. Das neue Routinenfeld ist optional; ältere Backups bleiben ohne dieses Feld gültig.
+
+## Merge- und Prüfstatus
+
+- Pull Request: [#1](https://github.com/M0v3hub-hub/m0v3hub/pull/1), vollständig gemergt.
+- Zielbranch: `main`.
+- Merge-Commit: `7d9b9af18aaaff24873de178262bea778440c189`.
+- CI-Lauf [50712545815](https://github.com/M0v3hub-hub/m0v3hub/actions/runs/50712545815) auf Implementierungscommit: **success**.
+- CI-Lauf [50712741129](https://github.com/M0v3hub-hub/m0v3hub/actions/runs/50712741129) auf dem abschließenden PR-Branch-Commit vor dem Merge: **success**.
+- Beide erfolgreichen Läufe meldeten Logiktests, Modulgrenzen, Konsistenz, Escaping und Browser-Tests als erfolgreich sowie „Alle Prüfungen bestanden“.
+- Für den Merge-Commit selbst wurde bei der Abschlussprüfung kein eigener Push-Workflow-Lauf zurückgegeben. Daher wird hier kein separater CI-Erfolg für genau den Merge-Commit behauptet.
+- Rückmeldung des Nutzers zum Android-Test: „sieht ganz gut aus“. Eine vollständige dokumentierte Geräte-Testmatrix liegt damit nicht vor.
+
+## Verbleibende Einschränkungen
+
+- Android-/Gerätetest ist nicht vollständig anhand einer Testmatrix dokumentiert; reale Geräte-/Browserkombinationen sind nicht durch CI abgedeckt.
+- Der Fehlerartefakt-Upload ist konfiguriert, sein Verhalten bei einem absichtlich provozierten Workflow-Fehler wurde aber nicht separat verifiziert.
+- Ein grüner CI-Lauf bestätigt die vorhandenen automatisierten Szenarien, nicht alle denkbaren Nutzungssituationen.
+
+---
+
 ## Folgekorrekturen nach CI-Lauf 50710885665
 
 Umsetzung: Commit `ecfc2f4` auf `agent/settings-ai-ui`.
