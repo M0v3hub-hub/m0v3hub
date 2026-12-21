@@ -156,7 +156,7 @@ export async function plansScreen() {
   if (gptOpen()) return gptScreen();
   if (st.imp) return importView();
   if (st.edit) return editPlanView();
-  const rows = (await db.all('plans')).sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+  const rows = (await db.all('plans')).map(r => ({ ...r, plan: cleanPlan(r.plan) })).sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
   const act = rows.find(r => planStatus(r) === 'active');
   const revisionRecords = rows.filter(r => r.revisionOf || (r.status === 'archived' && /-r\d+$/.test(r.planId) && rows.some(x => x.planId === r.planId.replace(/-r\d+$/, ''))));
   const belongsToRevision = (record, planId) => (record.revisionOf || record.planId.replace(/-r\d+$/, '')) === planId;
@@ -290,7 +290,7 @@ export async function dayScreen(hab = '', routine = null) {
   <div class="card"><h2>Diese Woche</h2><p>${doneN} von ${plannedN} Einheiten erledigt</p><p class="mut">Ziele: ${plan.goals.map(g => esc(g.title)).join(' · ')}</p></div>${reminder}`;
 }
 
-async function activePlan() { return (await db.all('plans')).find(r => r.status === 'active')?.plan; }
+async function activePlan() { const plan = (await db.all('plans')).find(r => r.status === 'active')?.plan; return cleanPlan(plan) || null; }
 listen('click', 'plans', async e => {
   const el = e.target.closest('[data-t]'); if (!el || !ctx) return;
   const a = el.dataset.t, id = el.dataset.id;
