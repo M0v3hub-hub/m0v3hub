@@ -40,7 +40,7 @@ const PLAN_RULES = `- Neuer Plan: vollständig und in sich konsistent, berücksi
 const FORMAT = `NACH AUSDRÜCKLICHER ANNAHME DER WORKOUT-EMPFEHLUNGEN: Antworte ausschließlich mit EINEM JSON-Objekt, ohne Text davor oder danach und ohne Markdown-Zaun (Format "MoveHub-Plan", schemaVersion "1.0").
 Pflichtfelder: schemaVersion, planId, revision, planName, description, createdAt, updatedAt (ISO-Zeit in UTC), startDate (JJJJ-MM-TT), profile, goals, phases, schedule, workouts, progressionRules, adaptationRules. Optional: changeLog [{revision, date, summary}] (bei Überarbeitungen ausfüllen).
 - goals: [{id, title, category (weight|endurance|strength|fitness|habit|other)}]
-- phases: [{id, name, description, durationWeeks, goalIds, (ohne medizinische Freigabe-Felder)}]
+- phases: [{id, name, description, durationWeeks, goalIds}]
 - schedule: [{phaseId, days: [{weekday (1=Montag bis 7=Sonntag), ref: {kind: "workout"|"track", id}, optional?, alternativeWeekdays?}]}]. Jede Phase braucht genau einen Eintrag. Tage ohne Eintrag sind Ruhetage.
 - workouts: [{id, name, type (walk|run_walk|run|strength|mobility|tennis|other), durationMin, intensity (very_light|light|medium|hard|very_hard), summary, app: {appId, workoutName, note}, blocks}]
 - blocks: kind warmup|walk|jog|run|recovery|cooldown|rest brauchen durationSec (Sekunden). kind exercise braucht name und reps oder holdSec oder durationSec (optional sets, restSec, howTo). kind group braucht repeat und steps. Beispiel: {"kind":"group","repeat":7,"steps":[{"kind":"jog","durationSec":60},{"kind":"walk","durationSec":120}]}
