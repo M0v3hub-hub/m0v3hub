@@ -192,6 +192,23 @@ t('K2/D2: Trainingsniveau bleibt übertragbar, Gesundheitsnotizen werden immer i
   const pWith = buildPrompt('new', '', { ...DEFAULT_ON }, { ...dat, profile: { levelAndPbs: '5 km 30 Min', experience: '2 Jahre', otherSports: 'Radfahren', healthNotes: 'Knie links', notes: 'Asthma' } });
   return pWith.includes('5 km 30 Min') && pWith.includes('Radfahren') && !pWith.includes('Knie links') && !pWith.includes('Asthma');
 })());
+t('KI-Bericht bereinigt auch alte Gesundheitsfelder aus Plan, Protokoll und Anpassungen', (() => {
+  const legacy = {
+    ...plan,
+    profile: { healthNotes: 'PROFILE_HEALTH_MARKER' },
+    safety: { medicalNote: 'PLAN_MEDICAL_MARKER', stopSigns: ['STOP_SIGN_MARKER'] },
+    phases: plan.phases.map(p => ({ ...p, gate: { type: 'medical_clearance', message: 'GATE_HEALTH_MARKER' } })),
+    workouts: plan.workouts.map(w => ({ ...w, safetyNote: 'WORKOUT_HEALTH_MARKER' })),
+    progressionRules: { ...plan.progressionRules, rules: plan.progressionRules.rules.map(r => ({ ...r, hold: { onPain: true, onIllness: true } })) },
+    adaptationRules: [{ id: 'legacy-health', trigger: { event: 'illness_reported' }, action: { type: 'hold_progression' }, requiresConfirmation: true, message: 'ADAPT_RULE_MARKER' }],
+  };
+  const p = buildPrompt('review', '', { ...DEFAULT_ON }, {
+    ...dat, plan: legacy, profile: { healthNotes: 'PROFILE_NOTE_MARKER', notes: 'PROFILE_FREE_NOTE_MARKER' },
+    logs: [L('2026-02-04', 't-runwalk', { pain: { present: true, location: 'LOG_HEALTH_MARKER' }, illness: true })],
+    adapt: [{ status: 'accepted', reason: 'ADAPT_LOG_MARKER wegen Krankheit' }],
+  });
+  return !['PROFILE_HEALTH_MARKER','PLAN_MEDICAL_MARKER','STOP_SIGN_MARKER','GATE_HEALTH_MARKER','WORKOUT_HEALTH_MARKER','ADAPT_RULE_MARKER','PROFILE_NOTE_MARKER','PROFILE_FREE_NOTE_MARKER','LOG_HEALTH_MARKER','ADAPT_LOG_MARKER','medical_clearance'].some(x => p.includes(x));
+})());
 t('K3/K4: Übersicht „Das wird übertragen“ und Konvention künftiger Datenquellen', (() => {
   const ov = transferOverview(DEFAULT_ON, dat);
   return ov.some(x => x.key === 'logsRaw' && !x.included) && ov.some(x => x.key === 'logs' && x.included) && FUTURE_SOURCES.every(s => s.defaultOn === false && s.requiresConsent === true) && summarizeWeights([{ date: '2026-01-10', weightKg: 92 }, { date: '2026-02-10', weightKg: 90 }], '2026-02-12').includes('−'.replace('−', '-') + '2 kg');
