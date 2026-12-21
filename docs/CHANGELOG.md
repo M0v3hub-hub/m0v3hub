@@ -2,6 +2,56 @@
 
 Der Pull Request [#1 – Agent/settings-ai-UI](https://github.com/M0v3hub-hub/m0v3hub/pull/1) wurde nach Freigabe vollständig in `main` übernommen. Merge-Commit: `7d9b9af18aaaff24873de178262bea778440c189`. Der PR enthielt 62 Commits und Änderungen an 21 Dateien. Die folgende Liste beschreibt den gesamten im Pull Request ausgewiesenen Datei-Umfang; sie ergänzt die weiter unten stehenden Detailabschnitte zu einzelnen Entwicklungs- und Korrekturrunden.
 
+## Apps-Design und globaler Light-/Dark-Mode
+
+### Ziel und Umsetzung
+
+Die Apps-Seite übernimmt für Hintergrund, äußere Flächen und neutrale Texte die globalen Design-Tokens. Die vier farbigen Bereichskästen, ihre Farben, die interne App-Anordnung, Original-Logos und App-Verknüpfungen bleiben bestehen. Zusätzlich gibt es unter Einstellungen einen zentralen Darstellungsmodus: **Hell**, **Dunkel** oder **Systemeinstellung**. Die Auswahl wird im bestehenden lokalen Datensatz `settings/main` gespeichert, wirkt sofort ohne Neuladen und gilt anwendungsweit. Bei „Systemeinstellung“ reagiert MoveHub auch auf einen Wechsel des Betriebssystem-Farbschemas.
+
+### Vollständige Liste der geänderten Dateien
+
+| Datei | Konkreter Änderungsinhalt | Grund |
+|---|---|---|
+| `css/apps.css` | Den fest erzwungenen dunklen Hintergrund und die fest codierten neutralen Text-/Flächenfarben der Apps-Seite entfernt. Äußere Flächen, Bearbeiten-Schaltfläche, Status-/Hinweistexte, nicht zugeordnete Apps, App-Formular und Logo-Vorschau verwenden nun `var(--bg)`/globale Tokens über die vorhandenen Grundstile. Die vier Säulenfarben und das Grid bleiben unverändert. | Die Apps-Seite soll sich in Light und Dark wie ein natürlicher Teil der restlichen Anwendung verhalten, ohne ihr Säulenlayout neu zu gestalten. |
+| `css/base.css` | Bestehende globale Tokens um explizite Theme-Auswahl erweitert: Systemeinstellung über `prefers-color-scheme`, erzwungenes Hell und erzwungenes Dunkel über `data-theme`; zusätzlich `color-scheme` für native Formelemente. | Alle Seiten und systemnahe Steuerelemente sollen denselben ausgewählten Modus verwenden. |
+| `js/app.js` | Globale Theme-Anwendung ergänzt, die gespeicherte Auswahl beim Start lädt, die Browser-/PWA-Theme-Farbe aktualisiert und bei Systemeinstellung auf Änderungen des Betriebssystems reagiert. Neue Installationen erhalten `appearance: 'system'`; der Theme-Handler wird den Einstellungen bereitgestellt. | Die Auswahl muss ohne Neuladen global wirksam sein und beim nächsten Start erhalten bleiben. |
+| `js/modules/settings/settings.js` | Abschnitt „Darstellung“ mit den drei Auswahlwerten ergänzt; Änderung wird sofort in `settings/main` gespeichert und angewendet. Wiederherstellung übernimmt das Erscheinungsbild aus der Sicherung; lokales Zurücksetzen stellt die Systemeinstellung wieder her. | Den Modus direkt in den vorhandenen Einstellungen steuerbar machen und konsistent mit Sicherung/Wiederherstellung halten. |
+| `tests/e2e.py` | Browserprüfungen für Standardwert, sofortige globale Wirkung, Light/Dark/System, Betriebssystemwechsel, Apps-Hintergrund, Bereichsfarben, App-Links, Logo-Transparenz sowie Desktop-/Smartphone-Layout ergänzt. | Die neue Funktion und die ausdrücklich unveränderten Apps-Eigenschaften gegen Regressionen absichern. |
+| `docs/CHANGELOG.md` | Ziel, vollständige Dateiliste, Änderungsgründe, unveränderte Funktionen und Prüfstatus dieser Runde dokumentiert. | Änderungen und Grenzen dauerhaft nachvollziehbar halten. |
+| `docs/TESTPROTOKOLL.md` | Die geplanten konkreten Theme- und Apps-Browserprüfungen sowie den zunächst ausstehenden CI-Nachweis dokumentiert. | Tatsächlich ausgeführte Tests von noch ausstehenden Prüfungen unterscheiden. |
+
+### Neue bzw. angepasste Funktionen
+
+- Neu: globale Auswahl Hell/Dunkel/Systemeinstellung in den Einstellungen.
+- Neu: sofortige Anwendung, Speicherung und Wiederherstellung des gewählten Modus.
+- Neu: automatische Reaktion auf Änderungen des Betriebssystem-Farbschemas, wenn „Systemeinstellung“ gewählt ist.
+- Angepasst: neutrale äußere Gestaltung der Apps-Seite verwendet die globalen Tokens.
+
+### Unverändert gebliebene Funktionen und Bereiche
+
+- Die vier Säulen bleiben in Farbe, Reihenfolge, Aufbau und Position erhalten: Fitness `#0F7A7A`, Ernährung `#5C7A2E`, Gesundheit `#1E4E9A`, Motivation `#E9762B`.
+- App-Logos, ihre transparente Darstellung, App-Größe und -Anordnung, Verlinkungen, Bearbeiten/Hinzufügen/Löschen und sonstige Interaktionen werden funktional nicht geändert.
+- Datenbankversion, Stores, Datenmodell der Fachmodule, Router, Navigation und Modulgrenzen bleiben unverändert. Die Darstellungseinstellung ist ein optionales Feld im bereits vorhandenen Settings-Datensatz; keine Datenbankmigration ist erforderlich.
+- Andere Fachmodule behalten ihre bestehende Struktur und Funktion; sie verwenden lediglich die zentralen CSS-Tokens, die nun manuell überschrieben werden können.
+
+### Tests und Ergebnis
+
+- Erfolgreicher vollständiger und abschließender CI-Lauf: [50901822731](https://github.com/M0v3hub-hub/m0v3hub/actions/runs/50901822731), Test-/Code-Commit `b5bb2fe9cf43011f34f04d7fa33c24a1ba94e2fe`, Ergebnis **success**. Der vorherige vollständige Lauf [50901004604](https://github.com/M0v3hub-hub/m0v3hub/actions/runs/50901004604) war ebenfalls erfolgreich.
+- Im Log bestätigt: `OK Logik-Tests`, `OK Modulgrenzen`, `OK Konsistenz`, `OK Escaping`, `OK Browser-Tests`, Abschlussmeldung `Alle Prüfungen bestanden`.
+- Die Browserprüfungen deckten die drei Modi, sofortige Anwendung, Systemwechsel, Speichern nach Reload, Apps-Hintergrund und -Texte, die vier exakten Bereichsfarben, App-Links, die transparente Darstellungsklasse der App-Logos sowie Desktop-/Smartphone-Layout ab. Für die Logo-CSS-Prüfung wurde ein synthetisches `img.app-logo`-Element verwendet, weil die frische CI-Datenbank keine persönlichen Logo-Dateien enthält; die tatsächlichen benutzerdefinierten Bilddateien wurden nicht auf einem realen Gerät geprüft.
+- Zwei vorherige Läufe (`50900694519` und `50900854548`) scheiterten erst beim bestehenden Offline-Test: Nach dem neuen Reload-/Speichertest stand die Seite noch auf Einstellungen, während der Offline-Test die Übersicht erwartete. Die neuen Theme-Prüfungen waren in diesen Läufen bereits erfolgreich. Die Testnavigation wurde vor dem finalen Lauf korrigiert; im finalen Lauf waren alle Prüfungen erfolgreich.
+- Für den Push-Test wurde der Workflow-Branchfilter vorübergehend um diesen Feature-Branch ergänzt und danach auf den unveränderten Stand von `main` zurückgesetzt. Die Workflow-Datei ist daher **nicht** Teil der endgültigen PR-Dateiliste. Der erfolgreiche Lauf lief mit identischem Produktions- und Testcode; der einzige temporäre Unterschied war der zusätzliche Push-Trigger. Der finale Testlauf enthält zusätzlich die synthetische Logo-Bildprüfung.
+- Nach dem erfolgreichen Lauf wurden nur Dokumentation und die Rücknahme dieses temporären Workflow-Triggers aktualisiert. Der endgültige PR umfasst weiterhin sieben Dateien.
+
+### Unverändert / nicht getestet
+
+- Keine Android-/Geräteprüfung durchgeführt; reale Darstellung auf dem Smartphone und native Statusleiste bleiben separat zu prüfen.
+- Der erfolgreiche CI-Lauf belegt die vorhandenen Ubuntu-/Chromium-Prüfungen, nicht sämtliche denkbaren Geräte-/Browserkombinationen.
+
+### Offene Punkte
+
+- Android-/Gerätetest, Prüfung der tatsächlich hinterlegten persönlichen Logo-Dateien und Sichtprüfung der Statusleiste auf einem realen Gerät.
+
 ## Vollständige Dateiliste des Pull Requests
 
 | Datei | Konkreter Änderungsinhalt | Grund |
