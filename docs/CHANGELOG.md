@@ -6,7 +6,7 @@ Hier stehen die sichtbaren Neuerungen des jeweiligen Entwicklungsstands. Der neu
 
 ### Entwicklungszweig `agent/settings-ai-ui` – umgesetzte Dateien
 
-> Der Branch ist implementiert, aber noch nicht gemergt. `main` bleibt unverändert. Node-/Browser-Tests wurden in dieser Umgebung nicht ausgeführt.
+> Der Branch ist implementiert, aber noch nicht gemergt. `main` bleibt unverändert. Der GitHub-Actions-Testworkflow wurde ergänzt. Ein erfolgreicher Lauf ist erst nach Abschluss des ersten Actions-Durchlaufs belegt; lokal wurden die Tests in dieser Umgebung nicht ausgeführt.
 
 | Datei | Konkrete Änderung | Grund |
 |---|---|---|
@@ -26,6 +26,7 @@ Hier stehen die sichtbaren Neuerungen des jeweiligen Entwicklungsstands. Der neu
 | `docs/ENTSCHEIDUNGEN.md` | E16/E17 dokumentiert | Datenfeld und Variante A festhalten |
 | `docs/CHANGELOG.md` | Dieser Dateiüberblick | Vollständige Änderungsnachvollziehbarkeit |
 | `docs/UEBERGABEPROMPT.md` | Branch und verbindlicher Funktionsumfang aktualisiert | Nächste Arbeit korrekt übergeben |
+| `.github/workflows/tests.yml` | GitHub-Actions-Workflow für Push auf `agent/settings-ai-ui`, Pull Requests nach `main` und manuellen Start ergänzt; richtet Node.js 22, Python 3.12 und Playwright/Chromium ein und führt `node tools/check.mjs --e2e` aus | Automatische, reproduzierbare Ausführung der Logik-, Modulgrenzen-, Konsistenz-, Escaping- und Browser-Tests |
 
 **Neue/angepasste Funktionen:** optionale Routinenangabe `maxTrainingDurationMin`; getrennte KI-Auswahl für aktuellen Leistungsstand und Fitness-Apps; A/B/C-Kontext im Bericht; verbindlicher zweistufiger Ablauf für Workout-Abgleich und Nutzerentscheidung. Es wurden keine neuen exportierten Modul-Funktionen und keine neuen Speicher-Stores angelegt.
 
