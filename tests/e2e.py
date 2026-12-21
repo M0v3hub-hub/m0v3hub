@@ -53,9 +53,11 @@ with sync_playwright() as p:
     ok("Ohne Wiegetage keine Aufgabe, manuelle Eingabe bleibt möglich", "Wiegetag" not in pg.inner_text("main") and pg.locator("summary", has_text="Gewicht manuell eintragen").count() == 1)
     nav("Einstellungen"); pg.locator("[data-p=toggle][data-id=nutrition]").click(); pg.wait_for_timeout(300); detail(); pg.wait_for_timeout(200)
     ok("Deaktivierte Gewohnheit erscheint nicht mehr", "Ernährung" not in pg.inner_text("main").split("Training")[0]); nav("Einstellungen"); pg.locator("[data-p=toggle][data-id=nutrition]").click(); pg.wait_for_timeout(300)
-    pg.locator("summary", has_text="Alltagsroutine").click(); pg.locator("summary", has_text="Montag").click(); pg.select_option("select[name=d1_status]", "no_training"); pg.fill("input[name=d1_work]", "8-16 Uhr"); pg.fill("input[name=preferredTimes]", "abends")
+    pg.locator("summary", has_text="Alltagsroutine").click(); pg.locator("summary", has_text="Montag").click(); pg.select_option("select[name=d1_status]", "no_training"); pg.fill("input[name=d1_work]", "8-16 Uhr"); pg.fill("input[name=preferredTimes]", "abends"); pg.fill("input[name=maxTrainingDurationMin]", "30")
     pg.locator("form[data-p-form=routine] .btn.p").click(); toast("Alltagsroutine gespeichert"); pg.reload(); pg.wait_for_selector("#nav a"); nav("Einstellungen"); pg.locator("summary", has_text="Alltagsroutine").click(); pg.locator("summary", has_text="Montag").click()
-    ok("Alltagsroutine bleibt nach Neustart erhalten", pg.input_value("input[name=d1_work]") == "8-16 Uhr" and pg.input_value("input[name=preferredTimes]") == "abends")
+    ok("Alltagsroutine bleibt nach Neustart erhalten", pg.input_value("input[name=d1_work]") == "8-16 Uhr" and pg.input_value("input[name=preferredTimes]") == "abends" and pg.input_value("input[name=maxTrainingDurationMin]") == "30")
+    layout = pg.evaluate("() => ({overflow: document.documentElement.scrollWidth > window.innerWidth, days: getComputedStyle(document.querySelector('.settings-routine-days')).gridTemplateColumns.split(' ').length, fields: getComputedStyle(document.querySelector('.settings-grid')).gridTemplateColumns.split(' ').length})")
+    ok("Einstellungen mobil: einspaltige Tages- und Feldgruppen ohne horizontalen Überlauf", not layout["overflow"] and layout["days"] == 1 and layout["fields"] == 1, str(layout))
     pg.fill("#background", "Einsteiger"); pg.locator("form[data-form=profile] .btn.p").click(); toast("Profil gespeichert")
     # Apps
     nav("Apps"); ok("App-Hub: 8 Standard-Apps", pg.locator(".grid .tile").count() == 8 and "FDDB" in pg.inner_text("main"))
@@ -114,11 +116,11 @@ with sync_playwright() as p:
     ok("Schriften Montserrat und DM Sans geladen", pg.evaluate("document.fonts.ready.then(() => document.fonts.check('700 16px Montserrat') && document.fonts.check('16px \"DM Sans\"'))"))
     # ChatGPT
     nav("Pläne"); pg.locator("[data-g=open]").click(); pg.wait_for_selector("#gPrompt"); v = pg.input_value("#gPrompt")
-    ok("ChatGPT-Bericht enthält Auftrag, Plan, Protokoll, Format", all(x in v for x in ["AUFTRAG", "AKTUELLER PLAN", "TRAININGSPROTOKOLL", "schemaVersion", "=== 3. DAUERHAFTE GEWOHNHEITEN", "Ernährung dokumentieren"]))
+    ok("ChatGPT-Bericht enthält Auftrag, Plan, Protokoll, Format", all(x in v for x in ["AUFTRAG", "AKTUELLER PLAN", "TRAININGSPROTOKOLL", "schemaVersion", "=== C. GEWOHNHEITEN UND TÄGLICHE AUFGABEN", "Ernährung dokumentieren"]))
     pg.locator("#gptForm input[name=logs]").uncheck(); pg.wait_for_timeout(400)
     ok("Datenschutzhinweis und Markierung der Gesundheitsangaben im ChatGPT-Dialog", "Datenschutz" in pg.inner_text("main") and "enthält Gesundheitsangaben" in pg.inner_text("main") and "Datenschutzeinstellungen deines ChatGPT-Kontos" in pg.inner_text("main"))
     ok("Abgewählter Abschnitt fehlt im Bericht", "TRAININGSPROTOKOLL" not in pg.input_value("#gPrompt"))
-    v = pg.input_value("#gPrompt"); ok("Bericht enthält Standard-Regeln, Profil, Routine, Gewohnheiten", all(x in v for x in ["STANDARD-REGELN (Version 2.0)", "Sportliche Ausgangssituation: Einsteiger", "Mo: Training nicht möglich; Arbeit: 8-16 Uhr", "Bevorzugte Trainingszeiten: abends", "Ernährung dokumentieren", "Gewicht erfassen"])); pg.locator("[data-g=close]").click()
+    v = pg.input_value("#gPrompt"); ok("Bericht enthält Standard-Regeln, Profil, Routine, Gewohnheiten", all(x in v for x in ["STANDARD-REGELN (Version 2.2)", "=== A. STAMMDATEN UND ROUTINE ===", "=== B. AKTUELLER KONTEXT UND FORTSCHRITT", "=== C. GEWOHNHEITEN UND TÄGLICHE AUFGABEN", "Sportliche Ausgangssituation: Einsteiger", "Mo: Training nicht möglich; Arbeit: 8-16 Uhr", "Bevorzugte Trainingszeiten: abends", "Maximal gewünschte Trainingsdauer: 30 Minuten", "Ernährung dokumentieren", "Gewicht erfassen"])); pg.locator("[data-g=close]").click()
     ok("Keine externen Netzwerkzugriffe (auch keine Schriften)", all(u.startswith(BASE) for u in reqs), [u for u in reqs if not u.startswith(BASE)][:2])
     # Backup, Reset, Restore
     nav("Einstellungen")
