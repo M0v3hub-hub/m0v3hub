@@ -42,7 +42,7 @@ function cleanPlan(source) {
   plan.adaptationRules = (plan.adaptationRules || []).filter(rule => !HEALTH_EVENTS.has(rule.trigger?.event) && !healthText.test(rule.message || '') && !healthText.test(rule.description || ''));
   return plan;
 }
-async function purgeHealthData() {
+export async function purgeHealthData() {
   const records = await db.all('plans'), healthRuleIds = new Set();
   for (const rec of records) {
     for (const rule of rec.plan?.adaptationRules || []) if (HEALTH_EVENTS.has(rule.trigger?.event)) healthRuleIds.add(rule.id);
