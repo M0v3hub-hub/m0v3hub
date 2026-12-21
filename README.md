@@ -12,6 +12,10 @@ Neu: Gewohnheiten (Ernährung, Wiegetage), Alltagsroutine, zentraler ChatGPT-Kon
 
 Neue Startseite „Übersicht“ mit Design-Tokens (Hell/Dunkel), lokalen Schriften und linker Navigation am Desktop. Siehe `docs/DESIGN-STARTSEITE.md`.
 
+## Version 1.2.7
+
+Release vom 22.12.2026: Fortschrittsübersicht mit vier Bereichen und historischen Trainings-/Gewohnheitsdaten, Entfernung strukturierter Gesundheits- und Beschwerdedaten aus Erfassung und KI-Bericht sowie lokale Feedbackverwaltung mit eigenständigem JSON-Export. Die Darstellungsauswahl befindet sich jetzt am Ende der Einstellungen. Details: [Changelog](docs/CHANGELOG.md).
+
 ## Für Entwickler und Coding-Agents
 
 Einstieg: [AGENTS.md](AGENTS.md). Danach `docs/LEITLINIE.md`, `docs/CODEMAP.md`, `docs/BACKLOG.md`, `docs/ENTSCHEIDUNGEN.md`, `docs/ZUSAMMENARBEIT.md`. Alle Prüfungen: `node tools/check.mjs`. Übergabeprompt zum Kopieren: `docs/UEBERGABEPROMPT.md`.
