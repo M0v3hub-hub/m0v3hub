@@ -1,6 +1,6 @@
 # Release 1.2.7 – 22.12.2026
 
-**Status:** Release-Kandidat; die Funktionsänderungen sind in main übernommen. Der Versions- und Cache-Commit wird über den Release-PR eingebracht.
+**Status:** Release-Paket 1.2.7; die Veröffentlichung erfolgt über den aktualisierten Hauptbranch und GitHub Pages.
 
 ## Umfang dieses Releases
 
@@ -33,7 +33,7 @@ Die vollständigen dateibezogenen Änderungslisten für die beiden Funktionspake
 - PR #4 – Fortschritt/Datenschutz: GitHub Actions Lauf #60, Run-ID 50917571416, getesteter Code-/Test-Commit 4ede2fd3edec13f4451ed79e34758614efaad162: **success** (Logik, Modulgrenzen, Konsistenz, Escaping und Browser-Tests).
 - PR #6 – Einstellungen/Feedback: GitHub Actions Lauf #75, Run-ID 50922071059, getesteter Commit e5bbcd278c5a4036e52df453ddf5770d3993d02d: **success** (vollständige Prüfsuite einschließlich Browser-E2E).
 - Lauf #74 schlug zunächst bei einer neuen Restore-Testsequenz fehl, weil der Test das versteckte Datei-Input direkt statt über die UI-Dateiauswahl bediente. Der Test wurde auf den tatsächlichen Button-/Dateiauswahlablauf umgestellt; Lauf #75 bestätigt den Erfolg.
-- Die Release-Änderungen an Version, Service Worker und Dokumentation werden im Release-PR erneut durch CI geprüft.
+- Release-PR #7: GitHub Actions Lauf #76, Run-ID 50922590686, getesteter Commit 8a83b91545c2eef489ddf761a9056cce60cf4e44: **success**. Die vollständige Prüfsuite einschließlich Browser-E2E ist erfolgreich.
 
 ## Offen / Einschränkungen
 
