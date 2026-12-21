@@ -4,7 +4,8 @@
 
 - Implementierte Änderungen: Einstellungsoberfläche, optionale maximale Trainingsdauer, A/B/C-KI-Kontext und zweistufiger Workout-Abgleich.
 - Neue Logikprüfungen in `tests/run.mjs`: Kontexttrennung, Fitness-App-Filter, Annahme vor JSON, neuer Planentwurf ohne JSON, Routinenzeitlimit.
-- **Noch nicht ausgeführt:** `node tests/run.mjs`, `node tools/check.mjs`, `node tools/check.mjs --e2e`. Es gibt im Repository derzeit keinen GitHub-Actions-Workflow; die Tests benötigen eine lokale Arbeitskopie mit Node/Python/Playwright.
+- **GitHub Actions ergänzt:** `.github/workflows/tests.yml` startet bei Push auf `agent/settings-ai-ui`, bei Pull Requests nach `main` und manuell. Der Workflow richtet Node.js 22, Python 3.12 sowie Playwright mit Chromium ein und führt `node tools/check.mjs --e2e` aus.
+- **Testergebnis noch offen:** Die Tests wurden hier nicht lokal ausgeführt. Der erste GitHub-Actions-Lauf muss abgeschlossen sein, bevor Ergebnisse als bestanden oder fehlgeschlagen dokumentiert werden.
 - Die vorhandenen Testzahlen weiter unten beziehen sich auf den vorherigen Stand und sind kein Nachweis für diesen Branch.
 - `tests/e2e.py` wurde an die Prompt-Version 2.2 und die A/B/C-Gliederung angepasst. Zusätzlich prüft der Browser-Test das Speichern von `maxTrainingDurationMin` sowie einspaltige mobile Einstellungsgruppen ohne horizontalen Überlauf.
 - Ein lokaler Checkout-/Testversuch war in dieser Umgebung wegen nicht auflösbarer GitHub-Netzwerkadresse nicht möglich. Deshalb keine Testergebnisse für diesen Branch behauptet.
