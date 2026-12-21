@@ -138,7 +138,7 @@ export function transferOverview(sec, d) {
   const recentWeights = weights.filter(x => x.date >= addDays(today, -84));
   const decidedAdapt = adapt.filter(x => x.status !== 'proposed').slice(-10);
   const fitnessApps = apps.filter(a => a.pillar === 'fitness');
-  const profileCount = [pr.ageYears, pr.heightCm, pr.sessionsPerWeek, pr.goals, pr.background, pr.experience, pr.otherSports, pr.healthNotes, pr.preferred, pr.facilities, pr.usedApps, pr.notes].filter(Boolean).length;
+  const profileCount = [pr.ageYears, pr.heightCm, pr.sessionsPerWeek, pr.goals, pr.background, pr.experience, pr.otherSports, pr.preferred, pr.facilities, pr.usedApps, pr.notes].filter(Boolean).length;
   const items = [
     ['profile', 'Stammdaten und Trainingsprofil', `${profileCount} Profilfeld(er)`],
     ['performance', 'Aktueller Leistungsstand und Gewicht', `${pr.levelAndPbs ? 'Leistungsstand hinterlegt' : 'kein Leistungsstand'}; ${weights.at(-1) ? 'aktueller Gewichtseintrag vorhanden' : pr.weightKg ? 'nur Profil-Ausgangsgewicht vorhanden' : 'kein Gewichtseintrag'}`],
@@ -171,7 +171,6 @@ export function buildPrompt(kind, note, sec, d) {
   L.push(`=== 1. STANDARD-REGELN (Version ${STANDARD_PROMPT_VERSION}) ===\n${STANDARD}\n\nPLANUNGSREGELN FÜR PLÄNE:\n${PLAN_RULES}${promptExtra.trim() ? `\n\nZUSÄTZLICHE REGELN DES NUTZERS:\n${promptExtra.trim()}` : ''}${json ? `\n\nFORMAT (verbindlich):\n${FORMAT}` : ''}`);
   const P = [];
   if (sec.profile) {
-    const w = weights.at(-1)?.weightKg ?? pr.weightKg;
     const t = clean([
       pr.ageYears && `Alter: ${pr.ageYears}`,
       pr.heightCm && `Größe: ${pr.heightCm} cm`,
