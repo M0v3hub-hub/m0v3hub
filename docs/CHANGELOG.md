@@ -4,6 +4,18 @@ Hier stehen die sichtbaren Neuerungen des jeweiligen Entwicklungsstands. Der neu
 
 ## Aktueller Arbeitsstand – MoveHub 1.2.5
 
+> **Neuer Entwicklungszweig: Einstellungen und KI-Übergabe (in Umsetzung)**
+>
+> Die Arbeit erfolgt auf `agent/settings-ai-ui`. `main` bleibt unangetastet; Apps- und Pläne-Modul werden nicht verändert.
+>
+> - Einstellungen werden in Profil, Routine, Gewohnheiten und Datenverwaltung klarer gruppiert und responsiv gestaltet.
+> - Optionales Feld `routine.maxTrainingDurationMin` trennt verfügbare Zeit von der maximal gewünschten Trainingsdauer. Alte Routinen und Sicherungen bleiben kompatibel.
+> - KI-Bericht wird in A) Stammdaten/Routine, B) aktuellen Kontext/Fortschritt und C) Gewohnheiten gegliedert.
+> - ChatGPT soll konkrete Workouts in dynamisch gelieferten Fitness-Apps suchen und zuerst Empfehlungen zur Annahme/Ablehnung vorlegen. Neue Apps werden manuell vom Nutzer hinzugefügt; der Plan bleibt bis zur Entscheidung unverändert.
+> - Teststatus und vollständige Dateiliste folgen nach Abschluss. Noch keine Browser-/Node-Tests für diesen Zweig bestätigt.
+
+## Aktueller Arbeitsstand – MoveHub 1.2.5
+
 > **Schwerpunkt: Trainingspläne und F2 – Einheiten verschieben**
 >
 > Die Apps-Seite wurde in diesem Arbeitsschritt nicht verändert.
