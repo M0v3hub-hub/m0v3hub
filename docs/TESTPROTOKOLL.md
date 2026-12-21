@@ -355,3 +355,25 @@ Abschlussmeldung der Läufe: „Alle Prüfungen bestanden“.
 ### Ergebnis
 
 Der PR-Stand ist in `main` übernommen. Die automatisierten CI-Prüfungen waren auf dem letzten Branch-Commit erfolgreich. Ein gesonderter CI-Nachweis für den Merge-Commit selbst liegt nicht vor. Keine Aussage über darüber hinausgehende vollständige Geräteabnahme.
+
+
+## Apps-Design und globaler Light-/Dark-Mode
+
+### Geprüfte Anforderungen / ergänzte Browserprüfungen
+
+- Auswahl in Einstellungen: Hell, Dunkel und Systemeinstellung; Standardwert bei neuen Installationen ist Systemeinstellung.
+- Sofortige Anwendung ohne Neuladen, Speicherung und Wiederherstellung der Auswahl.
+- Systemeinstellung folgt sowohl dem dunklen als auch dem hellen Betriebssystem-Farbschema.
+- Apps-Seite: Hintergrund und neutrale Textfarben folgen dem globalen Modus; die vier Bereichsfarben bleiben exakt erhalten.
+- Apps-Seite: 2-Spalten-Anordnung, App-Verknüpfungen und transparente Logo-Darstellung bleiben erhalten.
+- Desktop- und Smartphone-Viewport werden geprüft.
+
+### Geänderte Dateien
+
+Die vollständige Dateiliste mit konkreten Änderungen und Gründen steht im aktuellen Abschnitt „Apps-Design und globaler Light-/Dark-Mode“ in `docs/CHANGELOG.md`: `css/apps.css`, `css/base.css`, `js/app.js`, `js/modules/settings/settings.js`, `tests/e2e.py`, `docs/CHANGELOG.md` und `docs/TESTPROTOKOLL.md`.
+
+### Teststatus
+
+- E2E-Prüfungen ergänzt; ein vollständiger CI-Lauf für diesen Änderungsstand ist noch ausstehend.
+- Bis zum erfolgreichen Lauf wird kein Testergebnis als bestanden ausgewiesen.
+- Android-/Gerätetest und reale Darstellung der Statusleiste bleiben separat offen.
