@@ -1,3 +1,32 @@
+## Folgekorrekturen nach CI-Lauf 50710885665
+
+### Geänderte Dateien
+
+| Datei | Konkrete Änderung | Grund |
+|---|---|---|
+| `js/modules/plans/training.js` | Im aktiven Plan wird ein zusätzlicher Button „Mit ChatGPT planen“ mit dem bereits vorhandenen `data-g="open"` ergänzt. | Der ChatGPT-Einstieg war bisher nur im Zustand ohne aktiven Plan sichtbar. Das verhinderte den Zugriff auf den KI-Bericht, sobald ein Plan aktiviert war. |
+| `tests/e2e.py` | Die 14-Tage-Prüfung prüft nun die Wochenübersicht und den Wechsel in die Folgewoche. Die Revisionsprüfung öffnet die Planverwaltung und prüft zusätzlich die gespeicherten aktiven/archivierten Datensätze in IndexedDB. | Die alte Prüfung erwartete eine nicht vorhandene wörtliche „14-Tage-Vorschau“ und suchte Archivdetails innerhalb eingeklappter Bereiche. |
+
+### Neue bzw. unverändert gebliebene Funktionen
+
+- Neu sichtbar: ChatGPT-Bericht kann auch bei vorhandenem aktivem Trainingsplan geöffnet werden; vorhandener KI-Dialog und bestehende Event-Verarbeitung bleiben unverändert.
+- Test präzisiert: 14-Tage-Erreichbarkeit wird über die Wochen-Navigation geprüft, nicht über einen nicht existierenden statischen Text.
+- Test präzisiert: Revision 1 muss als archivierter Datensatz gespeichert bleiben, Revision 2 muss der aktuelle Plan sein.
+- Unverändert: Datenmodell, Datenbankversion, Plan-Import-/Revisionslogik, Router, Apps-Seite und Modularchitektur.
+
+### Tests und Ergebnis
+
+- CI-Lauf `50710885665`: Logiktests, Modulgrenzen, Konsistenz und Escaping erfolgreich; Browser-Tests fehlgeschlagen.
+- Der Lauf bestätigte, dass der Apps-Test und die übrigen zuvor behobenen Prüfungen jetzt durchlaufen.
+- Die drei oben beschriebenen Browserkorrekturen sind eingepflegt; der nächste CI-Lauf muss sie bestätigen.
+- Keine Android-/Geräteprüfung durchgeführt.
+
+### Offene Punkte
+
+- Vollständigen CI-Lauf abwarten; weitere Fehler ausschließlich anhand des neuen Logs beheben.
+
+---
+
 ## Folgekorrekturen nach CI-Lauf 50710397595
 
 Umsetzung: Commit `4b298a1` auf `agent/settings-ai-ui`.

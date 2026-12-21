@@ -243,3 +243,11 @@ Datum: 20.12.2026 (Arbeitskopie `d:\movehubfiles\KI\movehub`).
 - **Apps-Browserprüfung korrigiert:** Die Zählung umfasst jetzt auch die zwei bewusst nicht zugeordneten Standard-Apps im Bereich „Nicht zugeordnete Apps“.
 - **Vorherige Fehler:** Modulgrenzen, Konsistenz und Escaping waren in diesem Lauf erfolgreich. Logik- und Browserprüfungen blieben wegen der oben dokumentierten Fehler erfolglos.
 - **Status:** Korrekturen eingepflegt; erneuter CI-Lauf ausstehend. Android-/Gerätetest nicht durchgeführt.
+
+
+## Folgekorrekturen nach CI-Lauf 50710885665 (21.12.2026)
+
+- **CI-Ergebnis:** Logiktests, Modulgrenzen, Konsistenz und Escaping erfolgreich. Browser-Tests scheiterten bei der veralteten Erwartung einer wörtlichen 14-Tage-Vorschau, beim fehlenden ChatGPT-Einstieg mit aktivem Plan und bei einer Revisionsprüfung, die eingeklappte Details nicht öffnete.
+- **Bedienbarkeit:** Aktive Planansicht erhält denselben ChatGPT-Einstieg wie die leere Planansicht. Die bestehende KI-Funktion wird nur zugänglich gemacht; ihre Logik bleibt unverändert.
+- **Browserprüfung:** Der Test prüft die Erreichbarkeit der Folgewoche über die vorhandene Wochen-Navigation. Für Revisionen öffnet er die Planverwaltung und prüft den aktuellen Plan (Revision 2) sowie den archivierten Datensatz (Revision 1) direkt in IndexedDB.
+- **Status:** Korrekturen eingepflegt; neuer CI-Lauf ausstehend. Android-/Gerätetest nicht durchgeführt.
