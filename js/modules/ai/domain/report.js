@@ -194,7 +194,6 @@ export function buildPrompt(kind, note, sec, d) {
   }
   const rt = sec.routine && routineTxt; if (rt) P.push(`### ALLTAGSROUTINE UND VERFÜGBARKEIT\n${rt}`);
   if (P.length) L.push(`=== A. STAMMDATEN UND ROUTINE ===\n${P.join('\n\n')}`);
-  if (sec.habits && habitLines.length) L.push(`=== C. GEWOHNHEITEN UND TÄGLICHE AUFGABEN ===\nDiese Gewohnheiten gelten unabhängig vom Trainingsplan. Sie sind keine Trainingseinheiten und gehören nicht in den Plan.\n${habitLines.join('\n')}`);
   const S = [];
   if (sec.performance) {
     const latestWeight = weights.at(-1)?.weightKg;
@@ -221,8 +220,9 @@ export function buildPrompt(kind, note, sec, d) {
   }
   if (sec.adapt) { const a = adapt.filter(x => x.status !== 'proposed').sort((p, q) => p.createdAt < q.createdAt ? -1 : 1).slice(-10); S.push(`### BISHERIGE PLANÄNDERUNGEN\n${a.length ? a.map(x => `${x.createdAt.slice(0, 10)} | ${AS[x.status]} | ${x.reason}`).join('\n') : 'Keine.'}`); }
   if (S.length) L.push(`=== B. AKTUELLER KONTEXT UND FORTSCHRITT (Stand ${today}) ===\n${S.join('\n\n')}`);
+  if (sec.habits && habitLines.length) L.push(`=== C. GEWOHNHEITEN UND TÄGLICHE AUFGABEN ===\nDiese Gewohnheiten gelten unabhängig vom Trainingsplan. Sie sind keine Trainingseinheiten und gehören nicht in den Plan.\n${habitLines.join('\n')}`);
   const task = !json ? '' : k === 'new' ? `\nNeuer Plan: planId z. B. "plan-${today.replaceAll('-', '')}", revision 1, startDate ${addDays(monday(today), 7)} (ein Montag).`
     : `\nGib den vollständigen überarbeiteten Plan zurück: planId "${plan.planId}" beibehalten, revision ${(plan.revision || 1) + 1}, updatedAt aktuell, startDate "${plan.startDate}" beibehalten, changeLog ergänzen. Bereits vergangene Wochen nicht ändern.`;
-  L.push(`=== 5. AUFTRAG ===\n${TASK[k]}${note ? `\nMeine Anmerkung: ${note}` : ''}${task}\n\nZUERST WORKOUT-ABGLEICH UND ENTSCHEIDUNG: Erstelle jetzt ausschließlich den Abgleich je Planaktivität. Gib konkrete bestehende Workouts bzw. neue App+Workout-Vorschläge mit Passungsbegründung, verifizierter Fundstelle/Link oder klarer Unsicherheitsmarkierung aus. Frage ausdrücklich, welche Empfehlungen angenommen oder abgelehnt werden. Kein JSON in dieser Antwort. Warte auf die Entscheidung. Bei angenommener neuer App erst manuelle Aufnahme in MoveHub verlangen und auf den aktualisierten Bericht warten. Erst danach den finalen Plan in dem oben definierten JSON-Format liefern. Bei Ablehnung Planaktivität unverändert lassen. Der Plan bleibt fachlich maßgeblich; App-Funde ersetzen oder verändern ihn niemals ohne ausdrückliche Nutzerentscheidung.`);
+  L.push(`=== 5. AUFTRAG ===\n${TASK[k]}${note ? `\nMeine Anmerkung: ${note}` : ''}${task}\n\nZUERST WORKOUT-ABGLEICH UND ENTSCHEIDUNG: Falls bereits ein Plan existiert, gleiche jede seiner Planaktivitäten ab. Falls noch kein Plan existiert, skizziere zuerst einen vorläufigen Aktivitätsentwurf in normalem Text (Tage, Aktivität, Dauer, Intensität), ohne JSON, und gleiche danach jede Aktivität ab. Gib konkrete bestehende Workouts bzw. neue App+Workout-Vorschläge mit Passungsbegründung, verifizierter Fundstelle/Link oder klarer Unsicherheitsmarkierung aus. Frage ausdrücklich, welche Empfehlungen angenommen oder abgelehnt werden. Kein JSON in dieser Antwort. Warte auf die Entscheidung. Bei angenommener neuer App erst manuelle Aufnahme in MoveHub verlangen und auf den aktualisierten Bericht warten. Erst danach den finalen Plan in dem oben definierten JSON-Format liefern. Bei Ablehnung Planaktivität unverändert lassen. Der Plan bleibt fachlich maßgeblich; App-Funde ersetzen oder verändern ihn niemals ohne ausdrückliche Nutzerentscheidung.`);
   return L.join('\n\n');
 }
