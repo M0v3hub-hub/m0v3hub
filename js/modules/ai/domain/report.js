@@ -7,6 +7,7 @@ export const SECTIONS = [
   ['profileHealth', 'Gesundheitshinweise aus dem Profil'],
   ['performance', 'Aktueller Leistungsstand und Gewicht'],
   ['routine', 'Alltagsroutine und Verfügbarkeit'],
+  ['fitnessApps', 'Fitness-Apps für Workout-Abgleich'],
   ['habits', 'Dauerhafte Gewohnheiten'],
   ['plan', 'Aktueller Plan'],
   ['logs', 'Trainingszusammenfassung (Kennzahlen, letzte 8 Wochen)'],
@@ -141,6 +142,7 @@ export function transferOverview(sec, d) {
   const items = [
     ['profile', 'Stammdaten und Trainingsprofil', `${profileCount} Profilfeld(er)`],
     ['performance', 'Aktueller Leistungsstand und Gewicht', `${pr.levelAndPbs ? 'Leistungsstand hinterlegt' : 'kein Leistungsstand'}; ${weights.at(-1) ? 'aktueller Gewichtseintrag vorhanden' : pr.weightKg ? 'nur Profil-Ausgangsgewicht vorhanden' : 'kein Gewichtseintrag'}`],
+    ['fitnessApps', 'Fitness-Apps für Workout-Abgleich', `${fitnessApps.length} Fitness-App(s)`],
     ['profileHealth', 'Gesundheitshinweise (Profil)', pr.healthNotes ? '1 Feld (belegt)' : 'leer'],
     ['routine', 'Alltagsroutine', rt ? 'hinterlegt' : 'leer'],
     ['habits', 'Dauerhafte Gewohnheiten', `${habitLines.length} aktive Gewohnheit(en), letzte 28 Tage`],
@@ -151,7 +153,6 @@ export function transferOverview(sec, d) {
     ['weight', 'Gewichtstrend', `${recentWeights.length} Eintrag/Einträge, letzte 12 Wochen`],
     ['adapt', 'Bisherige Planänderungen', `${decidedAdapt.length} Entscheidung(en)`],
   ];
-  items.find(x => x[0] === 'profile')[2] += `; ${fitnessApps.length} Fitness-App(s)`;
   return items.map(([key, label, summary]) => ({
     key,
     label,
@@ -186,11 +187,13 @@ export function buildPrompt(kind, note, sec, d) {
       pr.notes && `Weitere Notizen: ${pr.notes}`,
     ]);
     P.push(`### PROFIL UND ZIELE\n${t || 'Keine Angaben hinterlegt.'}`);
+  } else if (sec.profileHealth && pr.healthNotes) {
+    P.push(`### GESUNDHEITSHINWEISE\n${pr.healthNotes}`);
+  }
+  if (sec.fitnessApps) {
     const fitnessApps = apps.filter(a => a.pillar === 'fitness');
     if (fitnessApps.length) P.push(`### FITNESS-APPS (ausschließlich diese Apps für Workout-Abgleiche verwenden; appId = Name)\n${fitnessApps.map(a => `${a.id} = ${a.name}`).join('\n')}`);
     else P.push('### FITNESS-APPS\nKeine Fitness-Apps im App-Hub hinterlegt. Vorhandene andere App-Säulen sind keine Trainingsquellen.');
-  } else if (sec.profileHealth && pr.healthNotes) {
-    P.push(`### GESUNDHEITSHINWEISE\n${pr.healthNotes}`);
   }
   const rt = sec.routine && routineTxt; if (rt) P.push(`### ALLTAGSROUTINE UND VERFÜGBARKEIT\n${rt}`);
   if (P.length) L.push(`=== A. STAMMDATEN UND ROUTINE ===\n${P.join('\n\n')}`);
