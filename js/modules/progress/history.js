@@ -64,7 +64,7 @@ export async function progressScreen() {
   <header class="progress-heading"><h1>Fortschritt</h1><p>Deine Entwicklung in vier Bereichen.</p></header>
   <section class="progress-panel progress-fitness">
     <div class="progress-panel-heading"><span>01</span><h2>Fitness</h2><p>Trainingsentwicklung und aktive Planung</p></div>
-    <div class="progress-stats"><div><strong>${ok7.length}</strong><span>Einheiten · 7 Tage</span></div><div><strong>${done.length}</strong><span>Erledigt gesamt</span></div><div><strong>${min7}</strong><span>Minuten · 7 Tage</span></div></div>
+    <div class="progress-stats"><div><strong>${ok7.length}</strong><span>Einheiten · 7 Tage</span></div><div><strong>${done.length}</strong><span>Einheiten gesamt</span></div><div><strong>${min7}</strong><span>Minuten · 7 Tage</span></div></div>
     <div class="progress-inner"><h3>Aktiver Trainingsplan</h3>${planProgress}</div>
     <div class="progress-inner"><h3>Abgeschlossene Einheiten</h3>${trainingTimeline}</div>
     <div class="progress-inner"><h3>Trainingsminuten pro Woche</h3>${logs.length ? minutesChart(logs, d) : '<p class="progress-muted">Noch keine Trainingsdaten.</p>'}</div>
@@ -89,6 +89,7 @@ export async function progressScreen() {
   </div>
   <section class="progress-panel progress-motivation">
     <div class="progress-panel-heading"><span>04</span><h2>Motivation</h2><p>Ziele, Meilensteine und erreichte Etappen</p></div>
+    <div class="progress-stats"><div><strong>${completedPlans.length}</strong><span>Abgeschlossene Pläne</span></div></div>
     <div class="progress-grid progress-motivation-grid">
       <div class="progress-inner"><h3>Zielentwicklung</h3>${goals.length ? goals.map(g => `<div class="progress-history-row"><span><b>${esc(g.title)}</b>${g.phases.length ? '<small>' + esc(g.phases.join(', ')) + '</small>' : ''}</span><span>${esc(g.state)}</span></div>`).join('') : '<p class="progress-muted">Keine Ziele im aktiven Plan hinterlegt.</p>'}</div>
       <div class="progress-inner"><h3>Abgeschlossene Trainingspläne</h3>${completedPlans.length ? completedPlans.sort((a,b)=>(b.completedAt||'').localeCompare(a.completedAt||'')).map(p => `<div class="progress-history-row"><span><b>${esc(p.name)}</b><small>${p.completedAt ? stamp(p.completedAt) : 'Abschlussdatum nicht gespeichert'}</small></span></div>`).join('') : '<p class="progress-muted">Noch kein Trainingsplan ausdrücklich abgeschlossen.</p>'}</div>
