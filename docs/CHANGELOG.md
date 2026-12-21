@@ -191,3 +191,16 @@ Hier stehen die sichtbaren Neuerungen des jeweiligen Entwicklungsstands. Der neu
 - **Geänderte Datei:** `tests/e2e.py` – eindeutiger Selektor für den Desktop-Test; keine Produktionsfunktion geändert.
 - **Unverändert:** Produktionscode, Architektur, Datenmodell und Apps-Seite.
 - **Tests:** Lauf 50711611479: alle bis zur Desktop-Importstelle erreichten Browserprüfungen erfolgreich; Gesamtlauf wegen Selektor-Mehrdeutigkeit fehlgeschlagen. Neuer CI-Nachweis ausstehend; Android-/Gerätetest nicht durchgeführt.
+
+
+## Abschluss der CI-Fehlerkorrekturen (21.12.2026)
+
+- **Erfolgreicher CI-Lauf:** [50711828706](https://github.com/M0v3hub-hub/m0v3hub/actions/runs/50711828706), Commit `802deea0f7f6dfe94a629c05f5dc4dc823d64228`, Ergebnis `success`.
+- **Geänderte Dateien in dieser Korrekturrunde:**
+  - `tests/e2e.py` – Berichtstest an das bewusst standardmäßig deaktivierte Einzelprotokoll angepasst; stattdessen wird die Trainingszusammenfassung geprüft und nach Abwahl deren Entfernung. Vor der Reset-Prüfung wird der eingeklappte Bereich „Lokale Daten zurücksetzen“ geöffnet. Der Desktop-Test nutzt für den Planimport den eindeutigen Buttonnamen statt eines Selektors, der zwei Buttons trifft. Kommentare erläutern die Testannahmen.
+  - `docs/CHANGELOG.md` – Ursachen, konkrete Korrekturen, Dateiliste, unveränderte Bereiche und abschließendes CI-Ergebnis dokumentiert.
+  - `docs/TESTPROTOKOLL.md` – Fehlerverlauf und finalen erfolgreichen Prüflauf dokumentiert.
+- **Neue Funktionen:** keine.
+- **Unverändert:** Produktionscode, UI-Funktionen, Datenmodell, Architektur, Modulgrenzen und Apps-Seite. `main` blieb unberührt.
+- **Tests:** GitHub Actions meldet Logiktests, Modulgrenzen, Konsistenz, Escaping und Browser-Tests sämtlich erfolgreich; Gesamtergebnis `success`.
+- **Offen:** Android-/Gerätetest und reale Darstellung auf dem Nutzergerät sind weiterhin nicht durchgeführt.
