@@ -39,13 +39,15 @@ t('Anstrengend nach Stufenwechsel: Stufe wiederholen (+1)', p.length === 1 && p[
 t('Auf der ersten Stufe gibt es nichts zu wiederholen', ev([L('2026-01-21', 't-runwalk', { effort: 'hard' })], '2026-01-22').length === 0);
 p = ev([L('2026-01-28', 't-runwalk', { effort: 'very_hard' }), L('2026-02-04', 't-runwalk', { status: 'aborted' })], '2026-02-05');
 t('Zwei Probleme in Folge: Reduzieren', p.length === 1 && p[0].id.startsWith('regress') && p[0].effects[0].delta === 1, JSON.stringify(p));
-p = ev([L('2026-01-28', 't-runwalk', { status: 'not_done', illness: true, reason: 'illness' })], '2026-02-04');
-t('Krankheitsausfall: keine Steigerung, Begründung nennt Krankheit', p.length === 1 && p[0].reason.includes('Krankheit'), JSON.stringify(p));
+const missedPlain = L('2026-01-28', 't-runwalk', { status: 'not_done' });
+const missedLegacyHealth = L('2026-01-28', 't-runwalk', { status: 'not_done', illness: true, reason: 'illness' });
+p = ev([missedLegacyHealth], '2026-02-04');
+t('Alte Krankheitsfelder beeinflussen die Trainingssteuerung nicht', JSON.stringify(p) === JSON.stringify(ev([missedPlain], '2026-02-04')));
 const delayed = [acc([{ type: 'delay_steps', trackId: 't-runwalk', delta: 1 }])];
 const good = ['2026-02-04', '2026-02-11'].map(d => L(d, 't-runwalk', { effort: 'light' }));
 p = ev(good, '2026-02-12', delayed);
 t('Zwei gute Einheiten bei Verzögerung: Aufholen (-1)', p.length === 1 && p[0].effects[0].delta === -1, JSON.stringify(p));
-t('Mit Beschwerden kein Aufholen', ev([good[0], { ...good[1], pain: { present: true } }], '2026-02-12', delayed).length === 0);
+t('Alte Beschwerdefelder beeinflussen die Trainingssteuerung nicht', JSON.stringify(ev([good[0], { ...good[1], pain: { present: true } }], '2026-02-12', delayed)) === JSON.stringify(ev(good, '2026-02-12', delayed)));
 t('Ohne Verzögerung kein Aufholen', ev(good, '2026-02-12').length === 0);
 t('Gleicher Vorschlag wird nicht doppelt erzeugt', ev(good, '2026-02-12', [...delayed, { id: p[0].id, planId: plan.planId, status: 'rejected', effects: [] }]).length === 0);
 t('Offener Vorschlag je Reihe blockiert weitere', ev(good, '2026-02-12', [...delayed, { id: 'p', planId: plan.planId, status: 'proposed', effects: [{ type: 'delay_steps', trackId: 't-runwalk', delta: 1 }] }]).length === 0);
@@ -61,7 +63,7 @@ t('Abgelehnte Vorschläge ändern den Kalender nicht', sessionsOn(plan, '2026-02
 import { buildPrompt, SECTIONS, transferOverview, STANDARD_PROMPT_VERSION } from '../js/modules/ai/domain/report.js';
 const all = Object.fromEntries(SECTIONS.map(s => [s[0], true]));
 const dat = { profile: { ageYears: 30, goals: 'Ausdauer' }, plan, logs: [L('2026-02-04', 't-runwalk', { effort: 'light', workoutId: 'w-rw-2', comment: 'gut' })], weights: [{ date: '2026-02-01', weightKg: 91 }], adapt: [], today: '2026-02-12' };
-const rp = buildPrompt('review', 'Knie zwickt manchmal', all, { ...dat, habitLines: ['- Ernährung dokumentieren'] });
+const rp = buildPrompt('review', 'Bitte kompakt antworten', all, { ...dat, habitLines: ['- Ernährung dokumentieren'] });
 t('KI 2.2: Bericht trennt Stammdaten, aktuellen Kontext und Gewohnheiten', rp.includes('=== A. STAMMDATEN UND ROUTINE ===') && rp.includes('=== B. AKTUELLER KONTEXT UND FORTSCHRITT') && rp.includes('=== C. GEWOHNHEITEN UND TÄGLICHE AUFGABEN'));
 t('KI 2.2: Workout-Suche ist zweistufig und wartet vor Plan-JSON auf Nutzerentscheidung', rp.includes('ZUERST WORKOUT-ABGLEICH UND ENTSCHEIDUNG') && rp.includes('Kein JSON in dieser Antwort') && rp.includes('manuelle Aufnahme in MoveHub'));
 t('KI 2.2: Nur Fitness-Apps werden als Trainingsquellen übergeben', (() => { const p = buildPrompt('new', '', { ...all }, { ...dat, apps: [{id:'nrc',name:'Nike Run Club',pillar:'fitness'},{id:'fddb',name:'FDDB',pillar:'nutrition'},{id:'spotify',name:'Spotify',pillar:'motivation'}] }); return p.includes('nrc = Nike Run Club') && !p.includes('fddb = FDDB') && !p.includes('spotify = Spotify'); })());
@@ -71,7 +73,7 @@ t('KI 2.2: Promptversion aktualisiert', STANDARD_PROMPT_VERSION === '2.2');
 t('KI 2.2: Noch kein Plan: erst Aktivitätsentwurf, danach Workout-Abgleich ohne JSON', (() => { const p=buildPrompt('new','',all,{...dat,plan:null}); return p.includes('vorläufigen Aktivitätsentwurf') && p.includes('ohne JSON') && p.includes('Kein JSON in dieser Antwort'); })());
 t('KI 2.2: Leistungsstand und aktuelles Gewicht liegen im Kontext B, nicht bei Stammdaten A', (() => { const p = buildPrompt('new', '', { ...all }, { ...dat, profile: { ageYears: 30, levelAndPbs: '5 km 30 Min', weightKg: 99 }, weights: [{date:'2026-02-10',weightKg:90}] }); const a=p.indexOf('=== A.'), b=p.indexOf('=== B.'); return p.indexOf('5 km 30 Min') > b && p.indexOf('Aktuelles Gewicht (letzter Eintrag): 90 kg') > b && p.indexOf('Alter: 30') > a; })());
 t('Prompt: Überarbeitung behält planId und erhöht Revision', rp.includes('planId "beispiel-einstieg"') && rp.includes('revision 2') && rp.includes('startDate "2026-01-05"'));
-t('Prompt: Protokoll, Gewicht, Profil und Anmerkung enthalten', rp.includes('Gehen und Joggen 2') && rp.includes('91 kg') && rp.includes('Ausdauer') && rp.includes('Knie zwickt'));
+t('Prompt: Protokoll, Gewicht, Profil und Anmerkung enthalten', rp.includes('Gehen und Joggen 2') && rp.includes('91 kg') && rp.includes('Ausdauer') && rp.includes('Bitte kompakt antworten'));
 t('Prompt: abgewählte Abschnitte fehlen', !buildPrompt('review', '', { ...all, logs: false, weight: false }, dat).includes('TRAININGSPROTOKOLL') && !buildPrompt('review', '', { ...all, weight: false }, dat).includes('GEWICHTSVERLAUF'));
 t('Prompt: Formatvorgabe und Regeln immer enthalten', buildPrompt('new', '', Object.fromEntries(SECTIONS.map(s => [s[0], false])), dat).includes('schemaVersion') && buildPrompt('new', '', {}, dat).includes('PLANUNGSREGELN'));
 t('Prompt: neuer Plan startet am nächsten Montag', buildPrompt('new', '', all, dat).includes('startDate 2026-02-16 (ein Montag)'));
@@ -140,7 +142,6 @@ t('Sicherung: fremde Datei, höhere Hauptversion, fehlende Listen', thr(() => ch
 
 // --- Sicherheitsmaßnahmen (S1/S2) ---
 import { safeIcon } from '../js/core/format.js';
-import { HEALTH } from '../js/modules/ai/domain/report.js';
 const wv = o => validatePlan(o).warnings.join(' | ');
 const big = JSON.parse(JSON.stringify(plan)); big.workouts[0].durationMin = 120; big.workouts[0].blocks = [{ kind: 'walk', durationSec: 7200 }];
 t('Plausibilität: sehr lange Einheit wird gewarnt, Plan bleibt gültig', validatePlan(big).errors.length === 0 && wv(big).includes('über 90'));
@@ -153,7 +154,7 @@ t('Plausibilität: mehrere Stufen in einer Woche wird gewarnt', wv(jump).include
 t('Plausibilität: der Beispielplan hat keine Warnungen', wv(plan) === '', wv(plan));
 t('Bericht: Körperdaten des Plans werden nicht an ChatGPT übergeben', !rp.includes('"ageYears"') && !rp.includes('"heightCm"') && rp.includes('"profile":{}'));
 t('Bericht: Hinweis auf leeres Profil im Format', rp.includes('profile: immer ein leeres Objekt'));
-t('Gesundheitsabschnitte sind markiert', ['profile', 'logs', 'weight'].every(k => HEALTH.includes(k)) && !HEALTH.includes('routine'));
+t('KI-Bericht bietet keine Krankheits- oder Beschwerdeabschnitte an', !SECTIONS.some(([k]) => ['profileHealth', 'logsPain'].includes(k)));
 t('Icons: nur Bildformate ohne SVG', safeIcon('data:image/png;base64,iVBORw0KGgo=') && !safeIcon('data:image/svg+xml;base64,PHN2Zz4=') && !safeIcon('javascript:alert(1)') && !safeIcon('data:image/png;base64,AA" onerror="x'));
 t('Plan: durationMin muss eine Zahl sein (kein Text in der Anzeige)', validatePlan({ ...plan, workouts: [{ ...plan.workouts[0], durationMin: '30<b>' }, ...plan.workouts.slice(1)] }).errors.some(e => e.includes('durationMin')));
 
@@ -179,18 +180,17 @@ t('Apps A2: Integrationsstatus ist wahrheitsgemäß', integrationLabel(normalize
 // --- KI-Kontext (K1–K4, D2) ---
 import { DEFAULT_ON, FUTURE_SOURCES, summarizeLogs, summarizeWeights } from '../js/modules/ai/domain/report.js';
 t('K1: Einzelprotokoll ist standardmäßig aus', DEFAULT_ON.logs === true && DEFAULT_ON.logsRaw === false);
-t('K1: Zusammenfassung enthält Kennzahlen (Erfüllungsquote, Wochenvolumen, Belastung, Stufenstand, Beschwerden, Tennis)', (() => {
-  const s = summarizeLogs([L('2026-02-04', 't-runwalk', { effort: 'light', actualDurationMin: 30, pain: { present: true, location: 'Knie' } }), L('2026-02-06', 't-runwalk', { status: 'not_done', reason: 'illness', illness: true }), tennis], [{ name: 'Joggen', step: 1, total: 4, delay: 1 }], '2026-02-12', true);
-  return s.includes('Erfüllungsquote') && s.includes('30 Min') && s.includes('leicht: 1') && s.includes('Stufe 2/4') && s.includes('Knie') && s.includes('Tennis');
+t('K1: Trainingszusammenfassung ignoriert alte Krankheits- und Beschwerdefelder', (() => {
+  const s = summarizeLogs([L('2026-02-04', 't-runwalk', { effort: 'light', actualDurationMin: 30, pain: { present: true, location: 'Knie' } }), L('2026-02-06', 't-runwalk', { status: 'not_done', reason: 'illness', illness: true }), tennis], [{ name: 'Joggen', step: 1, total: 4, delay: 1 }], '2026-02-12');
+  return s.includes('Erfüllungsquote') && s.includes('30 Min') && s.includes('leicht: 1') && s.includes('Stufe 2/4') && s.includes('Tennis') && !s.includes('Knie') && !s.includes('Krankheit');
 })());
 t('K1: Ohne logsRaw erscheint kein Einzelprotokoll im Bericht', (() => {
   const p = buildPrompt('review', '', { ...DEFAULT_ON }, { ...dat, logs: [L('2026-02-04', 't-runwalk', { effort: 'light', workoutId: 'w-rw-2', comment: 'Geheimnotiz' })] });
   return p.includes('TRAININGSZUSAMMENFASSUNG') && !p.includes('Geheimnotiz') && !p.includes('TRAININGSPROTOKOLL');
 })());
-t('K2/D2: Optionale Profilfelder enthalten und Gesundheitshinweise abwählbar', (() => {
-  const pWith = buildPrompt('new', '', { ...DEFAULT_ON }, { ...dat, profile: { levelAndPbs: '5 km 30 Min', experience: '2 Jahre', otherSports: 'Radfahren', healthNotes: 'Knie links' } });
-  const pNoH = buildPrompt('new', '', { ...DEFAULT_ON, profileHealth: false }, { ...dat, profile: { healthNotes: 'Knie links' } });
-  return pWith.includes('5 km 30 Min') && pWith.includes('Radfahren') && pWith.includes('Knie links') && !pNoH.includes('Knie links');
+t('K2/D2: Trainingsniveau bleibt übertragbar, Gesundheitsnotizen werden immer ignoriert', (() => {
+  const pWith = buildPrompt('new', '', { ...DEFAULT_ON }, { ...dat, profile: { levelAndPbs: '5 km 30 Min', experience: '2 Jahre', otherSports: 'Radfahren', healthNotes: 'Knie links', notes: 'Asthma' } });
+  return pWith.includes('5 km 30 Min') && pWith.includes('Radfahren') && !pWith.includes('Knie links') && !pWith.includes('Asthma');
 })());
 t('K3/K4: Übersicht „Das wird übertragen“ und Konvention künftiger Datenquellen', (() => {
   const ov = transferOverview(DEFAULT_ON, dat);
