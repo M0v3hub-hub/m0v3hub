@@ -258,3 +258,10 @@ Datum: 20.12.2026 (Arbeitskopie `d:\movehubfiles\KI\movehub`).
 - Browserprüfung ChatGPT: Einzelprotokoll ist standardmäßig deaktiviert. Der Test prüft stattdessen die standardmäßig enthaltene Trainingszusammenfassung und nach Abwahl deren Entfernung.
 - Browserprüfung Zurücksetzen: Der Test öffnet nun den eingeklappten Bereich „Lokale Daten zurücksetzen“, bevor Hinweis und Button geprüft bzw. bedient werden.
 - Keine Produktionsdateien geändert. Logik-, Modulgrenzen-, Konsistenz- und Escaping-Prüfungen waren im Lauf 50711294673 erfolgreich; Browserprüfung fehlgeschlagen. Neuer CI-Lauf ausstehend; Android-/Gerätetest offen.
+
+
+### Weitere CI-Folgekorrektur nach Lauf 50711611479 (21.12.2026)
+
+- ChatGPT-Bericht und Zurücksetzen: beide Prüfungen bestanden.
+- Desktop-/Ruhetag-Test: Der Planimport-Selektor traf zwei Schaltflächen. Auf den eindeutigen Buttonnamen „Plan importieren“ umgestellt.
+- Alle vor dieser Stelle erreichten Browserprüfungen bestanden; Gesamtlauf blieb wegen des Selektors erfolglos. Neuer CI-Lauf ausstehend. Keine Produktionsdatei geändert.
