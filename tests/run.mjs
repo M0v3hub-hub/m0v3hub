@@ -177,7 +177,7 @@ t('Apps A1: Migration ist idempotent und behält Integration „link“', (() =>
 t('Apps A2: Integrationsstatus ist wahrheitsgemäß', integrationLabel(normalizeApp(migApps[0]), true) === 'Nur verlinkt' && integrationLabel(normalizeApp(migApps[1]), false) === 'Kein Link');
 
 // --- KI-Kontext (K1–K4, D2) ---
-import { DEFAULT_ON, FUTURE_SOURCES, summarizeLogs, summarizeWeights, transferOverview } from '../js/modules/ai/domain/report.js';
+import { DEFAULT_ON, FUTURE_SOURCES, summarizeLogs, summarizeWeights } from '../js/modules/ai/domain/report.js';
 t('K1: Einzelprotokoll ist standardmäßig aus', DEFAULT_ON.logs === true && DEFAULT_ON.logsRaw === false);
 t('K1: Zusammenfassung enthält Kennzahlen (Erfüllungsquote, Wochenvolumen, Belastung, Stufenstand, Beschwerden, Tennis)', (() => {
   const s = summarizeLogs([L('2026-02-04', 't-runwalk', { effort: 'light', actualDurationMin: 30, pain: { present: true, location: 'Knie' } }), L('2026-02-06', 't-runwalk', { status: 'not_done', reason: 'illness', illness: true }), tennis], [{ name: 'Joggen', step: 1, total: 4, delay: 1 }], '2026-02-12', true);
