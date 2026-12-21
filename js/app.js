@@ -7,7 +7,7 @@ import { toast } from './core/ui.js';
 import { esc } from './core/format.js';
 import { today } from './core/dates.js';
 import { seedApps, appsScreen, initApps, aiContext as appsAi } from './modules/apps/index.js';
-import { plansScreen, initPlans, validatePlan, aiContext as plansAi } from './modules/plans/index.js';
+import { plansScreen, initPlans, validatePlan, purgeHealthData as purgePlanHealthData, aiContext as plansAi } from './modules/plans/index.js';
 import { progressScreen, initProgress, aiContext as progressAi } from './modules/progress/index.js';
 import { settingsScreen, initSettings, seedHabits, initPersonal, getHabitHistory, defaultHabits, aiContext as settingsAi } from './modules/settings/index.js';
 import { initAi } from './modules/ai/index.js';
@@ -39,7 +39,7 @@ registerAiContext(appsAi); registerAiContext(plansAi); registerAiContext(progres
 registerScreens({ heute: homeScreen, tag: detailScreen, plaene: plansScreen, apps: appsScreen, fortschritt: progressScreen, einstellungen: settingsScreen });
 start();
 const ctx = { render, toast, applyAppearance };
-initApps(ctx); const planCleanup = initPlans(ctx); initProgress({ ...ctx, getHabitHistory }); initAi(ctx); initPersonal(ctx); const settingsCleanup = initSettings({ ...ctx, seed });
+initApps(ctx); const planCleanup = initPlans(ctx); initProgress({ ...ctx, getHabitHistory }); initAi(ctx); initPersonal(ctx); const settingsCleanup = initSettings({ ...ctx, seed, purgePlanHealthData });
 
 function watchUpdates(reg) {
   const show = w => { const b = $('#banner'); b.hidden = false; b.innerHTML = 'Neue Version verfügbar <button>Jetzt aktualisieren</button>'; b.querySelector('button').onclick = () => w.postMessage('SKIP_WAITING'); };
