@@ -35,6 +35,14 @@ HARTE REGELN
 - Apps als Quelle der App-Einstiege nutzen; keine zweite App-Liste. Das Öffnen einer App ist kein Nachweis einer absolvierten Aktivität.
 - Version nicht selbst ändern.
 
+AKTUELLE AUFGABE – EINSTELLUNGEN UND KI-ÜBERGABE
+- Arbeitsbranch: `agent/settings-ai-ui`; nicht direkt auf `main` arbeiten.
+- Einstellungen: bestehende Profil-, Routine-, Gewohnheits-, Datenschutz-, Backup- und Wartungsfunktionen erhalten; UI nach dem zweiten UX/UI-Prompt gestalten.
+- Optionales `routine.maxTrainingDurationMin` ist rückwärtskompatibel und kein Pflichtfeld.
+- KI-Kontext in A) Stammdaten/Routine, B) aktuellem Kontext/Fortschritt, C) Gewohnheiten gliedern.
+- Nur Apps mit `pillar=fitness` als konkrete Trainingsquellen nennen. Workout-Abgleich als zweistufiger ChatGPT-Prozess: zuerst konkrete Empfehlungen + Nutzerentscheidung, noch kein JSON; bei neuer App manuelle Aufnahme durch Nutzer und erneuter Kontextbericht; erst danach Plan-JSON. Abgelehnte Empfehlungen nicht wiederholen. Keine Änderungen an Apps- oder Pläne-Modul.
+- Apps-Seite bleibt unangetastet. Vor jeder Erweiterung außerhalb `settings`, `ai`, CSS der Einstellungen und erforderlicher Dokumentation/Testdateien Eigentümer fragen.
+
 AUFGABE
 <konkrete Aufgabe, Umfang und Modul eintragen>
 
