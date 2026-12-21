@@ -225,3 +225,12 @@ Datum: 20.12.2026 (Arbeitskopie `d:\movehubfiles\KI\movehub`).
 | `node tools/check.mjs --e2e` | **nicht erfolgreich ausführbar**: Playwright-Standardbrowser fehlt; System-Chromium ist vorhanden, blockiert aber den lokalen Testserver mit `ERR_BLOCKED_BY_ADMINISTRATOR` |
 
 **Nicht abgenommen:** tatsächliche Browserdarstellung, Interaktionen auf Android, responsives Verhalten auf realen Geräten sowie Light-/Dark-Mode. Dafür ist ein lokaler Browser-/Gerätetest nach dem GitHub-Upload erforderlich.
+
+
+## CI-Folgekorrekturen (21.12.2026)
+
+- CI-Lauf 50710203824 hat Modulgrenzen, Konsistenz und Escaping bestanden.
+- Logiktests scheiterten wegen eines doppelten Imports von `transferOverview`; der zusätzliche Import in `tests/run.mjs` wurde entfernt.
+- Browserprüfung: Der App-Hub-Test nutzte einen zu breiten DOM-Selektor; der Selektor wurde auf `.pillars .pillar-body .app-item` eingegrenzt. Der Planimport-Test verwendete einen Selektor, der zwei Buttons traf; er verwendet nun den eindeutigen Buttonnamen „Plan importieren“.
+- `tools/check.mjs` gibt vollständige Fehlerausgaben aus, damit Folgefehler diagnostizierbar sind.
+- Ergebnis der Korrekturen: noch nicht durch einen nachfolgenden CI-Lauf bestätigt.
