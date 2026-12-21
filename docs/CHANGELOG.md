@@ -436,6 +436,7 @@ Die Funktionsdaten stammen ausschließlich aus bereits vorhandenen Speichern und
 | `tests/e2e.py` | Browserprüfungen für den Ausschluss medizinischer Phasenfreigaben, bereinigte Planimporte, die vier Fortschrittsbereiche, exakte Säulenfarben, Desktop-Anordnung, mobilen Überlauf, identische Säulenfarben im Dunkelmodus und den Datenschutztext ergänzt/angepasst. | Oberfläche, Layout und Datenfluss im Browser prüfen. |
 | `docs/CHANGELOG.md` | Ziel, Funktionsumfang, vollständige Dateiliste, Änderungsgründe, erhaltene Funktionen und offene Prüfungen dokumentiert. | Vollständige und nachvollziehbare Änderungsdokumentation. |
 | `docs/TESTPROTOKOLL.md` | Neue Logik- und Browserprüfungen sowie den Status der noch ausstehenden CI-Prüfung dokumentiert. | Tatsächliche Testergebnisse und offene Prüfungen trennen. |
+| `docs/CODEMAP.md` | Generierten Schnittstellenkatalog aktualisiert: neue Fortschritts- und Gewohnheitshistorie-Exporte aufgenommen, entfallenen KI-Gesundheitsexport entfernt. | Automatische Modulübersicht muss mit den tatsächlichen öffentlichen Schnittstellen übereinstimmen. |
 
 ### Neue bzw. angepasste Funktionen
 
