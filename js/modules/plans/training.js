@@ -39,7 +39,7 @@ function cleanPlan(source) {
       if (!Object.keys(rule.hold).length) delete rule.hold;
     }
   }
-  plan.adaptationRules = (plan.adaptationRules || []).filter(rule => !HEALTH_EVENTS.has(rule.trigger?.event));
+  plan.adaptationRules = (plan.adaptationRules || []).filter(rule => !HEALTH_EVENTS.has(rule.trigger?.event) && !healthText.test(rule.message || '') && !healthText.test(rule.description || ''));
   return plan;
 }
 async function purgeHealthData() {
