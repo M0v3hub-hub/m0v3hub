@@ -66,7 +66,7 @@ function planForPrompt(source) {
       if (!Object.keys(rule.hold).length) delete rule.hold;
     }
   }
-  plan.adaptationRules = (plan.adaptationRules || []).filter(rule => !HEALTH_EVENTS.has(rule.trigger?.event));
+  plan.adaptationRules = (plan.adaptationRules || []).filter(rule => !HEALTH_EVENTS.has(rule.trigger?.event) && !HEALTH_TEXT.test(rule.message || '') && !HEALTH_TEXT.test(rule.description || ''));
   return plan;
 }
 
