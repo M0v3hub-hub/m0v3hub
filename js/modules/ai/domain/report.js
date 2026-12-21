@@ -53,7 +53,7 @@ Pflichtfelder: schemaVersion, planId, revision, planName, description, createdAt
 const clean = a => a.filter(Boolean).join('\n');
 const r1 = n => Math.round(n * 10) / 10;
 const HEALTH_EVENTS = new Set(['illness_reported', 'pain_reported']);
-const HEALTH_TEXT = /krankheit|krank|beschwer|schmerz|medical|medizin|gesundheit|einschränk|symptom|verletz|safety|gesundheits|\\billness\\b|\\bpain\\b/i;
+const HEALTH_TEXT = /krankheit|krank|beschwer|schmerz|medical|medizin|gesundheit|einschränk|symptom|verletz|safety|gesundheits|illness|pain/i;
 function planForPrompt(source) {
   if (!source) return null;
   const plan = JSON.parse(JSON.stringify(source));
