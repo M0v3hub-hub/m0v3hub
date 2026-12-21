@@ -1,2 +1,47 @@
 /* Modul Fortschritt (progress) */
 .chart{width:100%;height:auto;color:var(--acc)}.ct{font-size:10px;fill:var(--mut)}
+
+/* Fortschritt: vier klar getrennte Säulen, Farben bleiben in Hell und Dunkel konstant. */
+.progress-page{display:grid;gap:18px;max-width:100%;min-width:0}
+.progress-heading p{margin:-8px 0 2px;color:var(--mut)}
+.progress-panel{min-width:0;overflow:hidden;padding:20px;border-radius:22px;color:#fff;background:var(--progress-color)}
+.progress-fitness{--progress-color:#0F7A7A}
+.progress-health{--progress-color:#1E4E9A}
+.progress-nutrition{--progress-color:#5C7A2E}
+.progress-motivation{--progress-color:#E9762B;color:#142334}
+.progress-panel-heading{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:10px;margin-bottom:16px}
+.progress-panel-heading>span{display:grid;place-items:center;width:30px;height:30px;border:1px solid currentColor;border-radius:50%;font-size:.76rem;font-weight:700;opacity:.9}
+.progress-panel-heading h2{margin:0;font-size:1.25rem}
+.progress-panel-heading p{grid-column:2;margin:2px 0 0;font-size:.88rem;opacity:.84}
+.progress-panel h3{font:700 .95rem var(--fh);margin:0 0 10px}
+.progress-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.progress-stats>div{min-width:0;padding:12px;border:1px solid rgba(255,255,255,.25);border-radius:14px;background:rgba(255,255,255,.1)}
+.progress-stats strong{display:block;font:700 clamp(1.25rem,3vw,1.8rem) var(--fh);overflow-wrap:anywhere}
+.progress-stats span,.progress-muted{display:block;font-size:.82rem;opacity:.82}
+.progress-inner{min-width:0;margin-top:12px;padding:15px;border:1px solid rgba(255,255,255,.24);border-radius:16px;background:rgba(255,255,255,.09)}
+.progress-inner p{margin:6px 0}
+.progress-panel .progress-track{height:10px;margin:12px 0 7px;border-radius:99px;background:rgba(255,255,255,.28);overflow:hidden}
+.progress-panel .progress-track span{display:block;height:100%;border-radius:inherit;background:#fff}
+.progress-panel .progress-history-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-top:1px solid rgba(255,255,255,.22);min-width:0}
+.progress-history-row>span:first-child{min-width:0;overflow-wrap:anywhere}
+.progress-history-row small{display:block;font-size:.8rem;opacity:.82}
+.progress-panel .progress-history-row:first-of-type{border-top:0}
+.progress-panel .progress-dates{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.progress-panel .progress-dates span{padding:4px 8px;border:1px solid rgba(255,255,255,.25);border-radius:999px;font-size:.76rem}
+.progress-habit{padding:10px 0;border-top:1px solid rgba(255,255,255,.22)}
+.progress-habit:first-of-type{border-top:0}
+.progress-habit .h{gap:10px}
+.progress-panel .chart{max-width:100%;color:currentColor}
+.progress-panel .ct{fill:currentColor;opacity:.85}
+.progress-panel input,.progress-panel textarea,.progress-panel select{background:#fff;color:#142334;border-color:rgba(20,35,52,.2);max-width:100%}
+.progress-panel .btn,.progress-panel .mini{min-height:44px}
+.progress-motivation-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.progress-motivation .progress-inner{border-color:rgba(20,35,52,.2);background:rgba(255,255,255,.18)}
+.progress-motivation .progress-track{background:rgba(20,35,52,.18)}
+.progress-motivation .progress-track span{background:#142334}
+.progress-motivation .progress-history-row{border-color:rgba(20,35,52,.2)}
+.progress-motivation .progress-muted{color:#142334}
+.progress-motivation .progress-dates span{border-color:rgba(20,35,52,.25)}
+.progress-motivation input,.progress-motivation select{border-color:rgba(20,35,52,.3)}
+@media(min-width:760px){.progress-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.progress-motivation-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.progress-panel{padding:16px}.progress-stats{gap:6px}.progress-stats>div{padding:9px}.progress-stats span{font-size:.72rem}.progress-motivation-grid{grid-template-columns:1fr}}
