@@ -374,13 +374,13 @@ Die vollständige Dateiliste mit konkreten Änderungen und Gründen steht im akt
 
 ### Tatsächliche Testergebnisse
 
-- Erfolgreicher CI-Lauf [50901004604](https://github.com/M0v3hub-hub/m0v3hub/actions/runs/50901004604), Test-/Code-Commit `09aaf0db043aa401a7fea2ea4237d960369e805b`: Gesamtergebnis **success**.
+- Abschließender erfolgreicher CI-Lauf [50901822731](https://github.com/M0v3hub-hub/m0v3hub/actions/runs/50901822731), Test-/Code-Commit `b5bb2fe9cf43011f34f04d7fa33c24a1ba94e2fe`: Gesamtergebnis **success**. Der vorherige Lauf [50901004604](https://github.com/M0v3hub-hub/m0v3hub/actions/runs/50901004604) war ebenfalls erfolgreich.
 - Bestanden: Logiktests, Modulgrenzen, Konsistenz, Escaping und vollständige Browser-Tests; Logabschluss: „Alle Prüfungen bestanden“.
-- Die neuen Browserprüfungen für Hell/Dunkel/System, Systemwechsel, Speicherung nach Reload, Apps-Farbwerte, neutrale Oberflächen, Links, Logo-Transparenz und beide Viewports liefen erfolgreich.
+- Die neuen Browserprüfungen für Hell/Dunkel/System, Systemwechsel, Speicherung nach Reload, Apps-Farbwerte, neutrale Oberflächen, Links, die transparente CSS-Darstellungsklasse der App-Logos und beide Viewports liefen erfolgreich. Die Logo-CSS-Prüfung verwendet ein synthetisches `img.app-logo`-Element; persönliche Logo-Dateien liegen in der frischen CI-Datenbank nicht vor und wurden nicht auf einem realen Gerät geprüft.
 - Vorherige Läufe `50900694519` und `50900854548` scheiterten im Offline-Test, weil die neue Prüfung vor dem Offline-Reload auf Einstellungen stehen blieb. Die Theme-Prüfungen waren erfolgreich. Die Testnavigation zur Übersicht wurde korrigiert und im finalen Lauf bestätigt.
 - Der Push-Branchfilter der Workflow-Datei wurde für die Testausführung vorübergehend erweitert und danach zurückgesetzt. Er ist nicht Teil des finalen PR-Diffs. Der erfolgreiche Lauf prüfte denselben Produktions- und Testcode wie der endgültige PR.
 
 ### Nicht durch CI abgedeckt
 
-- Android-/Gerätetest und reale Darstellung der nativen Statusleiste bleiben separat offen.
+- Android-/Gerätetest, Prüfung der tatsächlich hinterlegten persönlichen Logo-Dateien und reale Darstellung der nativen Statusleiste bleiben separat offen.
 - Der finale Branch enthält nach dem erfolgreichen Code-/Testlauf nur noch die Rücknahme des temporären Workflow-Triggers und Dokumentationsaktualisierungen; diese reinen Workflow-/Dokumentationsänderungen wurden nicht separat erneut getestet.
