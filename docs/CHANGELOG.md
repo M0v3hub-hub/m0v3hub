@@ -457,7 +457,10 @@ Die Funktionsdaten stammen ausschließlich aus bereits vorhandenen Speichern und
 
 ### Tests und Ergebnis
 
-- Der PR-CI-Lauf für Logik, Modulgrenzen, Konsistenz, Escaping und Browser-E2E ist nach Erstellung des PR auszuführen. Ergebnisse werden nach dem tatsächlichen Lauf ergänzt; bis dahin wird kein Test als bestanden ausgewiesen.
+- **Erfolgreich:** GitHub Actions „MoveHub Tests“, Lauf **#53**, Run-ID `50916047040`, getesteter Code-Commit `5ec36812ff5ce2784a2a9eca44f4c08dcc6ea478`.
+- Ergebnis des vollständigen Befehls `node tools/check.mjs --e2e`: `OK Logik-Tests`, `OK Modulgrenzen`, `OK Konsistenz`, `OK Escaping`, `OK Browser-Tests`, abschließend `Alle Prüfungen bestanden`.
+- Die Browserprüfungen bestätigen auch die vier Fortschrittsbereiche, die exakten Säulenfarben, Desktop-Zweispaltenlayout, mobilen Überlauf, unveränderte Säulenfarben im Dark Mode, den Wegfall medizinischer Phasenfreigaben, bereinigte Planimporte und das Entfernen alter Profilnotizen.
+- Nach diesem erfolgreichen Lauf wurde ausschließlich die Testergebnis-Dokumentation aktualisiert; dieser reine Dokumentations-Folgecommit wurde nicht separat erneut getestet.
 - Nicht durch CI ersetzbar: Sichtprüfung auf einem realen Android-Gerät und Prüfung der tatsächlichen PWA-Aktualisierung.
 
 ### Offene Punkte und Grenzen
