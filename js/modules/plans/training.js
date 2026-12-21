@@ -22,8 +22,8 @@ const HEALTH_EVENTS = new Set(['illness_reported', 'pain_reported']);
 const healthText = /krankheit|krank|beschwer|schmerz|medical|medizin|gesundheit|einschränk|symptom|verletz|safety|gesundheits/i;
 const stripLogHealth = log => {
   const clean = { ...log };
-  delete clean.pain; delete clean.illness;
-  if (clean.reason === 'pain' || clean.reason === 'illness') delete clean.reason;
+  for (const key of ['pain', 'illness', 'health', 'healthNotes', 'medical', 'medicalNotes', 'conditions', 'symptoms', 'limitations', 'restrictions', 'injuries']) delete clean[key];
+  if (healthText.test(clean.reason || '')) delete clean.reason;
   return clean;
 };
 function cleanPlan(source) {
