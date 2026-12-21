@@ -172,3 +172,13 @@ Hier stehen die sichtbaren Neuerungen des jeweiligen Entwicklungsstands. Der neu
 ## Frühere Versionen
 
 Ältere Versionshistorie siehe [Änderungen 1.1](AENDERUNGEN-1.1.md) und die jeweiligen Abschnitte „Neu in Version …“ im [Testprotokoll](TESTPROTOKOLL.md).
+
+
+## Folgekorrekturen nach CI-Lauf 50711294673 (21.12.2026)
+
+- **CI-Ergebnis:** Logiktests, Modulgrenzen, Konsistenz und Escaping erfolgreich. Im Browser-Test schlug die ChatGPT-Berichtserwartung fehl, weil das Einzelprotokoll (`logsRaw`) standardmäßig bewusst deaktiviert ist; außerdem war der Reset-Dialog (`details.settings-reset`) im Test geschlossen, sodass der darin liegende Hinweis und Button nicht sichtbar waren.
+- **Browserprüfung ChatGPT:** Prüft nun die standardmäßig enthaltene Trainingszusammenfassung. Nach Abwahl des Abschnitts „Trainingszusammenfassung“ wird geprüft, dass diese Zusammenfassung vollständig aus dem Bericht verschwindet. Die bestehende Datenschutz- und Abschnittslogik bleibt unverändert.
+- **Browserprüfung Zurücksetzen:** Öffnet vor der Sichtbarkeits- und Funktionsprüfung den vorhandenen Bereich „Lokale Daten zurücksetzen“. Es wurde keine Produktfunktion geändert.
+- **Geänderte Dateien:** `tests/e2e.py` – nur die beiden fehlerhaften Browserprüfungen an das tatsächliche UI-/Standardverhalten angepasst; Produktionscode unverändert. `docs/CHANGELOG.md` und `docs/TESTPROTOKOLL.md` – Ursachen, Korrekturen und ausstehender CI-Status dokumentiert.
+- **Unverändert:** `js/modules/ai/`, `js/modules/settings/`, Datenmodell, Modulgrenzen und Apps-Seite.
+- **Tests:** Im CI-Lauf 50711294673 waren Logik, Modulgrenzen, Konsistenz und Escaping erfolgreich; Browserprüfung fehlgeschlagen. Die Korrekturen sind eingespielt; erneuter CI-Nachweis steht aus. Android-/Gerätetest nicht durchgeführt.
