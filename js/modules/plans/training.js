@@ -13,13 +13,13 @@ const ST = { completed: 'Erledigt', partial: 'Teilweise erledigt', not_done: 'Ni
 const EF = { very_light: 'sehr leicht', light: 'leicht', medium: 'mittel', hard: 'anstrengend', very_hard: 'sehr anstrengend' };
 const KIND = { warmup: 'Aufwärmen', walk: 'Gehen', jog: 'Joggen', run: 'Laufen', recovery: 'Erholung', cooldown: 'Auslaufen', rest: 'Pause' };
 let ctx, st = { imp: null, edit: null, selectedDate: null, weekStart: null };
-export const initTraining = c => { ctx = c; void purgeHealthData(); };
+export const initTraining = c => { ctx = c; return purgeHealthData(); };
 const dur = s => s % 60 === 0 ? `${s / 60} Min` : `${s} Sek.`;
 const blockTxt = b => b.kind === 'group' ? `${b.repeat} × (${b.steps.map(blockTxt).join(' + ')})`
   : b.kind === 'exercise' ? `${b.name}: ${b.sets ? b.sets + ' × ' : ''}${b.reps ? b.reps + ' Wdh.' : b.holdSec ? b.holdSec + ' Sek. halten' : dur(b.durationSec)}${b.howTo ? ' – ' + b.howTo : ''}`
   : `${dur(b.durationSec)} ${b.label || KIND[b.kind]}`;
 const HEALTH_EVENTS = new Set(['illness_reported', 'pain_reported']);
-const healthText = /krankheit|krank|beschwer|schmerz|medical_clearance|medizinisch/i;
+const healthText = /krankheit|krank|beschwer|schmerz|medical|medizin|gesundheit|einschränk|symptom|verletz|safety|gesundheits/i;
 const stripLogHealth = log => {
   const clean = { ...log };
   delete clean.pain; delete clean.illness;
@@ -30,7 +30,7 @@ function cleanPlan(source) {
   if (!source) return source;
   const plan = JSON.parse(JSON.stringify(source));
   delete plan.safety;
-  if (plan.profile) delete plan.profile.healthNotes;
+  plan.profile = {};
   for (const phase of plan.phases || []) delete phase.gate;
   for (const workout of plan.workouts || []) delete workout.safetyNote;
   for (const rule of plan.progressionRules?.rules || []) {
@@ -55,11 +55,6 @@ async function purgeHealthData() {
   }
   for (const item of await db.all('adaptationLog')) {
     if (healthRuleIds.has(item.ruleId) || healthText.test(item.reason || '')) await db.del('adaptationLog', item.id);
-  }
-  const profile = await db.get('profile', 'main');
-  if (profile && Object.hasOwn(profile, 'healthNotes')) {
-    const clean = { ...profile }; delete clean.healthNotes;
-    await db.put('profile', clean);
   }
   for (const item of await db.all('meta')) {
     if (typeof item.key === 'string' && item.key.startsWith('gate:')) {
@@ -403,7 +398,7 @@ listen('change', 'plans', async e => {
 // Gemeinsamer Plankontext für die Startseite (ohne Oberfläche). Erzeugt bei Bedarf auch neue Vorschläge.
 export async function todaySummary(d) {
   const rec = (await db.all('plans')).find(r => r.status === 'active'); if (!rec) return null;
-  const plan = rec.plan, { logs, dl } = await load(plan.planId), wk = weekNo(plan, d), ph = wk >= 1 && phaseAt(plan, wk);
+  const plan = cleanPlan(rec.plan), { logs, dl } = await load(plan.planId), wk = weekNo(plan, d), ph = wk >= 1 && phaseAt(plan, wk);
   for (const p of evaluate(plan, logs, await db.all('adaptationLog'), d, new Date().toISOString())) await db.put('adaptationLog', p);
   const pending = (await db.all('adaptationLog')).filter(a => a.planId === plan.planId && a.status === 'proposed').length;
   const ss = ph ? sessionsOn(plan, d, dl) : [];
