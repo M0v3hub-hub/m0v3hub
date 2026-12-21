@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - agent/settings-ai-ui
+      - feature/global-theme-apps-design
   pull_request:
     branches:
       - main
