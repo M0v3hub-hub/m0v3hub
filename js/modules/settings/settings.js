@@ -22,7 +22,9 @@ export async function settingsScreen() {
   const f = (id, label, v, extra = '') => `<div class="settings-field"><label for="${id}">${label}</label><input id="${id}" name="${id}" value="${esc(v)}" ${extra}></div>`;
   const kv = (k, n) => `<div class="kv-row"><span>${k}</span><b>${n}</b></div>`;
   const legacyCount = (raw.weightEntries?.length || 0) + (raw.dailyChecks?.length || 0);
+  const appearance = ['light', 'dark', 'system'].includes(s.appearance) ? s.appearance : 'system';
   return `<div class="settings-page"><header class="settings-heading"><h1>Einstellungen</h1><p class="mut">Profil, Alltag, Gewohnheiten und Datensicherheit an einem Ort.</p></header>
+  <section class="card settings-card settings-appearance"><div class="settings-card-head"><h2>Darstellung</h2><p class="mut">Erscheinungsbild von MoveHub</p></div><div class="settings-field"><label for="appearance">Modus</label><select id="appearance" name="appearance"><option value="light" ${appearance === 'light' ? 'selected' : ''}>Hell</option><option value="dark" ${appearance === 'dark' ? 'selected' : ''}>Dunkel</option><option value="system" ${appearance === 'system' ? 'selected' : ''}>Systemeinstellung</option></select></div></section>
   <form class="card settings-card settings-profile" data-form="profile"><div class="settings-card-head"><h2>Persönliches Profil</h2><p class="mut">Bleibt auf diesem Gerät und fließt nur auf Wunsch in den Bericht für ChatGPT ein.</p></div>
   <div class="settings-profile-group"><h3>Stammdaten</h3><div class="row">${f('ageYears', 'Alter', p.ageYears ?? '', 'type=number inputmode=numeric min=10 max=110')}${f('heightCm', 'Größe (cm)', p.heightCm ?? '', 'type=number inputmode=decimal min=100 max=250')}</div>
   <div class="row">${f('weightKg', 'Ausgangsgewicht (kg)', p.weightKg ?? '', 'type=number inputmode=decimal step=0.1 min=30 max=400')}${f('sessionsPerWeek', 'Gewünschte Einheiten pro Woche', p.sessionsPerWeek ?? '', 'placeholder="z. B. 3–4"')}</div></div>
@@ -91,18 +93,26 @@ listen('click', 'settings', async e => {
     }
     if (act === 'reset') {
       if (prompt('Alle lokalen Daten in MoveHub werden unwiderruflich gelöscht. Heruntergeladene Sicherungsdateien und die Zwischenablage bleiben bestehen und musst du selbst löschen. Zum Bestätigen LÖSCHEN eingeben:') !== 'LÖSCHEN') return toast('Nichts gelöscht');
-      await db.replaceAll({}); await ctx.seed(); toast('Alle lokalen Daten wurden gelöscht'); await render();
+      await db.replaceAll({}); await ctx.seed(); ctx.applyAppearance('system'); toast('Alle lokalen Daten wurden gelöscht'); await render();
     }
   } catch (err) { toast(`Fehlgeschlagen: ${err.message}`); }
 });
 listen('change', 'settings', async e => {
+  if (e.target.id === 'appearance') {
+    const appearance = ['light', 'dark', 'system'].includes(e.target.value) ? e.target.value : 'system';
+    const settings = await db.get('settings', 'main') || { id: 'main' };
+    await db.put('settings', { ...settings, appearance });
+    ctx.applyAppearance(appearance);
+    toast('Darstellung gespeichert');
+    return;
+  }
   if (e.target.id !== 'file' || !e.target.files[0]) return;
   try {
     const b = JSON.parse(await e.target.files[0].text()), c = checkBackup(b);
     const when = c.exportedAt ? new Date(c.exportedAt).toLocaleString('de-DE') : 'unbekannt';
     if (!confirm(`Sicherung vom ${when}: ${c.plans} Pläne, ${c.logs} Protokolleinträge, ${c.weights} Gewichtswerte.\n\nAlle aktuellen Daten werden ersetzt. Fortfahren?`)) return;
     if (confirm('Den aktuellen Stand vorher als Datei sichern? (OK = ja, Abbrechen = nein)')) await exportNow();
-    await restore(b); toast('Sicherung wiederhergestellt'); await render();
+    await restore(b); ctx.applyAppearance((await db.get('settings', 'main'))?.appearance || 'system'); toast('Sicherung wiederhergestellt'); await render();
   } catch (err) { toast(err instanceof SyntaxError ? 'Die Datei ist kein gültiges JSON.' : err.message); }
   e.target.value = '';
 });
