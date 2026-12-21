@@ -19,14 +19,14 @@ export async function settingsScreen() {
   const p = await db.get('profile', 'main') || {}, s = await db.get('settings', 'main') || {}, last = await meta('lastBackupAt');
   const raw = await db.exportRaw();
   const persisted = navigator.storage?.persisted ? await navigator.storage.persisted() : false;
-  const f = (id, label, v, extra = '') => `<div><label for="${id}">${label}</label><input id="${id}" name="${id}" value="${esc(v)}" ${extra}></div>`;
+  const f = (id, label, v, extra = '') => `<div class="settings-field"><label for="${id}">${label}</label><input id="${id}" name="${id}" value="${esc(v)}" ${extra}></div>`;
   const kv = (k, n) => `<div class="kv-row"><span>${k}</span><b>${n}</b></div>`;
   const legacyCount = (raw.weightEntries?.length || 0) + (raw.dailyChecks?.length || 0);
-  return `<h1>Einstellungen</h1>
-  <form class="card" data-form="profile"><h2>Persönliches Profil</h2><p class="mut">Bleibt auf diesem Gerät und fließt nur auf Wunsch in den Bericht für ChatGPT ein.</p>
-  <div class="row">${f('ageYears', 'Alter', p.ageYears ?? '', 'type=number inputmode=numeric min=10 max=110')}${f('heightCm', 'Größe (cm)', p.heightCm ?? '', 'type=number inputmode=decimal min=100 max=250')}</div>
-  <div class="row">${f('weightKg', 'Gewicht (kg)', p.weightKg ?? '', 'type=number inputmode=decimal step=0.1 min=30 max=400')}${f('sessionsPerWeek', 'Einheiten pro Woche', p.sessionsPerWeek ?? '', 'placeholder="z. B. 3–4"')}</div>
-  <label for="goals">Ziele</label><textarea id="goals" name="goals">${esc(p.goals)}</textarea>
+  return `<div class="settings-page"><header class="settings-heading"><h1>Einstellungen</h1><p class="mut">Profil, Alltag, Gewohnheiten und Datensicherheit an einem Ort.</p></header>
+  <form class="card settings-card settings-profile" data-form="profile"><div class="settings-card-head"><h2>Persönliches Profil</h2><p class="mut">Bleibt auf diesem Gerät und fließt nur auf Wunsch in den Bericht für ChatGPT ein.</p></div>
+  <div class="settings-profile-group"><h3>Stammdaten</h3><div class="row">${f('ageYears', 'Alter', p.ageYears ?? '', 'type=number inputmode=numeric min=10 max=110')}${f('heightCm', 'Größe (cm)', p.heightCm ?? '', 'type=number inputmode=decimal min=100 max=250')}</div>
+  <div class="row">${f('weightKg', 'Ausgangsgewicht (kg)', p.weightKg ?? '', 'type=number inputmode=decimal step=0.1 min=30 max=400')}${f('sessionsPerWeek', 'Gewünschte Einheiten pro Woche', p.sessionsPerWeek ?? '', 'placeholder="z. B. 3–4"')}</div></div>
+  <div class="settings-profile-group"><h3>Ziele und Trainingsprofil</h3><label for="goals">Ziele</label><textarea id="goals" name="goals">${esc(p.goals)}</textarea>
   <label for="background">Sportliche Ausgangssituation</label><textarea id="background" name="background">${esc(p.background)}</textarea>
   <label for="levelAndPbs">Aktuelles Leistungsniveau und Bestleistungen (optional)</label><textarea id="levelAndPbs" name="levelAndPbs" placeholder="z. B. 5 km in 32 Min, 10 Liegestütze">${esc(p.levelAndPbs)}</textarea>
   <label for="experience">Trainingserfahrung (optional)</label><input id="experience" name="experience" value="${esc(p.experience)}" placeholder="z. B. Wiedereinstieg nach Pause">
@@ -36,26 +36,26 @@ export async function settingsScreen() {
   <label for="facilities">Vorhandene Trainingsmöglichkeiten</label><input id="facilities" name="facilities" value="${esc(p.facilities)}">
   <label for="usedApps">Verwendete Fitness- und Gesundheits-Apps</label><input id="usedApps" name="usedApps" value="${esc(p.usedApps)}">
   <label for="notes">Weitere Notizen</label><textarea id="notes" name="notes">${esc(p.notes)}</textarea>
-  <button class="btn p">Profil speichern</button></form>
-  ${await personalSections()}
-  <form class="card" data-form="settings"><h2>Datensicherung</h2>
+  <button class="btn p">Profil speichern</button></div></form>
+  <div class="settings-personal">${await personalSections()}</div>
+  <form class="card settings-card settings-backup" data-form="settings"><div class="settings-card-head"><h2>Datensicherung</h2></div>
   <p class="mut">Letzte Sicherung: ${last ? new Date(last).toLocaleString('de-DE') : 'noch nie'}</p>
   ${f('backupIntervalDays', 'Erinnerung nach (Tagen)', s.backupIntervalDays ?? 14, 'type=number inputmode=numeric min=1 max=365')}
   <button class="btn" data-act="export" type="button">Alle Daten sichern (Datei)</button>
   <button class="btn" data-act="pick" type="button">Sicherung wiederherstellen</button>
   <input id="file" type="file" accept="application/json,.json" hidden>
   <button class="btn" type="submit">Erinnerung speichern</button></form>
-  <div class="card"><h2>Datenübersicht</h2><p class="mut">Alle Daten liegen ausschließlich lokal auf diesem Gerät.</p>
+  <div class="card settings-card settings-data-overview"><h2>Datenübersicht</h2><p class="mut">Alle Daten liegen ausschließlich lokal auf diesem Gerät.</p>
   ${kv('Trainingspläne', raw.plans.length)}${kv('Trainingsprotokolle', raw.sessionLogs.length)}${kv('Planänderungen / Verschiebungen', raw.adaptationLog.length)}${kv('Gewichtseinträge', raw.weights.length)}${kv('Apps', raw.apps.length)}${kv('Gewohnheiten', raw.habits.length)}${kv('Gewohnheits-Abhakungen', raw.habitCompletions.length)}
   ${legacyCount ? `<p class="mut">Altbestand aus Version 1 (unverändert aufbewahrt): ${legacyCount} Einträge.</p>` : ''}
   <p class="mut">Einzelne Trainingsprotokolle löschst du unter „Fortschritt“ → Trainingsverlauf, einzelne Gewichtseinträge unter „Fortschritt“ → Gewicht.</p></div>
-  <details class="card"><summary><b>Alte Gewohnheits-Abhakungen bereinigen</b></summary><p class="mut">Entfernt nur Abhakungen älter als der gewählte Zeitraum. Empfehlung: vorher sichern. Bereinigung für Protokolle findest du unter „Pläne“, für Gewicht unter „Fortschritt“.</p>
+  <details class="card settings-card settings-maintenance"><summary><b>Alte Gewohnheits-Abhakungen bereinigen</b></summary><p class="mut">Entfernt nur Abhakungen älter als der gewählte Zeitraum. Empfehlung: vorher sichern. Bereinigung für Protokolle findest du unter „Pläne“, für Gewicht unter „Fortschritt“.</p>
   <label for="stPrune">Behalten</label><select id="stPrune"><option value="180">Letzte 6 Monate</option><option value="365" selected>Letzte 12 Monate</option><option value="730">Letzte 24 Monate</option></select>
   <button class="btn d" data-act="prune-habits" type="button">Ältere Abhakungen löschen</button></details>
-  <div class="card"><h2>Speicher</h2><p class="mut">${persisted ? 'Der Browser schützt deine Daten vor automatischem Löschen.' : 'Der Browser kann Daten bei Speichermangel löschen. Sichere deshalb regelmäßig.'}</p>
+  <div class="card settings-card settings-storage"><h2>Speicher</h2><p class="mut">${persisted ? 'Der Browser schützt deine Daten vor automatischem Löschen.' : 'Der Browser kann Daten bei Speichermangel löschen. Sichere deshalb regelmäßig.'}</p>
   ${persisted ? '' : '<button class="btn" data-act="persist" type="button">Speicher schützen</button>'}</div>
-  <div class="card"><h2>Information</h2><p class="mut">MoveHub ${VERSION}. Kein Ersatz für ärztliche Beratung. Bei Beschwerden Training abbrechen und ärztlich abklären lassen.</p></div>
-  <div class="card"><h2>Lokale Daten zurücksetzen</h2><p class="mut">Löscht alles in MoveHub auf diesem Gerät. Heruntergeladene Sicherungsdateien und die Zwischenablage bleiben bestehen. Vorher sichern.</p><button class="btn d" data-act="reset" type="button">Alles löschen</button></div>`;
+  <div class="card settings-card settings-info"><h2>Information</h2><p class="mut">MoveHub ${VERSION}. Kein Ersatz für ärztliche Beratung. Bei Beschwerden Training abbrechen und ärztlich abklären lassen.</p></div>
+  <details class="card settings-card settings-reset"><summary><b>Lokale Daten zurücksetzen</b></summary><p class="mut">Löscht alles in MoveHub auf diesem Gerät. Heruntergeladene Sicherungsdateien und die Zwischenablage bleiben bestehen. Vorher sichern.</p><button class="btn d" data-act="reset" type="button">Alles löschen</button></details></div>`;
 }
 
 

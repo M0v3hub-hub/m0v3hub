@@ -118,7 +118,7 @@ Start (app.js)
 | Datei | Zweck | Exporte |
 |---|---|---|
 | `modules/ai/chatgpt.js` | Oberfläche des KI-Moduls: Dialog „Mit ChatGPT planen“ (Auswahl, Übersicht, Vorschau, Kopieren). Kennt keine Fachmodule. | `gptOpen`, `initChatgpt`, `gptScreen` |
-| `modules/ai/domain/report.js` | Zentraler Prompt- und Kontextgenerator. Fünf Ebenen: 1 Standard-Regeln, 2 Persönliches, 3 Gewohnheiten, 4 Fortschritt, 5 Auftrag. | `STANDARD_PROMPT_VERSION`, `HEALTH`, `SECTIONS`, `DEFAULT_ON`, `FUTURE_SOURCES`, `KINDS`, `summarizeLogs`, `summarizeWeights`, `transferOverview`, `buildPrompt` |
+| `modules/ai/domain/report.js` | Zentraler Prompt- und Kontextgenerator. Drei Datenbereiche (A Stammdaten/Routine, B aktueller Kontext, C Gewohnheiten) plus Standard-Regeln und Auftrag. | `STANDARD_PROMPT_VERSION`, `HEALTH`, `SECTIONS`, `DEFAULT_ON`, `FUTURE_SOURCES`, `KINDS`, `summarizeLogs`, `summarizeWeights`, `transferOverview`, `buildPrompt` |
 | `modules/ai/index.js` | Öffentliche Schnittstelle des KI-Moduls. Es sammelt Beiträge der Module (core/registry), baut den Bericht und kennt keine Fachdaten. | `gptOpen`, `gptScreen`, `initAi`, `prepareRequest`, `summarizeLogs`, `summarizeWeights`, `transferOverview`, `SECTIONS`, `DEFAULT_ON`, `FUTURE_SOURCES`, `KINDS`, `STANDARD_PROMPT_VERSION` |
 
 ### Abhängigkeiten zwischen Modulen

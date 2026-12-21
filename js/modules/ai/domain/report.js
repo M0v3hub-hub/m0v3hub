@@ -1,11 +1,13 @@
-// Zentraler Prompt- und Kontextgenerator. Fünf Ebenen: 1 Standard-Regeln, 2 Persönliches, 3 Gewohnheiten, 4 Fortschritt, 5 Auftrag.
+// Zentraler Prompt- und Kontextgenerator. Drei Datenbereiche (A Stammdaten/Routine, B aktueller Kontext, C Gewohnheiten) plus Standard-Regeln und Auftrag.
 import { addDays, diffDays, monday } from '../../../core/dates.js';
-export const STANDARD_PROMPT_VERSION = '2.1';
-export const HEALTH = ['profile', 'profileHealth', 'logs', 'logsPain', 'logsRaw', 'weight', 'adapt']; // Abschnitte, die Gesundheitsangaben enthalten können
+export const STANDARD_PROMPT_VERSION = '2.2';
+export const HEALTH = ['profile', 'profileHealth', 'performance', 'logs', 'logsPain', 'logsRaw', 'weight', 'adapt']; // Abschnitte, die Gesundheitsangaben enthalten können
 export const SECTIONS = [
-  ['profile', 'Profil, Ziele und Apps'],
+  ['profile', 'Stammdaten und Trainingsprofil'],
   ['profileHealth', 'Gesundheitshinweise aus dem Profil'],
+  ['performance', 'Aktueller Leistungsstand und Gewicht'],
   ['routine', 'Alltagsroutine und Verfügbarkeit'],
+  ['fitnessApps', 'Fitness-Apps für Workout-Abgleich'],
   ['habits', 'Dauerhafte Gewohnheiten'],
   ['plan', 'Aktueller Plan'],
   ['logs', 'Trainingszusammenfassung (Kennzahlen, letzte 8 Wochen)'],
@@ -32,13 +34,16 @@ GRUNDSÄTZE:
 - Konservative Steigerung: höchstens eine Stufe pro Woche. Regeneration und Ruhetage fest einplanen.
 - Sicherheit: keine Diagnosen, keine medizinischen Freigaben. Bei Beschwerden oder Krankheit nicht steigern. Vor einer regelmäßigen Steigerung des Laufumfangs soll die Belastbarkeit ärztlich abgeklärt werden (setze dafür ein "gate" vom Typ "medical_clearance" an die betreffende Phase).
 - Transparenz: Benenne deine Annahmen und Unsicherheiten ausdrücklich, insbesondere wenn Angaben im Bericht fehlen oder unvollständig sind.
-- Zusammenarbeit mit den Apps: Verwende die App-Kennungen (appId) aus dem Bericht. Nenne Workout-Namen einer App nur, wenn du sie sicher kennst, sonst null.
+- Zusammenarbeit mit den Apps: Nutze ausschließlich die im Abschnitt FITNESS-APPS aufgeführten Apps (pillar=fitness) für konkrete Workout-Suchen. Andere App-Säulen sind keine Trainingsquellen. Verwende exakt die App-Kennungen (appId). Erfinde weder App-Funktionen noch Workout-Namen, Kursinhalte, Verfügbarkeiten oder Links. Suche nach Möglichkeit in aktuellen offiziellen Workout-Katalogen/Anleitungen; nenne eine Quelle oder kennzeichne die Information ausdrücklich als nicht verifiziert.
+- WORKOUT-ABGLEICH (zwingend, zweistufig): Prüfe für jede Planaktivität, ob eine konkrete passende Einheit in einer vorhandenen Fitness-App existiert (Aktivität, Ziel, Intensität, Dauer, Level, Ausrüstung und Einschränkungen). Gib App, exakten Workout-Namen, zugehörige Planaktivität, Passung und einen verifizierten Direktlink oder exakten Suchbegriff an. Wenn keine vorhandene App passt, suche nach einer neuen App UND einem konkreten Workout darin; eine bloße App-Empfehlung reicht nicht. Begründe, warum vorhandene Apps nicht ausreichen.
+- ENTSCHEIDUNG VOR PLAN-JSON: Antworte zuerst nur mit einer verständlichen Empfehlungsliste und frage nach Annahme/Ablehnung. Erzeuge in diesem ersten Schritt KEIN Plan-JSON und ändere keine Planaktivität. Bei Ablehnung bleibt die Aktivität unverändert und dieselbe abgelehnte Empfehlung wird nicht erneut vorgeschlagen. Bei Annahme einer bereits vorhandenen App-Einheit darfst du nach der Entscheidung den vollständigen Plan erzeugen. Bei Annahme einer neuen App: bitte den Nutzer, diese manuell über MoveHub > Apps hinzuzufügen; erst nach erneutem MoveHub-Bericht mit der App in der dynamischen FITNESS-APPS-Liste den finalen Plan als JSON erzeugen. Der Nutzer fügt die App selbst hinzu; du änderst keine MoveHub-App-Daten.
+- Wenn auch nach der Suche kein konkretes Workout auffindbar ist, bleibt die Planaktivität unverändert und wird als selbstgeführt gekennzeichnet (appId=none), sofern das Planformat dies zulässt. Niemals eine Empfehlung als bereits akzeptiert darstellen.
 - Dauerhafte Gewohnheiten (z. B. tägliche Ernährungsdokumentation, Wiegetage) gelten unabhängig vom Trainingsplan. Sie sind keine Trainingseinheiten und gehören nicht in den Plan.
 - Lauf- und Krafttraining bekommen getrennte Progressionsregeln. Tennis kann eine Laufeinheit ersetzen.
 - Halte dich an Trainingsumfang, Vorlieben, Alltagsroutine und Einschränkungen aus dem Bericht. Fehlt eine Angabe, nimm nichts an und plane flexibel.`;
 const PLAN_RULES = `- Neuer Plan: vollständig und in sich konsistent, berücksichtigt Profil, Alltagsroutine (falls vorhanden), Gewohnheiten und Trainingsverlauf.
 - Anpassung: ändere nur, was nötig ist. Bereits vergangene Wochen und absolvierte Einheiten bleiben unverändert. Lass den Block "profile" ein leeres Objekt. Kopiere keine Gewohnheiten in den Plan. Ergänze "changeLog" um einen Eintrag, der verständlich beschreibt, was sich ändert und warum.`;
-const FORMAT = `Antworte ausschließlich mit EINEM JSON-Objekt, ohne Text davor oder danach und ohne Markdown-Zaun (Format "MoveHub-Plan", schemaVersion "1.0").
+const FORMAT = `NACH AUSDRÜCKLICHER ANNAHME DER WORKOUT-EMPFEHLUNGEN: Antworte ausschließlich mit EINEM JSON-Objekt, ohne Text davor oder danach und ohne Markdown-Zaun (Format "MoveHub-Plan", schemaVersion "1.0").
 Pflichtfelder: schemaVersion, planId, revision, planName, description, createdAt, updatedAt (ISO-Zeit in UTC), startDate (JJJJ-MM-TT), profile, goals, phases, schedule, workouts, progressionRules, adaptationRules, safety. Optional: changeLog [{revision, date, summary}] (bei Überarbeitungen ausfüllen).
 - goals: [{id, title, category (weight|endurance|strength|fitness|habit|other)}]
 - phases: [{id, name, description, durationWeeks, goalIds, gate? {type, message}}]
@@ -132,9 +137,12 @@ export function transferOverview(sec, d) {
   const recentLogs = logs.filter(x => x.date >= addDays(today, -56));
   const recentWeights = weights.filter(x => x.date >= addDays(today, -84));
   const decidedAdapt = adapt.filter(x => x.status !== 'proposed').slice(-10);
-  const profileCount = [pr.ageYears, pr.heightCm, pr.weightKg, pr.sessionsPerWeek, pr.goals, pr.background, pr.levelAndPbs, pr.experience, pr.otherSports, pr.preferred, pr.facilities, pr.usedApps, pr.notes].filter(Boolean).length;
+  const fitnessApps = apps.filter(a => a.pillar === 'fitness');
+  const profileCount = [pr.ageYears, pr.heightCm, pr.sessionsPerWeek, pr.goals, pr.background, pr.experience, pr.otherSports, pr.preferred, pr.facilities, pr.usedApps, pr.notes].filter(Boolean).length;
   const items = [
-    ['profile', 'Profil, Ziele und Apps', `${profileCount} Profilfeld(er), ${apps.length} App(s)`],
+    ['profile', 'Stammdaten und Trainingsprofil', `${profileCount} Profilfeld(er)`],
+    ['performance', 'Aktueller Leistungsstand und Gewicht', `${pr.levelAndPbs ? 'Leistungsstand hinterlegt' : 'kein Leistungsstand'}; ${weights.at(-1) ? 'aktueller Gewichtseintrag vorhanden' : pr.weightKg ? 'nur Profil-Ausgangsgewicht vorhanden' : 'kein Gewichtseintrag'}`],
+    ['fitnessApps', 'Fitness-Apps für Workout-Abgleich', `${fitnessApps.length} Fitness-App(s)`],
     ['profileHealth', 'Gesundheitshinweise (Profil)', pr.healthNotes ? '1 Feld (belegt)' : 'leer'],
     ['routine', 'Alltagsroutine', rt ? 'hinterlegt' : 'leer'],
     ['habits', 'Dauerhafte Gewohnheiten', `${habitLines.length} aktive Gewohnheit(en), letzte 28 Tage`],
@@ -163,15 +171,12 @@ export function buildPrompt(kind, note, sec, d) {
   L.push(`=== 1. STANDARD-REGELN (Version ${STANDARD_PROMPT_VERSION}) ===\n${STANDARD}\n\nPLANUNGSREGELN FÜR PLÄNE:\n${PLAN_RULES}${promptExtra.trim() ? `\n\nZUSÄTZLICHE REGELN DES NUTZERS:\n${promptExtra.trim()}` : ''}${json ? `\n\nFORMAT (verbindlich):\n${FORMAT}` : ''}`);
   const P = [];
   if (sec.profile) {
-    const w = weights.at(-1)?.weightKg ?? pr.weightKg;
     const t = clean([
       pr.ageYears && `Alter: ${pr.ageYears}`,
       pr.heightCm && `Größe: ${pr.heightCm} cm`,
-      w && `Gewicht: ${w} kg`,
-      pr.sessionsPerWeek && `Einheiten pro Woche: ${pr.sessionsPerWeek}`,
+      pr.sessionsPerWeek && `Gewünschte Einheiten pro Woche: ${pr.sessionsPerWeek}`,
       pr.goals && `Ziele: ${pr.goals}`,
       pr.background && `Sportliche Ausgangssituation: ${pr.background}`,
-      pr.levelAndPbs && `Aktuelles Leistungsniveau und Bestleistungen: ${pr.levelAndPbs}`,
       pr.experience && `Trainingserfahrung: ${pr.experience}`,
       pr.otherSports && `Weitere Sportarten: ${pr.otherSports}`,
       includeHealthNote && pr.healthNotes && `Gesundheitlich relevante Trainingshinweise: ${pr.healthNotes}`,
@@ -181,14 +186,22 @@ export function buildPrompt(kind, note, sec, d) {
       pr.notes && `Weitere Notizen: ${pr.notes}`,
     ]);
     P.push(`### PROFIL UND ZIELE\n${t || 'Keine Angaben hinterlegt.'}`);
-    if (apps.length) P.push(`### APPS IM APP-HUB (appId = Name)\n${apps.map(a => `${a.id} = ${a.name}`).join('\n')}`);
   } else if (sec.profileHealth && pr.healthNotes) {
     P.push(`### GESUNDHEITSHINWEISE\n${pr.healthNotes}`);
   }
+  if (sec.fitnessApps) {
+    const fitnessApps = apps.filter(a => a.pillar === 'fitness');
+    if (fitnessApps.length) P.push(`### FITNESS-APPS (ausschließlich diese Apps für Workout-Abgleiche verwenden; appId = Name)\n${fitnessApps.map(a => `${a.id} = ${a.name}`).join('\n')}`);
+    else P.push('### FITNESS-APPS\nKeine Fitness-Apps im App-Hub hinterlegt. Vorhandene andere App-Säulen sind keine Trainingsquellen.');
+  }
   const rt = sec.routine && routineTxt; if (rt) P.push(`### ALLTAGSROUTINE UND VERFÜGBARKEIT\n${rt}`);
-  if (P.length) L.push(`=== 2. PERSÖNLICHE EINSTELLUNGEN ===\n${P.join('\n\n')}`);
-  if (sec.habits && habitLines.length) L.push(`=== 3. DAUERHAFTE GEWOHNHEITEN ===\nDiese Gewohnheiten gelten unabhängig vom Trainingsplan. Sie sind keine Trainingseinheiten und gehören nicht in den Plan.\n${habitLines.join('\n')}`);
+  if (P.length) L.push(`=== A. STAMMDATEN UND ROUTINE ===\n${P.join('\n\n')}`);
   const S = [];
+  if (sec.performance) {
+    const latestWeight = weights.at(-1)?.weightKg;
+    const performance = clean([pr.levelAndPbs && `Aktuelles Leistungsniveau und Bestleistungen: ${pr.levelAndPbs}`, latestWeight ? `Aktuelles Gewicht (letzter Eintrag): ${latestWeight} kg` : pr.weightKg ? `Kein aktueller Gewichtseintrag; Profil-Ausgangsgewicht: ${pr.weightKg} kg` : 'Kein aktueller Gewichtseintrag.']);
+    if (performance) S.push(`### AKTUELLER LEISTUNGSSTAND\n${performance}`);
+  }
   if (sec.plan) {
     if (!plan) S.push('### AKTUELLER PLAN\nEs gibt noch keinen Plan.');
     else {
@@ -208,9 +221,10 @@ export function buildPrompt(kind, note, sec, d) {
     S.push(`### GEWICHTSVERLAUF (letzte 12 Wochen, Trend)\n${summarizeWeights(weights, today)}`);
   }
   if (sec.adapt) { const a = adapt.filter(x => x.status !== 'proposed').sort((p, q) => p.createdAt < q.createdAt ? -1 : 1).slice(-10); S.push(`### BISHERIGE PLANÄNDERUNGEN\n${a.length ? a.map(x => `${x.createdAt.slice(0, 10)} | ${AS[x.status]} | ${x.reason}`).join('\n') : 'Keine.'}`); }
-  if (S.length) L.push(`=== 4. AKTUELLER FORTSCHRITT (Stand ${today}) ===\n${S.join('\n\n')}`);
+  if (S.length) L.push(`=== B. AKTUELLER KONTEXT UND FORTSCHRITT (Stand ${today}) ===\n${S.join('\n\n')}`);
+  if (sec.habits && habitLines.length) L.push(`=== C. GEWOHNHEITEN UND TÄGLICHE AUFGABEN ===\nDiese Gewohnheiten gelten unabhängig vom Trainingsplan. Sie sind keine Trainingseinheiten und gehören nicht in den Plan.\n${habitLines.join('\n')}`);
   const task = !json ? '' : k === 'new' ? `\nNeuer Plan: planId z. B. "plan-${today.replaceAll('-', '')}", revision 1, startDate ${addDays(monday(today), 7)} (ein Montag).`
     : `\nGib den vollständigen überarbeiteten Plan zurück: planId "${plan.planId}" beibehalten, revision ${(plan.revision || 1) + 1}, updatedAt aktuell, startDate "${plan.startDate}" beibehalten, changeLog ergänzen. Bereits vergangene Wochen nicht ändern.`;
-  L.push(`=== 5. AUFTRAG ===\n${TASK[k]}${note ? `\nMeine Anmerkung: ${note}` : ''}${task}`);
+  L.push(`=== 5. AUFTRAG ===\n${TASK[k]}${note ? `\nMeine Anmerkung: ${note}` : ''}${task}\n\nZUERST WORKOUT-ABGLEICH UND ENTSCHEIDUNG: Falls bereits ein Plan existiert, gleiche jede seiner Planaktivitäten ab. Falls noch kein Plan existiert, skizziere zuerst einen vorläufigen Aktivitätsentwurf in normalem Text (Tage, Aktivität, Dauer, Intensität), ohne JSON, und gleiche danach jede Aktivität ab. Gib konkrete bestehende Workouts bzw. neue App+Workout-Vorschläge mit Passungsbegründung, verifizierter Fundstelle/Link oder klarer Unsicherheitsmarkierung aus. Frage ausdrücklich, welche Empfehlungen angenommen oder abgelehnt werden. Kein JSON in dieser Antwort. Warte auf die Entscheidung. Bei angenommener neuer App erst manuelle Aufnahme in MoveHub verlangen und auf den aktualisierten Bericht warten. Erst danach den finalen Plan in dem oben definierten JSON-Format liefern. Bei Ablehnung Planaktivität unverändert lassen. Der Plan bleibt fachlich maßgeblich; App-Funde ersetzen oder verändern ihn niemals ohne ausdrückliche Nutzerentscheidung.`);
   return L.join('\n\n');
 }

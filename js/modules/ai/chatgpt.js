@@ -25,7 +25,7 @@ const overviewHtml = items => items.map(it => `<div class="kv-row"><span>${esc(i
 
 export async function gptScreen() {
   const { plan, promptExtra, overview, prompt } = await build();
-  return `<h1>Mit ChatGPT planen</h1><div class="card"><p class="mut">MoveHub kann deinen ChatGPT-Verlauf nicht sehen. Es stellt stattdessen diesen Bericht aus fünf Ebenen zusammen: Standard-Regeln (Version ${STANDARD_PROMPT_VERSION}), persönliche Einstellungen, Gewohnheiten, Fortschritt und Auftrag. Es werden nur vorhandene Angaben übermittelt. Prüfe die Vorschau, bevor du kopierst.</p>
+  return `<h1>Mit ChatGPT planen</h1><div class="card"><p class="mut">MoveHub kann deinen ChatGPT-Verlauf nicht sehen. Es stellt stattdessen diesen Bericht aus drei Datenbereichen zusammen: A) Stammdaten und Routine, B) aktueller Kontext und Fortschritt, C) Gewohnheiten. Standard-Regeln (Version ${STANDARD_PROMPT_VERSION}) und Auftrag kommen ergänzend dazu. Es werden nur vorhandene Angaben übermittelt. Prüfe die Vorschau, bevor du kopierst.</p>
   <form id="gptForm"><label for="gKind">Was soll ChatGPT tun?</label><select id="gKind" name="kind">${KINDS.map(([k, l]) => `<option value="${k}" ${k === st.kind ? 'selected' : ''} ${k !== 'new' && !plan ? 'disabled' : ''}>${l}</option>`).join('')}</select>
   <label for="gNote">Anmerkung (optional)</label><textarea id="gNote" name="note">${esc(st.note)}</textarea>
   <p class="mut">Welche Angaben sollen in den Bericht? (Standard-Regeln und Auftrag sind immer dabei. Einzelprotokolle sind standardmäßig aus.)</p>${SECTIONS.map(([k, l]) => `<label><input type="checkbox" name="${k}" style="width:auto;min-height:0" ${st.sec[k] ? 'checked' : ''}> ${esc(l)}${HEALTH.includes(k) ? ' · enthält Gesundheitsangaben' : ''}</label>`).join('')}</form></div>

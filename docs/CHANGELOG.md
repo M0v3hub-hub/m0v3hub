@@ -1,8 +1,138 @@
+## Folgekorrekturen nach CI-Lauf 50710885665
+
+Umsetzung: Commit `ecfc2f4` auf `agent/settings-ai-ui`.
+
+### Geänderte Dateien
+
+| Datei | Konkrete Änderung | Grund |
+|---|---|---|
+| `js/modules/plans/training.js` | Im aktiven Plan wird ein zusätzlicher Button „Mit ChatGPT planen“ mit dem bereits vorhandenen `data-g="open"` ergänzt. | Der ChatGPT-Einstieg war bisher nur im Zustand ohne aktiven Plan sichtbar. Das verhinderte den Zugriff auf den KI-Bericht, sobald ein Plan aktiviert war. |
+| `tests/e2e.py` | Die 14-Tage-Prüfung prüft nun die Wochenübersicht und den Wechsel in die Folgewoche. Die Revisionsprüfung öffnet die Planverwaltung und prüft zusätzlich die gespeicherten aktiven/archivierten Datensätze in IndexedDB. | Die alte Prüfung erwartete eine nicht vorhandene wörtliche „14-Tage-Vorschau“ und suchte Archivdetails innerhalb eingeklappter Bereiche. |
+
+### Neue bzw. unverändert gebliebene Funktionen
+
+- Neu sichtbar: ChatGPT-Bericht kann auch bei vorhandenem aktivem Trainingsplan geöffnet werden; vorhandener KI-Dialog und bestehende Event-Verarbeitung bleiben unverändert.
+- Test präzisiert: 14-Tage-Erreichbarkeit wird über die Wochen-Navigation geprüft, nicht über einen nicht existierenden statischen Text.
+- Test präzisiert: Revision 1 muss als archivierter Datensatz gespeichert bleiben, Revision 2 muss der aktuelle Plan sein.
+- Unverändert: Datenmodell, Datenbankversion, Plan-Import-/Revisionslogik, Router, Apps-Seite und Modularchitektur.
+
+### Tests und Ergebnis
+
+- CI-Lauf `50710885665`: Logiktests, Modulgrenzen, Konsistenz und Escaping erfolgreich; Browser-Tests fehlgeschlagen.
+- Der Lauf bestätigte, dass der Apps-Test und die übrigen zuvor behobenen Prüfungen jetzt durchlaufen.
+- Die drei oben beschriebenen Browserkorrekturen sind eingepflegt; der nächste CI-Lauf muss sie bestätigen.
+- Keine Android-/Geräteprüfung durchgeführt.
+
+### Offene Punkte
+
+- Vollständigen CI-Lauf abwarten; weitere Fehler ausschließlich anhand des neuen Logs beheben.
+
+---
+
+## Folgekorrekturen nach CI-Lauf 50710397595
+
+Umsetzung: Commit `4b298a1` auf `agent/settings-ai-ui`.
+
+### Geänderte Dateien
+
+| Datei | Konkrete Änderung | Grund |
+|---|---|---|
+| `js/modules/plans/training.js` | `safe` zusätzlich aus `core/format.js` importiert. | Die Heute-/Tagesansicht rief `safe()` zur Prüfung von App-Links auf, ohne die Funktion zu importieren. Das verursachte `ReferenceError: safe is not defined` und unterbrach das Rendern. |
+| `tests/run.mjs` | Test-Fixture für die Workout-App-Liste um die tatsächlichen `pillar`-Werte ergänzt. | Der Prompt filtert absichtlich ausschließlich Apps der Säule `fitness`; die Testdaten hatten keine Säulenzuordnung und bildeten echte App-Datensätze nicht korrekt ab. |
+| `tests/e2e.py` | App-Anzahl über `.apps-page .app-item` statt nur innerhalb der vier Säulenkarten geprüft. | Zwei der acht Standard-Apps sind bewusst nicht zugeordnet und erscheinen im separaten Bereich „Nicht zugeordnete Apps“. |
+
+### Neue bzw. unverändert gebliebene Funktionen
+
+- Behoben: App-URL-Prüfung in der Trainingsansicht verwendet jetzt den bereits bestehenden gemeinsamen URL-Validator.
+- Korrigiert: Testdaten und DOM-Auswahl bilden die bestehende Apps-Architektur korrekt ab.
+- Unverändert: Apps-Seite und ihre produktive Implementierung, Datenmodell, Datenbank und Modularchitektur.
+- Unverändert: Planimport- und Aktivierungslogik; die Korrektur behebt den anschließenden Renderfehler.
+
+### Tests und Ergebnis
+
+- CI-Lauf `50710397595`: fehlgeschlagen.
+- Bestanden: Modulgrenzen, Konsistenz und Escaping.
+- Logiktest fehlgeschlagen: Fitness-App-Testdaten ohne `pillar: 'fitness'`; Ursache identifiziert und Test-Fixture korrigiert.
+- Browserprüfungen fehlgeschlagen: App-Anzahl zählte nicht zugeordnete Apps nicht mit; Selektor korrigiert.
+- Browserfehler `safe is not defined` identifiziert; fehlender Import in `training.js` ergänzt.
+- Die Änderungen sind noch nicht durch einen nachfolgenden CI-Lauf bestätigt. Kein Test wird vor erfolgreichem Lauf als bestanden bezeichnet.
+
+### Offene Punkte
+
+- Vollständigen CI-Lauf abwarten und alle verbleibenden Fehler anhand des Logs beheben.
+- Android-/Gerätetest bleibt separat offen.
+
+---
+
 # MoveHub – Changelog
+
+## Korrekturen nach CI-Lauf 50710203824
+
+### Geänderte Dateien
+
+| Datei | Konkrete Änderung | Grund |
+|---|---|---|
+| `tests/run.mjs` | Den zweiten Import von `transferOverview` aus `report.js` entfernt; der erste Import bleibt bestehen. | Verhindert den Syntaxfehler „Identifier has already been declared“. |
+| `tests/e2e.py` | App-Anzahl über `.pillars .pillar-body .app-item` geprüft; Test-App im Bearbeitungsmodus über den tatsächlichen App-Button selektiert; Planimport über den eindeutigen Buttonnamen „Plan importieren“ ausgelöst. | Die bisherigen Selektoren entsprachen nicht der tatsächlichen DOM-Struktur bzw. waren nicht eindeutig. |
+| `tools/check.mjs` | Vollständige Standard- und Fehlerausgabe fehlgeschlagener Teilprüfungen ausgegeben. | Damit konkrete Ursachen in CI-Logs sichtbar sind. |
+| `docs/CODEMAP.md` | Beschreibung von `report.js` auf die aktuelle A/B/C-Kontextstruktur angepasst. | Dokumentation an den tatsächlichen Code angepasst. |
+
+### Neue bzw. unveränderte Funktionen
+
+- Neu: aussagekräftigere CI-Fehlerausgaben.
+- Korrigiert: reine Testselektoren und ein doppelter Testimport.
+- Unverändert: produktive App-Funktionen, Datenhaltung und Modulverhalten.
+- Unverändert: Apps-Seite und ihre Implementierung; es wurden nur Tests angepasst, die sie prüfen.
+
+### Tests und Ergebnis
+
+- CI-Lauf `50710203824`: fehlgeschlagen.
+- Bestanden: Modulgrenzen, Konsistenz und Escaping.
+- Noch fehlgeschlagen: Logiktests wegen doppeltem Import; Browserprüfung wegen App-Selektor und mehrdeutigem Planimport-Selektor.
+- Diese Ursachen sind in den Folge-Commits `57aab1a` und `158e163` korrigiert.
+- Ein erfolgreicher Folgelauf steht noch aus. Keine der neuen Korrekturen wird vor einem erfolgreichen Lauf als bestanden bezeichnet.
+
+### Offene Punkte
+
+- Vollständige CI-Prüfung erneut ausführen und Ergebnis dokumentieren.
+- Falls weitere Fehler auftreten, ausschließlich die konkret nachgewiesenen Ursachen beheben.
+- Android-/Gerätetest bleibt separat offen.
+
+---
 
 Hier stehen die sichtbaren Neuerungen des jeweiligen Entwicklungsstands. Der neueste Eintrag steht oben.
 
 ## Aktueller Arbeitsstand – MoveHub 1.2.5
+
+### Entwicklungszweig `agent/settings-ai-ui` – umgesetzte Dateien
+
+> Der Branch ist implementiert, aber noch nicht gemergt. `main` bleibt unverändert. Der GitHub-Actions-Testworkflow wurde ergänzt. Ein erfolgreicher Lauf ist erst nach Abschluss des ersten Actions-Durchlaufs belegt; lokal wurden die Tests in dieser Umgebung nicht ausgeführt.
+
+| Datei | Konkrete Änderung | Grund |
+|---|---|---|
+| `js/modules/settings/routine.js` | Tagesfenster responsiv gruppiert; optionales Feld `maxTrainingDurationMin` validiert und gespeichert, bestehende Routinenfelder beim Speichern erhalten | Verfügbare Zeit und gewünschte maximale Trainingsdauer trennen |
+| `js/modules/settings/domain/habits.js` | Routinentext enthält maximale gewünschte Dauer | KI erhält die Angabe ohne separate Datenkopie |
+| `js/modules/settings/settings.js` | Einstellungsbereiche strukturiert, Gruppen für Profil, Routine, Gewohnheiten, Sicherung und Wartung | Bedienbarkeit und Übersicht verbessern |
+| `js/modules/settings/habits.js` | Gewohnheitskarten semantisch gruppiert; Funktionen und Handler unverändert | Neue Gestaltung ohne Funktionsverlust |
+| `css/settings.css` | Responsive Gruppen, Tageskarten, Grid, Abstände und Hell-/Dunkel-Token über bestehende CSS-Variablen | UI-Prompt umsetzen |
+| `js/modules/ai/chatgpt.js` | Erklärung im ChatGPT-Dialog auf drei Datenbereiche A/B/C aktualisiert | Nutzer sieht die neue Kontextgliederung direkt in der Übergabe |
+| `js/modules/ai/domain/report.js` | Prompt 2.2; A/B/C-Datenbereiche, aktuelle Leistung/Gewicht in B, separat abwählbare dynamische Fitness-App-Liste, zweistufiger Workout-Abgleich | Saubere Trennung und expliziter Empfehlungs-/Entscheidungsablauf |
+| `schema/movehub-backup.schema.json` | Optionales `data.routine.maxTrainingDurationMin` dokumentiert | Sicherungsformat transparent und rückwärtskompatibel halten |
+| `docs/ARCHITEKTUR.md` | Routinenfeld im Datenmodell dokumentiert | Quelle der Daten dokumentieren |
+| `tests/run.mjs` | Prüfungen für A/B/C, Fitness-App-Filter, Nutzerentscheidung und Routinezeitlimit ergänzt | Regressionen gezielt erkennen |
+| `docs/BACKLOG.md` | S4/K5 auf implementiert gesetzt, Tests noch offen | Arbeitsstand nachhalten |
+| `docs/TESTPROTOKOLL.md` | Ausstehende Testläufe ausdrücklich dokumentiert | Keine unbestätigten Testergebnisse |
+| `tests/e2e.py` | Veraltete KI-Prompt-Erwartungen auf Version 2.2/A-B-C aktualisiert; Speichern der maximalen Trainingsdauer und mobile einspaltige Darstellung/Überlauf ergänzt | Browser-Regressionen für neue Funktion und Einstellungen-UI abdecken |
+| `docs/ENTSCHEIDUNGEN.md` | E16/E17 dokumentiert | Datenfeld und Variante A festhalten |
+| `docs/CHANGELOG.md` | Dieser Dateiüberblick | Vollständige Änderungsnachvollziehbarkeit |
+| `docs/UEBERGABEPROMPT.md` | Branch und verbindlicher Funktionsumfang aktualisiert | Nächste Arbeit korrekt übergeben |
+| `.github/workflows/tests.yml` | GitHub-Actions-Workflow für Push auf `agent/settings-ai-ui`, Pull Requests nach `main` und manuellen Start ergänzt; richtet Node.js 22, Python 3.12 und Playwright/Chromium ein und führt `node tools/check.mjs --e2e` aus | Automatische, reproduzierbare Ausführung der Logik-, Modulgrenzen-, Konsistenz-, Escaping- und Browser-Tests |
+
+**Neue/angepasste Funktionen:** optionale Routinenangabe `maxTrainingDurationMin`; getrennte KI-Auswahl für aktuellen Leistungsstand und Fitness-Apps; A/B/C-Kontext im Bericht; verbindlicher zweistufiger Ablauf für Workout-Abgleich und Nutzerentscheidung. Es wurden keine neuen exportierten Modul-Funktionen und keine neuen Speicher-Stores angelegt.
+
+**Unverändert gebliebene Funktionen und Bereiche:** Profil speichern, Tagesgewohnheiten abhaken/zurücknehmen, Wiegetage, Gewohnheitsvorlagen und App-Verknüpfungen, Datensicherung, Wiederherstellung, Speicher-Schutz, Bereinigung und lokales Zurücksetzen behalten ihre bisherigen Handler und Abläufe. `js/modules/apps/`, `js/modules/plans/`, `js/core/`, `js/app.js`, `js/home/`, Fortschritt, Datenbankversion 2 und die manuelle ChatGPT-Übergabe bleiben unverändert. Neue Routinenangabe ist optional; alte Backups bleiben lesbar.
+
+## Vorheriger Arbeitsstand – MoveHub 1.2.5
 
 > **Schwerpunkt: Trainingspläne und F2 – Einheiten verschieben**
 >
@@ -42,3 +172,83 @@ Hier stehen die sichtbaren Neuerungen des jeweiligen Entwicklungsstands. Der neu
 ## Frühere Versionen
 
 Ältere Versionshistorie siehe [Änderungen 1.1](AENDERUNGEN-1.1.md) und die jeweiligen Abschnitte „Neu in Version …“ im [Testprotokoll](TESTPROTOKOLL.md).
+
+
+## Folgekorrekturen nach CI-Lauf 50711294673 (21.12.2026)
+
+- **CI-Ergebnis:** Logiktests, Modulgrenzen, Konsistenz und Escaping erfolgreich. Im Browser-Test schlug die ChatGPT-Berichtserwartung fehl, weil das Einzelprotokoll (`logsRaw`) standardmäßig bewusst deaktiviert ist; außerdem war der Reset-Dialog (`details.settings-reset`) im Test geschlossen, sodass der darin liegende Hinweis und Button nicht sichtbar waren.
+- **Browserprüfung ChatGPT:** Prüft nun die standardmäßig enthaltene Trainingszusammenfassung. Nach Abwahl des Abschnitts „Trainingszusammenfassung“ wird geprüft, dass diese Zusammenfassung vollständig aus dem Bericht verschwindet. Die bestehende Datenschutz- und Abschnittslogik bleibt unverändert.
+- **Browserprüfung Zurücksetzen:** Öffnet vor der Sichtbarkeits- und Funktionsprüfung den vorhandenen Bereich „Lokale Daten zurücksetzen“. Es wurde keine Produktfunktion geändert.
+- **Geänderte Dateien:** `tests/e2e.py` – nur die beiden fehlerhaften Browserprüfungen an das tatsächliche UI-/Standardverhalten angepasst; Produktionscode unverändert. `docs/CHANGELOG.md` und `docs/TESTPROTOKOLL.md` – Ursachen, Korrekturen und ausstehender CI-Status dokumentiert.
+- **Unverändert:** `js/modules/ai/`, `js/modules/settings/`, Datenmodell, Modulgrenzen und Apps-Seite.
+- **Tests:** Im CI-Lauf 50711294673 waren Logik, Modulgrenzen, Konsistenz und Escaping erfolgreich; Browserprüfung fehlgeschlagen. Die Korrekturen sind eingespielt; erneuter CI-Nachweis steht aus. Android-/Gerätetest nicht durchgeführt.
+
+
+## Weitere Browser-Testkorrektur nach CI-Lauf 50711611479 (21.12.2026)
+
+- **CI-Ergebnis:** Logik-, Modulgrenzen-, Konsistenz- und Escaping-Prüfungen erfolgreich. Die zuvor fehlerhaften ChatGPT- und Zurücksetzen-Prüfungen sind nun erfolgreich. Der Browser-Test lief bis in den Desktop-/Ruhetag-Abschnitt; dort traf ein weiterer mehrdeutiger Selektor `[data-t=imp-new]` zwei vorhandene Schaltflächen (Import-Aktion und Plus-Schaltfläche).
+- **Korrektur:** `tests/e2e.py` verwendet im Desktop-Test jetzt den eindeutigen Buttonnamen „Plan importieren“, wie bereits an anderer Stelle im Test.
+- **Geänderte Datei:** `tests/e2e.py` – eindeutiger Selektor für den Desktop-Test; keine Produktionsfunktion geändert.
+- **Unverändert:** Produktionscode, Architektur, Datenmodell und Apps-Seite.
+- **Tests:** Lauf 50711611479: alle bis zur Desktop-Importstelle erreichten Browserprüfungen erfolgreich; Gesamtlauf wegen Selektor-Mehrdeutigkeit fehlgeschlagen. Neuer CI-Nachweis ausstehend; Android-/Gerätetest nicht durchgeführt.
+
+
+## Abschluss der CI-Fehlerkorrekturen (21.12.2026)
+
+- **Erfolgreicher CI-Lauf:** [50711828706](https://github.com/M0v3hub-hub/m0v3hub/actions/runs/50711828706), Commit `802deea0f7f6dfe94a629c05f5dc4dc823d64228`, Ergebnis `success`.
+- **Geänderte Dateien in dieser Korrekturrunde:**
+  - `tests/e2e.py` – Berichtstest an das bewusst standardmäßig deaktivierte Einzelprotokoll angepasst; stattdessen wird die Trainingszusammenfassung geprüft und nach Abwahl deren Entfernung. Vor der Reset-Prüfung wird der eingeklappte Bereich „Lokale Daten zurücksetzen“ geöffnet. Der Desktop-Test nutzt für den Planimport den eindeutigen Buttonnamen statt eines Selektors, der zwei Buttons trifft. Kommentare erläutern die Testannahmen.
+  - `docs/CHANGELOG.md` – Ursachen, konkrete Korrekturen, Dateiliste, unveränderte Bereiche und abschließendes CI-Ergebnis dokumentiert.
+  - `docs/TESTPROTOKOLL.md` – Fehlerverlauf und finalen erfolgreichen Prüflauf dokumentiert.
+- **Neue Funktionen:** keine.
+- **Unverändert:** Produktionscode, UI-Funktionen, Datenmodell, Architektur, Modulgrenzen und Apps-Seite. `main` blieb unberührt.
+- **Tests:** GitHub Actions meldet Logiktests, Modulgrenzen, Konsistenz, Escaping und Browser-Tests sämtlich erfolgreich; Gesamtergebnis `success`.
+- **Offen:** Android-/Gerätetest und reale Darstellung auf dem Nutzergerät sind weiterhin nicht durchgeführt.
+
+
+## CI-Workflow-Stabilisierung (21.12.2026)
+
+### Ziel und Umsetzung
+
+Der GitHub-Actions-Workflow wurde stabilisiert, ohne MoveHub-Fachfunktionen oder die App-Architektur zu ändern. Ziel war eine reproduzierbarere Testumgebung, keine unnötigen Abbrüche laufender Prüfungen und verwertbare Browserdiagnosen bei künftigen Fehlern.
+
+### Vollständige Liste der geänderten Dateien
+
+| Datei | Konkreter Änderungsinhalt | Grund |
+|---|---|---|
+| `.github/workflows/tests.yml` | Runner auf `ubuntu-24.04` festgesetzt; Checkout v7, Setup Node v7, Setup Python v7 und Upload Artifact v7 jeweils über konkrete Commit-SHAs eingebunden; Node.js `22.24.0` und Python `3.12.16` festgesetzt; Concurrency auf `cancel-in-progress: false` geändert; Fehlerartefakt-Upload mit sieben Tagen Aufbewahrung ergänzt; Timeout auf 30 Minuten gesetzt. | Verhindert ungeplante Tool-/Runner-Wechsel, Node-20-Action-Warnungen und Abbruch eines laufenden Tests durch einen Folge-Push. Sichert bei Fehlern Diagnosematerial. |
+| `tests/requirements-ci.txt` | Neue Datei mit festen Versionen `playwright==1.66.1` und `greenlet==3.5.6`. | Die zuvor ungebundene Playwright-Installation konnte sich bei späteren Läufen unbemerkt ändern. |
+| `tests/e2e.py` | Playwright-Trace-Aufzeichnung aktiviert; Ausgabeordner über `MOVEHUB_TEST_RESULTS` steuerbar; bei fehlgeschlagenen Prüfungen Screenshot `failure.png` und Trace `playwright-trace.zip`; Exit-Handler versucht dieselben Diagnosen auch bei unerwarteten Python-Ausnahmen zu sichern und beendet den lokalen Testserver. | Browserfehler sollen künftig reproduzierbar analysiert werden können, statt nur einen Timeout-Text zu liefern. |
+| `docs/CHANGELOG.md` | Stabilisierung, vollständige Dateiliste, Gründe, Testergebnis und offene Grenzen dokumentiert. | Dauerhafte, nachvollziehbare Änderungsübersicht. |
+| `docs/TESTPROTOKOLL.md` | Neue CI-Konfiguration, Testlauf, Ergebnisse und nicht abgedeckte Punkte dokumentiert. | Prüfstatus und Grenzen der Testabdeckung nachvollziehbar halten. |
+
+### Neue Funktionen
+
+Keine neuen MoveHub-Funktionen und keine neuen exportierten Modul-Funktionen. Ergänzt wurden ausschließlich CI-Konfiguration, Testabhängigkeits-Pinning und Browserdiagnostik.
+
+### Unverändert gebliebene Funktionen und Bereiche
+
+- MoveHub-Anwendungslogik, UI, Navigation, Datenmodell und Datenbankversion.
+- Sämtliche bestehenden Logik-, Modulgrenzen-, Konsistenz-, Escaping- und Browserprüfungen samt ihrer Reihenfolge.
+- Apps-Seite und `js/modules/apps/`.
+- Trainingsplan-, Einstellungs-, KI-, Fortschritts- und Startseitenmodule.
+- `main` und die Release-Version 1.2.5.
+
+### Tatsächlich ausgeführte Tests
+
+- GitHub-Actions-Lauf [50712545815](https://github.com/M0v3hub-hub/m0v3hub/actions/runs/50712545815), Commit `acdf4a9d42803e4ceabc4372f5065935d8a61db5`: Gesamtergebnis **success**.
+- `OK Logik-Tests`
+- `OK Modulgrenzen`
+- `OK Konsistenz`
+- `OK Escaping`
+- `OK Browser-Tests`
+- Abschlussmeldung: **Alle Prüfungen bestanden**.
+- Setup der festgelegten Python-Abhängigkeiten erfolgreich; Playwright `1.66.1` und Greenlet `3.5.6` wurden installiert.
+- In diesem Lauf keine Node-20-Deprecation-Warnung mehr.
+- Der Diagnose-Upload wurde bei diesem erfolgreichen Lauf erwartungsgemäß übersprungen; der Uploadpfad bei einem absichtlich provozierten Fehler wurde noch nicht separat getestet.
+
+### Offene Punkte und Einschränkungen
+
+- Android-/Gerätetest und reale Darstellung auf dem Nutzergerät sind weiterhin nicht Bestandteil dieser CI.
+- Das Verhalten des Artefakt-Uploads bei einem tatsächlichen Fehler ist konfiguriert, aber noch nicht durch einen absichtlich fehlschlagenden Workflow-Lauf verifiziert.
+- Ein grüner CI-Lauf belegt die vorhandenen automatisierten Prüfungen auf dem festgesetzten Ubuntu-Runner, nicht die Fehlerfreiheit aller denkbaren Geräte- und Nutzungsszenarien.

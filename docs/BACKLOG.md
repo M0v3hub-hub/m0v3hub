@@ -19,13 +19,20 @@ Stand: Version 1.2.5 (Arbeitskopie aus dem Projektarchiv, aktualisiert am 21.12.
 | K3 | Prompt: Annahmen und Unsicherheiten benennen. Übersicht „Das wird übertragen“ mit Anzahl und Zeitraum je Abschnitt | **umgesetzt** (Prompt-Version `2.1`, `transferOverview` + Live-Übersicht in `chatgpt.js`) |
 | K4 | Konvention für künftige Datenquellen (z. B. Health Connect): nur mit Freigabe, Standard aus, mit Hinweis | **umgesetzt** (`FUTURE_SOURCES` in `report.js`, Anzeige in `chatgpt.js`) |
 
-## 3. Zurückgestellt
+## 3. Einstellungen und KI-Übergabe
+
+| ID | Aufgabe | Status / Hinweise |
+|---|---|---|
+| S4 | Einstellungen responsiv neu strukturieren und optional maximale gewünschte Trainingsdauer ergänzen | implementiert auf Branch `agent/settings-ai-ui`; Routinenfeld rückwärtskompatibel, UI ohne Änderung der Modulgrenzen; Browser-/Lokaltests noch offen |
+| K5 | KI-Kontext in Stammdaten, aktuellen Kontext und Gewohnheiten gliedern; Workout-Abgleich mit Fitness-Apps und zweistufiger Annahme/Ablehnung | implementiert auf Branch `agent/settings-ai-ui`; Apps bleiben dynamische Quelle, keine Änderung an Apps- oder Pläne-Modul; automatisierte Prüfungen noch offen |
+
+## 4. Zurückgestellt
 
 | ID | Aufgabe | Grund |
 |---|---|---|
 | S3 | Altbestand-Speicher `weightEntries` und `dailyChecks` nach bestätigter Sicherung löschen (unumkehrbar) | vom Eigentümer zurückgestellt (Architektur-/Datenbankänderung) |
 
-## 4. Organisatorisch (Eigentümer)
+## 5. Organisatorisch (Eigentümer)
 
 | ID | Aufgabe | Status |
 |---|---|---|
@@ -36,7 +43,7 @@ Stand: Version 1.2.5 (Arbeitskopie aus dem Projektarchiv, aktualisiert am 21.12.
 | O5 | Praxistests auf dem Android-Gerät (`docs/TESTPROTOKOLL.md`, Abschnitt 4) | **erledigt (laut Eigentümer)** |
 | O6 | Rechtliche Prüfung (Datenschutzerklärung, Einwilligungen, Art. 9), sobald MoveHub anderen angeboten wird | **erledigt (laut Eigentümer)** |
 
-## 5. Funktionale Lücken gegenüber der Leitlinie
+## 6. Funktionale Lücken gegenüber der Leitlinie
 
 | ID | Lücke | Status / Hinweise |
 |---|---|---|

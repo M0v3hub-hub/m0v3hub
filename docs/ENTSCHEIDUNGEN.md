@@ -21,6 +21,8 @@ Status: **bestätigt** (ausdrücklich vom Eigentümer), **angewendet** (Empfehlu
 | E13 | Plan ersetzen archiviert die alte Fassung, Körperdaten werden nicht im Plan gespeichert | angewendet |
 | E14 | Schriften lokal gebündelt (OFL), keine externen Ressourcen, Content-Security-Policy | angewendet |
 | E15 | Keine Architekturänderung ohne vorherige konkrete Erklärung (Vorhaben, Grund, Auswirkungen/Risiken, Alternative) und ausdrückliche Zustimmung des Eigentümers | bestätigt (21.12.2026) |
+| E16 | Optionale `routine.maxTrainingDurationMin` als maximale gewünschte Trainingsdauer, getrennt von verfügbaren Zeitfenstern; alte Daten bleiben gültig | bestätigt im Arbeitsauftrag (21.12.2026) |
+| E17 | Workout-Abgleich zuerst als Empfehlung mit Annahme/Ablehnung in ChatGPT; neue Apps fügt Nutzer manuell hinzu; Plan bleibt unverändert bis Entscheidung | bestätigt (Variante A) |
 
 ## Apps-Seite
 

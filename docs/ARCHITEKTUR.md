@@ -31,6 +31,7 @@ Datenbank `movehub`, Version 1. Jeder Store hat einen eigenen Schlüssel. Fremds
 | `meta` | `key` | – | Datenbank-Version, `lastBackupAt`, `createdAt`, Einführungshinweise |
 | `profile` | feste ID `main` | – | Editierbares Profil: Alter, Größe, Gewicht, Ziele, Trainingsumfang, Ernährungs- und Geräte-Notizen |
 | `settings` | feste ID `main` | – | Einheiten, Darstellung, Backup-Erinnerung (Tage), Wochenstart, ChatGPT-Berichtsabschnitte |
+| `routine` | feste ID `main` | – | Wochenverfügbarkeit, Termine, bevorzugte Zeiten und optional `maxTrainingDurationMin` (maximal gewünschte Trainingsdauer in Minuten) |
 | `categories` | `id` | `order` | Kategorien des App-Hubs |
 | `apps` | `id` | `categoryId`, `order` | Apps: Name, `launchUrl`, `fallbackUrl`, Icon, `builtIn` |
 | `plans` | `planId` | `status`, `updatedAt` | `{ planId, status: active/inactive/archived, plan }` mit dem Plan-JSON unverändert |
@@ -41,7 +42,7 @@ Datenbank `movehub`, Version 1. Jeder Store hat einen eigenen Schlüssel. Fremds
 
 **Genau ein aktiver Plan:** `repos.activatePlan(planId)` setzt in einer einzigen Transaktion alle anderen auf `inactive`.
 
-**Migrationen:** Jede Version hat eine Funktion `migrate_N_to_M` in `db.js`. Sie läuft im `onupgradeneeded`-Ereignis, löscht nie Stores und wird mit alten Testdaten geprüft.
+**Migrationen:** Jede Version hat eine Funktion `migrate_N_to_M` in `db.js`. Sie läuft im `onupgradeneeded`-Ereignis, löscht nie Stores und wird mit alten Testdaten geprüft. `routine.maxTrainingDurationMin` ist ein optionales Feld im bestehenden Routine-Datensatz; bestehende Routinen und Sicherungen ohne dieses Feld bleiben gültig, daher ist keine DB-Migration erforderlich.
 
 **Voreingestellte Apps** werden beim ersten Start aus einer Liste im Code angelegt (`builtIn: true`). Spätere Updates fügen neue Standard-Apps nur hinzu und überschreiben nie Änderungen des Nutzers.
 

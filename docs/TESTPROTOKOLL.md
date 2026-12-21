@@ -1,5 +1,15 @@
 # MoveHub 1.2.5 – Testprotokoll
 
+## Aktueller Branch `agent/settings-ai-ui` – Prüfstatus
+
+- Implementierte Änderungen: Einstellungsoberfläche, optionale maximale Trainingsdauer, A/B/C-KI-Kontext und zweistufiger Workout-Abgleich.
+- Neue Logikprüfungen in `tests/run.mjs`: Kontexttrennung, Fitness-App-Filter, Annahme vor JSON, neuer Planentwurf ohne JSON, Routinenzeitlimit.
+- **GitHub Actions ergänzt:** `.github/workflows/tests.yml` startet bei Push auf `agent/settings-ai-ui`, bei Pull Requests nach `main` und manuell. Der Workflow richtet Node.js 22, Python 3.12 sowie Playwright mit Chromium ein und führt `node tools/check.mjs --e2e` aus.
+- **Testergebnis noch offen:** Die Tests wurden hier nicht lokal ausgeführt. Der erste GitHub-Actions-Lauf muss abgeschlossen sein, bevor Ergebnisse als bestanden oder fehlgeschlagen dokumentiert werden.
+- Die vorhandenen Testzahlen weiter unten beziehen sich auf den vorherigen Stand und sind kein Nachweis für diesen Branch.
+- `tests/e2e.py` wurde an die Prompt-Version 2.2 und die A/B/C-Gliederung angepasst. Zusätzlich prüft der Browser-Test das Speichern von `maxTrainingDurationMin` sowie einspaltige mobile Einstellungsgruppen ohne horizontalen Überlauf.
+- Ein lokaler Checkout-/Testversuch war in dieser Umgebung wegen nicht auflösbarer GitHub-Netzwerkadresse nicht möglich. Deshalb keine Testergebnisse für diesen Branch behauptet.
+
 Getestet in Chromium (headless, Viewport 390 × 844, ähnlich einem Smartphone) und mit Node. Datum der Tests: 17.12.2026.
 
 ## 1. Automatische Tests der Logik (`node tests/run.mjs`)
@@ -215,3 +225,92 @@ Datum: 20.12.2026 (Arbeitskopie `d:\movehubfiles\KI\movehub`).
 | `node tools/check.mjs --e2e` | **nicht erfolgreich ausführbar**: Playwright-Standardbrowser fehlt; System-Chromium ist vorhanden, blockiert aber den lokalen Testserver mit `ERR_BLOCKED_BY_ADMINISTRATOR` |
 
 **Nicht abgenommen:** tatsächliche Browserdarstellung, Interaktionen auf Android, responsives Verhalten auf realen Geräten sowie Light-/Dark-Mode. Dafür ist ein lokaler Browser-/Gerätetest nach dem GitHub-Upload erforderlich.
+
+
+## CI-Folgekorrekturen (21.12.2026)
+
+- CI-Lauf 50710203824 hat Modulgrenzen, Konsistenz und Escaping bestanden.
+- Logiktests scheiterten wegen eines doppelten Imports von `transferOverview`; der zusätzliche Import in `tests/run.mjs` wurde entfernt.
+- Browserprüfung: Der App-Hub-Test nutzte einen zu breiten DOM-Selektor; der Selektor wurde auf `.pillars .pillar-body .app-item` eingegrenzt. Der Planimport-Test verwendete einen Selektor, der zwei Buttons traf; er verwendet nun den eindeutigen Buttonnamen „Plan importieren“.
+- `tools/check.mjs` gibt vollständige Fehlerausgaben aus, damit Folgefehler diagnostizierbar sind.
+- Ergebnis der Korrekturen: noch nicht durch einen nachfolgenden CI-Lauf bestätigt.
+
+
+## Folgekorrekturen nach CI-Lauf 50710397595 (21.12.2026)
+
+- **Produktiver Fehler behoben:** `js/modules/plans/training.js` verwendete `safe()` beim Erzeugen der App-Verknüpfung in der Trainingsansicht, importierte die Funktion aber nicht. Der fehlende Import wurde ergänzt. Der CI-Fehler `ReferenceError: safe is not defined` erklärte auch, warum die Heute-Ansicht und nachgelagerte Browserprüfungen scheiterten.
+- **Logiktest korrigiert:** Die Fixture für die Workout-App-Liste enthält nun die Säulenzuordnung der Apps. Die Produktionslogik filtert absichtlich nur `pillar === 'fitness'`.
+- **Apps-Browserprüfung korrigiert:** Die Zählung umfasst jetzt auch die zwei bewusst nicht zugeordneten Standard-Apps im Bereich „Nicht zugeordnete Apps“.
+- **Vorherige Fehler:** Modulgrenzen, Konsistenz und Escaping waren in diesem Lauf erfolgreich. Logik- und Browserprüfungen blieben wegen der oben dokumentierten Fehler erfolglos.
+- **Status:** Korrekturen eingepflegt; erneuter CI-Lauf ausstehend. Android-/Gerätetest nicht durchgeführt.
+
+
+## Folgekorrekturen nach CI-Lauf 50710885665 (21.12.2026)
+
+- **CI-Ergebnis:** Logiktests, Modulgrenzen, Konsistenz und Escaping erfolgreich. Browser-Tests scheiterten bei der veralteten Erwartung einer wörtlichen 14-Tage-Vorschau, beim fehlenden ChatGPT-Einstieg mit aktivem Plan und bei einer Revisionsprüfung, die eingeklappte Details nicht öffnete.
+- **Bedienbarkeit:** Aktive Planansicht erhält denselben ChatGPT-Einstieg wie die leere Planansicht. Die bestehende KI-Funktion wird nur zugänglich gemacht; ihre Logik bleibt unverändert.
+- **Browserprüfung:** Der Test prüft die Erreichbarkeit der Folgewoche über die vorhandene Wochen-Navigation. Für Revisionen öffnet er die Planverwaltung und prüft den aktuellen Plan (Revision 2) sowie den archivierten Datensatz (Revision 1) direkt in IndexedDB.
+- **Status:** Korrekturen eingepflegt; neuer CI-Lauf ausstehend. Android-/Gerätetest nicht durchgeführt.
+
+
+### CI-Folgekorrekturen nach Lauf 50711294673 (21.12.2026)
+
+- Browserprüfung ChatGPT: Einzelprotokoll ist standardmäßig deaktiviert. Der Test prüft stattdessen die standardmäßig enthaltene Trainingszusammenfassung und nach Abwahl deren Entfernung.
+- Browserprüfung Zurücksetzen: Der Test öffnet nun den eingeklappten Bereich „Lokale Daten zurücksetzen“, bevor Hinweis und Button geprüft bzw. bedient werden.
+- Keine Produktionsdateien geändert. Logik-, Modulgrenzen-, Konsistenz- und Escaping-Prüfungen waren im Lauf 50711294673 erfolgreich; Browserprüfung fehlgeschlagen. Neuer CI-Lauf ausstehend; Android-/Gerätetest offen.
+
+
+### Weitere CI-Folgekorrektur nach Lauf 50711611479 (21.12.2026)
+
+- ChatGPT-Bericht und Zurücksetzen: beide Prüfungen bestanden.
+- Desktop-/Ruhetag-Test: Der Planimport-Selektor traf zwei Schaltflächen. Auf den eindeutigen Buttonnamen „Plan importieren“ umgestellt.
+- Alle vor dieser Stelle erreichten Browserprüfungen bestanden; Gesamtlauf blieb wegen des Selektors erfolglos. Neuer CI-Lauf ausstehend. Keine Produktionsdatei geändert.
+
+
+### Abschluss der CI-Fehlerkorrekturen (21.12.2026)
+
+- Erfolgreicher GitHub-Actions-Lauf: [50711828706](https://github.com/M0v3hub-hub/m0v3hub/actions/runs/50711828706), Commit `802deea0f7f6dfe94a629c05f5dc4dc823d64228`.
+- Logiktests, Modulgrenzen, Konsistenz, Escaping und Browser-Tests: **alle erfolgreich**; Gesamtergebnis `success`.
+- Browserkorrekturen: Trainingszusammenfassung statt standardmäßig deaktiviertem Einzelprotokoll geprüft; Reset-Details vor dem Test geöffnet; Desktop-Planimport über eindeutigen Buttonnamen ausgewählt.
+- Geänderte Dateien dieser Korrekturrunde: `tests/e2e.py`, `docs/CHANGELOG.md`, `docs/TESTPROTOKOLL.md`. Keine Produktionsdateien geändert.
+- Android-/Gerätetest bleibt offen.
+
+
+## CI-Workflow-Stabilisierung (21.12.2026)
+
+### Geänderte Dateien und Gründe
+
+| Datei | Änderung | Grund |
+|---|---|---|
+| `.github/workflows/tests.yml` | Ubuntu 24.04, Node 22.24.0, Python 3.12.16 und Actions v7 per Commit-SHA festgesetzt; laufende Jobs werden nicht mehr abgebrochen; Fehlerartefakt-Upload ergänzt. | Stabilere Umgebung, keine Node-20-Deprecation-Warnungen und bessere Fehleranalyse. |
+| `tests/requirements-ci.txt` | Playwright 1.66.1 und Greenlet 3.5.6 gepinnt. | Verhindert unbemerkte Änderungen der Browser-Testabhängigkeiten. |
+| `tests/e2e.py` | Playwright-Trace und Fehler-Screenshot ergänzt; Exit-Handler sichert Diagnosen soweit möglich auch bei unerwarteten Ausnahmen. | Browserfehler sollen anhand konkreter Abläufe und Screenshots untersucht werden können. |
+| `docs/CHANGELOG.md` | Vollständige Änderungsübersicht mit Gründen, Tests und offenen Punkten ergänzt. | Änderungsverlauf nachvollziehbar dokumentieren. |
+| `docs/TESTPROTOKOLL.md` | CI-Konfiguration, Ergebnisse und Grenzen dokumentiert. | Teststatus aktuell halten. |
+
+### Neue und unverändert gebliebene Funktionen
+
+- Neue MoveHub-Fachfunktionen: **keine**.
+- Unverändert: App-Funktionen, UI, Datenmodell, Datenbankversion, Architektur, Modulgrenzen und Apps-Seite.
+- Die vorhandenen fünf Prüfschritte laufen weiterhin in derselben Reihenfolge.
+
+### Testergebnis
+
+GitHub-Actions-Lauf [50712545815](https://github.com/M0v3hub-hub/m0v3hub/actions/runs/50712545815), Commit `acdf4a9d42803e4ceabc4372f5065935d8a61db5`:
+
+| Prüfung | Ergebnis |
+|---|---|
+| Logik-Tests | bestanden |
+| Modulgrenzen | bestanden |
+| Konsistenz | bestanden |
+| Escaping | bestanden |
+| Browser-Tests | bestanden |
+| Gesamtlauf | **success – Alle Prüfungen bestanden** |
+
+Die festgesetzten Playwright-Abhängigkeiten wurden erfolgreich installiert. Die frühere Node-20-Deprecation-Warnung trat in diesem Lauf nicht mehr auf.
+
+### Offene Punkte
+
+- Android-/Gerätetest weiterhin nicht durchgeführt.
+- Fehlerartefakt-Upload ist eingerichtet; sein Verhalten bei einem tatsächlichen Fehler wurde noch nicht separat mit einem absichtlich fehlschlagenden Lauf geprüft.
+- CI deckt die dokumentierten automatisierten Szenarien ab, nicht jede reale Geräte-/Browserkombination.

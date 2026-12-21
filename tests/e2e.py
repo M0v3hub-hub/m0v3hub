@@ -1,5 +1,5 @@
 """Ende-zu-Ende-Test im Browser (optional, Entwickler): python3 tests/e2e.py  (benötigt Playwright + Chromium)."""
-import json, datetime, os, subprocess, sys, tempfile, time
+import atexit, json, datetime, os, subprocess, sys, tempfile, time
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); PORT = 8765; BASE = f"http://localhost:{PORT}/"
 srv = subprocess.Popen([sys.executable, "-m", "http.server", str(PORT), "--directory", ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
@@ -17,9 +17,29 @@ plan["startDate"] = (today - datetime.timedelta(days=today.weekday() + 21)).isof
 plan["schedule"][1]["days"][1]["weekday"] = iso_wd  # Laufeinheit liegt auf dem heutigen Wochentag
 for i_, d_ in enumerate(plan["schedule"][1]["days"]):  # an jedem Wochentag soll heute genau die Laufeinheit anstehen
     if i_ != 1 and d_["weekday"] == iso_wd: d_["weekday"] = iso_wd % 7 + 1
-tmp = tempfile.mkdtemp()
+tmp = os.environ.get("MOVEHUB_TEST_RESULTS") or tempfile.mkdtemp()
+os.makedirs(tmp, exist_ok=True)
+trace_saved = False
+def save_diagnostics():
+    global trace_saved
+    try:
+        if "pg" in globals() and not pg.is_closed():
+            pg.screenshot(path=os.path.join(tmp, "failure.png"), full_page=True)
+    except Exception:
+        pass
+    try:
+        if "ctx" in globals() and not trace_saved:
+            ctx.tracing.stop(path=os.path.join(tmp, "playwright-trace.zip"))
+            trace_saved = True
+    except Exception:
+        pass
+    try:
+        if srv.poll() is None: srv.terminate()
+    except Exception:
+        pass
+atexit.register(save_diagnostics)
 with sync_playwright() as p:
-    b = p.chromium.launch(); ctx = b.new_context(viewport={"width": 390, "height": 844}, accept_downloads=True); pg = ctx.new_page()
+    b = p.chromium.launch(); ctx = b.new_context(viewport={"width": 390, "height": 844}, accept_downloads=True); ctx.tracing.start(screenshots=True, snapshots=True, sources=True); pg = ctx.new_page()
     pg.on("pageerror", lambda e: errs.append(str(e))); pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
     def dlg(d):
         m = d.message
@@ -53,29 +73,34 @@ with sync_playwright() as p:
     ok("Ohne Wiegetage keine Aufgabe, manuelle Eingabe bleibt möglich", "Wiegetag" not in pg.inner_text("main") and pg.locator("summary", has_text="Gewicht manuell eintragen").count() == 1)
     nav("Einstellungen"); pg.locator("[data-p=toggle][data-id=nutrition]").click(); pg.wait_for_timeout(300); detail(); pg.wait_for_timeout(200)
     ok("Deaktivierte Gewohnheit erscheint nicht mehr", "Ernährung" not in pg.inner_text("main").split("Training")[0]); nav("Einstellungen"); pg.locator("[data-p=toggle][data-id=nutrition]").click(); pg.wait_for_timeout(300)
-    pg.locator("summary", has_text="Alltagsroutine").click(); pg.locator("summary", has_text="Montag").click(); pg.select_option("select[name=d1_status]", "no_training"); pg.fill("input[name=d1_work]", "8-16 Uhr"); pg.fill("input[name=preferredTimes]", "abends")
+    pg.locator("summary", has_text="Alltagsroutine").click(); pg.locator("summary", has_text="Montag").click(); pg.select_option("select[name=d1_status]", "no_training"); pg.fill("input[name=d1_work]", "8-16 Uhr"); pg.fill("input[name=preferredTimes]", "abends"); pg.fill("input[name=maxTrainingDurationMin]", "30")
     pg.locator("form[data-p-form=routine] .btn.p").click(); toast("Alltagsroutine gespeichert"); pg.reload(); pg.wait_for_selector("#nav a"); nav("Einstellungen"); pg.locator("summary", has_text="Alltagsroutine").click(); pg.locator("summary", has_text="Montag").click()
-    ok("Alltagsroutine bleibt nach Neustart erhalten", pg.input_value("input[name=d1_work]") == "8-16 Uhr" and pg.input_value("input[name=preferredTimes]") == "abends")
+    ok("Alltagsroutine bleibt nach Neustart erhalten", pg.input_value("input[name=d1_work]") == "8-16 Uhr" and pg.input_value("input[name=preferredTimes]") == "abends" and pg.input_value("input[name=maxTrainingDurationMin]") == "30")
+    layout = pg.evaluate("() => ({overflow: document.documentElement.scrollWidth > window.innerWidth, days: getComputedStyle(document.querySelector('.settings-routine-days')).gridTemplateColumns.split(' ').length, fields: getComputedStyle(document.querySelector('.settings-grid')).gridTemplateColumns.split(' ').length})")
+    ok("Einstellungen mobil: einspaltige Tages- und Feldgruppen ohne horizontalen Überlauf", not layout["overflow"] and layout["days"] == 1 and layout["fields"] == 1, str(layout))
     pg.fill("#background", "Einsteiger"); pg.locator("form[data-form=profile] .btn.p").click(); toast("Profil gespeichert")
     # Apps
-    nav("Apps"); ok("App-Hub: 8 Standard-Apps", pg.locator(".grid .tile").count() == 8 and "FDDB" in pg.inner_text("main"))
-    pg.locator("[data-ap=toggle]").click(); pg.locator("[data-ap=addcat]").click(); pg.wait_for_timeout(200)
+    nav("Apps"); ok("App-Hub: 8 Standard-Apps", pg.locator(".apps-page .app-item").count() == 8 and "FDDB" in pg.inner_text("main"))
+    pg.locator("[data-ap=toggle]").click()
     pg.locator("[data-ap=addapp]").click(); pg.fill("#apName", "Testapp"); pg.fill("#apLaunch", "javascript:alert(1)"); pg.locator("[data-ap=save]").click()
     ok("Unsichere Links werden abgelehnt", toast("https://") and pg.locator("#apName").count() == 1)
     pg.fill("#apLaunch", "https://example.org"); pg.locator("[data-ap=save]").click(); pg.wait_for_selector("[data-ap=toggle]"); pg.locator("[data-ap=toggle]").click()
     pg.reload(); pg.wait_for_selector("#nav a"); nav("Apps")
-    ok("Neue App und Kategorie bleiben nach Neustart erhalten", "Testapp" in pg.inner_text("main") and "Testkat" in pg.inner_text("main"))
-    pg.locator("[data-ap=toggle]").click(); pg.locator(".tile[data-ap=edit]", has_text="Testapp").click(); pg.locator("[data-ap=del]").click(); pg.wait_for_timeout(250)
+    ok("Neue App bleibt nach Neustart erhalten", "Testapp" in pg.inner_text("main"))
+    pg.locator("[data-ap=toggle]").click(); pg.locator(".pillar-body .app-item[data-ap=edit]", has_text="Testapp").click(); pg.locator("[data-ap=del]").click(); pg.wait_for_timeout(250)
     ok("App löschen", "Testapp" not in pg.inner_text("main"))
     # Profil
     nav("Einstellungen"); pg.fill("#heightCm", "180"); pg.locator("form[data-form=profile] .btn.p").click(); toast("Profil gespeichert")
     pg.reload(); pg.wait_for_selector("#nav a"); nav("Einstellungen"); ok("Profil bleibt nach Neustart erhalten", pg.input_value("#heightCm") == "180")
     # Import
-    nav("Pläne"); pg.locator("[data-t=imp-new]").click(); pg.fill("#plText", '{"a":1}'); pg.locator("[data-t=imp-check]").click(); pg.wait_for_timeout(400)
+    nav("Pläne"); pg.get_by_role("button", name="Plan importieren", exact=True).click(); pg.fill("#plText", '{"a":1}'); pg.locator("[data-t=imp-check]").click(); pg.wait_for_timeout(400)
     ok("Fehlerhafter Plan wird mit Ursache abgelehnt", "Pflichtfeld fehlt" in pg.inner_text("main"))
     pg.fill("#plText", "```json\n" + json.dumps(plan) + "\n```"); pg.locator("[data-t=imp-check]").click(); pg.locator("[data-t=imp-go]").click(); toast("Plan gespeichert")
     pg.locator("[data-t=act]").click(); pg.wait_for_timeout(300)
-    ok("Plan importiert, aktiviert, 14-Tage-Vorschau", "Die nächsten 14 Tage" in pg.inner_text("main") and "Aktiv" in pg.inner_text("main"))
+    ok("Plan importiert und aktiviert", "Wochenübersicht" in pg.inner_text("main") and "Aktiv" in pg.inner_text("main") and pg.locator("[data-t=week-next]").count() == 1)
+    week_before = pg.locator(".plan-week-head").inner_text(); pg.locator("[data-t=week-next]").click(); pg.wait_for_timeout(250); week_after = pg.locator(".plan-week-head").inner_text()
+    ok("Folgewoche im Plan mindestens 14 Tage voraus erreichbar", week_before != week_after and "Wochenübersicht" in pg.inner_text("main"))
+    pg.locator("[data-t=week-today]").click(); pg.wait_for_timeout(200)
     detail(); pg.wait_for_timeout(300)
     ok("Hinweis vor Phase mit Gate", "Vor Phase" in pg.inner_text("main")); pg.locator("[data-t=gate]").click(); pg.wait_for_timeout(300)
     t = pg.inner_text("main"); ok("Heute zeigt Einheit, App und Ablauf", "Gehen und Joggen 2" in t and "Nike Run Club" in t and "Ablauf" in t, t[:300])
@@ -93,8 +118,10 @@ with sync_playwright() as p:
     ok("Planänderung zeigt Unterschiede und Beschreibung", "Änderungen gegenüber Revision 1" in vt and "Teständerung" in vt and "Unverändert bleiben" in vt)
     pg.locator("[data-t=imp-go][data-m=replace]").click(); toast("Plan ersetzt"); nav("Einstellungen")
     ok("Plan-Import verändert Profil, Routine und Gewohnheiten nicht", pg.input_value("#heightCm") == "180" and pg.input_value("#background") == "Einsteiger" and "Ernährung dokumentieren" in pg.inner_text("main"))
-    nav("Pläne"); pg.wait_for_timeout(300); pl = pg.inner_text("main")
-    ok("Beim Ersetzen bleibt die alte Fassung als archivierter Plan erhalten", "Archiviert" in pl and "(Revision 1)" in pl and pl.count("Revision 2") >= 1, pl[:300])
+    nav("Pläne"); pg.wait_for_timeout(300); pg.locator("details.plan-manage > summary").click(); pl = pg.inner_text("main")
+    history = pg.evaluate("""() => new Promise(res => { const r = indexedDB.open('movehub'); r.onsuccess = () => { const q = r.result.transaction('plans').objectStore('plans').getAll(); q.onsuccess = () => res(q.result); }; })""")
+    current = next((x for x in history if x["planId"] == plan["planId"]), None); archived = next((x for x in history if x.get("revisionOf") == plan["planId"] and x.get("status") == "archived"), None)
+    ok("Beim Ersetzen bleibt die alte Fassung archiviert", "Archivierte Fassung" in pl and "Revision 1" in pl and current is not None and current["plan"]["revision"] == 2 and archived is not None and archived["plan"]["revision"] == 1, pl[:300])
     stored = pg.evaluate("""() => new Promise(res => { const r = indexedDB.open('movehub'); r.onsuccess = () => { const q = r.result.transaction('plans').objectStore('plans').getAll(); q.onsuccess = () => res(q.result.every(p => Object.keys(p.plan.profile).length === 0)); }; })""")
     ok("Körperdaten werden nicht im Plan gespeichert", stored)
     nav("Übersicht"); pg.wait_for_timeout(400); main = pg.inner_text("main")
@@ -112,19 +139,20 @@ with sync_playwright() as p:
     ok("Startseite: Gewohnheit über benannte Aktion abhaken und zurücknehmen", pg.locator("[data-action='settings.habitUndo']").count() >= 1)
     pg.locator("[data-action='settings.habitUndo']").first.click(); pg.wait_for_timeout(400)
     ok("Schriften Montserrat und DM Sans geladen", pg.evaluate("document.fonts.ready.then(() => document.fonts.check('700 16px Montserrat') && document.fonts.check('16px \"DM Sans\"'))"))
-    # ChatGPT
+    # ChatGPT: Einzelprotokolle sind standardmäßig aus; geprüft wird die kompakte Trainingszusammenfassung.
     nav("Pläne"); pg.locator("[data-g=open]").click(); pg.wait_for_selector("#gPrompt"); v = pg.input_value("#gPrompt")
-    ok("ChatGPT-Bericht enthält Auftrag, Plan, Protokoll, Format", all(x in v for x in ["AUFTRAG", "AKTUELLER PLAN", "TRAININGSPROTOKOLL", "schemaVersion", "=== 3. DAUERHAFTE GEWOHNHEITEN", "Ernährung dokumentieren"]))
+    ok("ChatGPT-Bericht enthält Auftrag, Plan, Protokoll, Format", all(x in v for x in ["AUFTRAG", "AKTUELLER PLAN", "TRAININGSZUSAMMENFASSUNG", "schemaVersion", "=== C. GEWOHNHEITEN UND TÄGLICHE AUFGABEN", "Ernährung dokumentieren"]))
     pg.locator("#gptForm input[name=logs]").uncheck(); pg.wait_for_timeout(400)
     ok("Datenschutzhinweis und Markierung der Gesundheitsangaben im ChatGPT-Dialog", "Datenschutz" in pg.inner_text("main") and "enthält Gesundheitsangaben" in pg.inner_text("main") and "Datenschutzeinstellungen deines ChatGPT-Kontos" in pg.inner_text("main"))
-    ok("Abgewählter Abschnitt fehlt im Bericht", "TRAININGSPROTOKOLL" not in pg.input_value("#gPrompt"))
-    v = pg.input_value("#gPrompt"); ok("Bericht enthält Standard-Regeln, Profil, Routine, Gewohnheiten", all(x in v for x in ["STANDARD-REGELN (Version 2.0)", "Sportliche Ausgangssituation: Einsteiger", "Mo: Training nicht möglich; Arbeit: 8-16 Uhr", "Bevorzugte Trainingszeiten: abends", "Ernährung dokumentieren", "Gewicht erfassen"])); pg.locator("[data-g=close]").click()
+    ok("Abgewählter Abschnitt fehlt im Bericht", "TRAININGSZUSAMMENFASSUNG" not in pg.input_value("#gPrompt"))
+    v = pg.input_value("#gPrompt"); ok("Bericht enthält Standard-Regeln, Profil, Routine, Gewohnheiten", all(x in v for x in ["STANDARD-REGELN (Version 2.2)", "=== A. STAMMDATEN UND ROUTINE ===", "=== B. AKTUELLER KONTEXT UND FORTSCHRITT", "=== C. GEWOHNHEITEN UND TÄGLICHE AUFGABEN", "Sportliche Ausgangssituation: Einsteiger", "Mo: Training nicht möglich; Arbeit: 8-16 Uhr", "Bevorzugte Trainingszeiten: abends", "Maximal gewünschte Trainingsdauer: 30 Minuten", "Ernährung dokumentieren", "Gewicht erfassen"])); pg.locator("[data-g=close]").click()
     ok("Keine externen Netzwerkzugriffe (auch keine Schriften)", all(u.startswith(BASE) for u in reqs), [u for u in reqs if not u.startswith(BASE)][:2])
-    # Backup, Reset, Restore
+    # Backup, Reset, Restore: Der Reset-Hinweis liegt im zunächst eingeklappten Wartungsbereich.
     nav("Einstellungen")
     with pg.expect_download() as dl: pg.locator("[data-act=export]").click()
     path = os.path.join(tmp, "backup.json"); dl.value.save_as(path); bk = json.load(open(path, encoding="utf-8"))
     ok("Backup-Datei vollständig", bk["kind"] == "movehub-backup" and len(bk["data"]["plans"]) == 2 and len(bk["data"]["sessionLogs"]) == 1 and len(bk["data"]["apps"]) == 8 and bk["data"]["profile"]["heightCm"] == 180 and len(bk["data"]["weightEntries"]) == 4 and bk["schemaVersion"] == "1.1" and len(bk["data"]["habits"]) == 2)
+    pg.locator("details.settings-reset > summary").click()
     ok("Zurücksetzen weist auf Sicherungsdateien und Zwischenablage hin", "Zwischenablage bleiben bestehen" in pg.inner_text("main"))
     pg.locator("[data-act=reset]").click(); toast("zurückgesetzt") if False else pg.wait_for_timeout(500); detail()
     ok("Zurücksetzen löscht Daten", "Noch kein aktiver Plan" in pg.inner_text("main"))
@@ -151,7 +179,7 @@ with sync_playwright() as p:
     q.evaluate("location.hash='#/tag'"); q.wait_for_timeout(300)
     ok("Migration: frühere Ernährungsabhakung bleibt als Erledigung erhalten", q.evaluate("""() => new Promise(res => { const r = indexedDB.open('movehub'); r.onsuccess = () => { const q = r.result.transaction('habitCompletions').objectStore('habitCompletions').getAll(); q.onsuccess = () => res(q.result.length === 1 && q.result[0].date === '2026-01-02'); }; })"""))
     q.reload(); q.wait_for_selector("#nav a"); ok("Migration wiederholt sich nicht und startet ohne Fehler", not errs2, "; ".join(errs2[:2]))
-    # Dunkelmodus, Desktop, Ruhetag und Wiegetag
+    # Dunkelmodus, Desktop, Ruhetag und Wiegetag; Import-Schaltfläche über eindeutigen Namen wählen.
     c3 = b.new_context(viewport={"width": 1280, "height": 800}, color_scheme="dark"); r = c3.new_page(); r.on("dialog", lambda d: d.accept()); r.goto(BASE); r.wait_for_selector(".tile2")
     col = r.evaluate("[getComputedStyle(document.body).backgroundColor, getComputedStyle(document.querySelector('.tile2')).backgroundColor, getComputedStyle(document.body).color].join('|')")
     ok("Dunkelmodus: Hintergrund, Karten und Text laut Farbschema", col == "rgb(14, 21, 29)|rgb(23, 33, 44)|rgb(240, 244, 248)", col)
@@ -159,7 +187,7 @@ with sync_playwright() as p:
     ok("Desktop: linke Navigation, großzügige Ränder, Kacheln in einer Reihe", nb["x"] == 0 and 200 <= nb["width"] <= 260 and nb["height"] >= 780 and mb["x"] >= nb["width"] and len(tx) == 1, f"{nb} {mb} {tx}")
     pr = json.loads(json.dumps(plan)); pr["startDate"] = (today - datetime.timedelta(days=today.weekday())).isoformat(); tm = iso_wd % 7 + 1
     for d_ in pr["schedule"][0]["days"]: d_["weekday"] = tm
-    r.goto(BASE + "#/plaene"); r.wait_for_selector("[data-t=imp-new]"); r.locator("[data-t=imp-new]").click(); r.fill("#plText", json.dumps(pr)); r.locator("[data-t=imp-check]").click(); r.wait_for_timeout(300); r.locator("[data-t=imp-go]").click(); r.wait_for_timeout(300); r.locator("[data-t=act]").click(); r.wait_for_timeout(300)
+    r.goto(BASE + "#/plaene"); r.wait_for_selector("[data-t=imp-new]"); r.get_by_role("button", name="Plan importieren", exact=True).click(); r.fill("#plText", json.dumps(pr)); r.locator("[data-t=imp-check]").click(); r.wait_for_timeout(300); r.locator("[data-t=imp-go]").click(); r.wait_for_timeout(300); r.locator("[data-t=act]").click(); r.wait_for_timeout(300)
     r.goto(BASE + "#/einstellungen"); r.wait_for_selector("[data-p=day][data-id=weight]"); r.locator(f"[data-p=day][data-id=weight][data-d='{iso_wd}']").click(); r.wait_for_timeout(300)
     r.goto(BASE + "#/heute"); r.wait_for_selector(".status"); r.wait_for_timeout(300); mr = r.inner_text("main")
     ok("Ruhetag wird positiv dargestellt (Status und Dein Tag)", r.locator(".status h2").inner_text() == "Ruhetag" and "Erholung gehört zum Training" in mr and "Gehen" not in r.locator(".day").inner_text().split("Ruhetag")[0], mr[:300])
@@ -181,5 +209,8 @@ with sync_playwright() as p:
     badbk = json.loads(json.dumps(old)); del badbk["data"]["plans"][0]["plan"]["goals"]; badp = os.path.join(tmp, "badplan.json"); json.dump(badbk, open(badp, "w", encoding="utf-8")); q.locator("#nav a", has_text="Einstellungen").click(); q.wait_for_timeout(300)
     q.set_input_files("#file", badp); until(q, "() => document.querySelector('#toast').textContent.includes('fehlerhaft')"); q.locator("#nav a", has_text="Fortschritt").click(); q.wait_for_timeout(300)
     ok("Sicherung mit fehlerhaftem Plan wird abgelehnt, bestehende Daten bleiben", "99 kg" in q.inner_text("main"))
+    if not all(r[1] for r in res):
+        pg.screenshot(path=os.path.join(tmp, "failure.png"), full_page=True)
+    ctx.tracing.stop(path=os.path.join(tmp, "playwright-trace.zip")); trace_saved = True
     b.close()
-srv.terminate(); print(f"\n{sum(r[1] for r in res)} von {len(res)} Prüfungen bestanden"); print("Screenshot:", os.path.join(tmp, "heute.png")); sys.exit(0 if all(r[1] for r in res) else 1)
+srv.terminate(); print(f"\n{sum(r[1] for r in res)} von {len(res)} Prüfungen bestanden"); print("Testergebnisse:", tmp); print("Screenshot:", os.path.join(tmp, "heute.png")); sys.exit(0 if all(r[1] for r in res) else 1)

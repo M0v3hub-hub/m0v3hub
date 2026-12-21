@@ -7,7 +7,7 @@ import { validatePlan } from './domain/validate.js';
 import { evaluate } from './domain/progression.js';
 import { listApps, appUrl } from '../apps/index.js';
 import { gptOpen, gptScreen } from '../ai/index.js';
-import { esc } from '../../core/format.js';
+import { esc, safe } from '../../core/format.js';
 import { listen, action } from '../../core/events.js';
 const ST = { completed: 'Erledigt', partial: 'Teilweise erledigt', not_done: 'Nicht erledigt', aborted: 'Abgebrochen' };
 const EF = { very_light: 'sehr leicht', light: 'leicht', medium: 'mittel', hard: 'anstrengend', very_hard: 'sehr anstrengend' };
@@ -124,6 +124,7 @@ export async function plansScreen() {
     const wk = weekNo(p, today()), ph = wk >= 1 ? phaseAt(p, wk) : null, progress = planProgress(p, today());
     const progressText = wk < 1 ? 'Startet demnächst' : !ph ? 'Planzeitraum abgeschlossen' : `Planwoche ${wk} von ${totalWeeks(p)}`;
     main += `<section class="card plan-active-card"><div class="plan-active-top"><span class="plan-eyebrow">DEIN AKTIVER TRAININGSPLAN</span><span class="plan-status status-active">Aktiv</span></div><h2>${esc(p.planName)}</h2><p class="mut">${esc(p.description || 'Dein aktueller Trainingsrhythmus.')}</p><div class="plan-active-meta"><div><b>${progressText}</b><span>${totalWeeks(p)} Wochen Gesamtdauer</span></div><strong>${progress}%</strong></div><div class="plan-progress-track"><span style="width:${progress}%"></span></div>
+      <div class="plan-actions"><button class="btn" data-g="open">Mit ChatGPT planen</button></div>
       <details class="plan-manage"><summary>Plan verwalten</summary><div class="plan-actions">${actionButton('editp', act.planId, 'Plan bearbeiten')}${actionButton('pause', act.planId, 'Pausieren')}${actionButton('complete', act.planId, 'Abschließen')}${actionButton('cancel', act.planId, 'Abbrechen')}${actionButton('exp', act.planId, 'Exportieren')}</div>${revisionRecords.filter(h => belongsToRevision(h, act.planId)).length ? `<div class="plan-history"><b>Frühere Revisionen</b>${revisionRecords.filter(h => belongsToRevision(h, act.planId)).sort((a, b) => (b.revisionNumber || 0) - (a.revisionNumber || 0)).map(h => `<div class="plan-history-row"><span><b>Revision ${h.revisionNumber || h.plan?.revision || 1}</b><small>${h.updatedAt ? fmt(h.updatedAt.slice(0, 10)) : 'Zeitpunkt unbekannt'} · Archivierte Fassung</small></span><button class="mini" data-t="exp" data-id="${esc(h.planId)}">Export</button></div>`).join('')}</div>` : ''}</details></section>`;
     main += renderWeek(p, selected, st.weekStart, logs, dl);
     main += await renderSelectedDay(p, selected, logs, dl);
