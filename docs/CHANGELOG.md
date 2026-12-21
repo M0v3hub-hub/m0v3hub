@@ -404,3 +404,66 @@ Das Patch-Release 1.2.6 erhöht die App-Version und den Service-Worker-Cache-Nam
 - Das Release-Werkzeug `tools/release.mjs 1.2.6` wurde mit der vorhandenen Release-/Service-Worker-Logik in einer lokalen Validierungsstruktur ausgeführt. Es erzeugte `VERSION = '1.2.6'` und `const V='movehub-1.2.6'`; `tools/sync-sw.mjs --check` meldete `OK Dateiliste in sw.js ist aktuell`. Die Validierungsstruktur bildet die im aktuellen `sw.js` aufgeführte Asset-Dateiliste ab; sie ersetzt keinen vollständigen Testlauf im Repository.
 - Der vollständige Repository-Testlauf `node tools/check.mjs` bzw. `node tools/check.mjs --e2e` ist für diesen Release-Branch noch durch CI zu bestätigen.
 - Offen: Update auf einem echten Android-Gerät bzw. in der installierten PWA prüfen; sicherstellen, dass der Hinweis erscheint, die App neu startet und die persönlichen Daten erhalten bleiben.
+
+## Fortschritt: Vier Bereiche und Ausschluss von Gesundheitsdaten (21.12.2026)
+
+### Ziel und Umsetzung
+
+Die Fortschrittsseite wird innerhalb des bestehenden Moduls `progress` in vier farbige Bereiche gegliedert: Fitness (volle Breite), Health und Nutrition (nebeneinander auf größeren Bildschirmen) sowie Motivation (volle Breite). Auf schmalen Bildschirmen stehen die vier Bereiche untereinander. Die Säulenfarben bleiben in Hell- und Dunkelmodus identisch.
+
+Die Funktionsdaten stammen ausschließlich aus bereits vorhandenen Speichern und Schnittstellen. Neu sichtbar werden: Fortschritt des aktiven Plans nur über bis zum heutigen Tag fällige Pflichteinheiten, Gesamtzahl abgeschlossener Trainingseinheiten, ausdrücklich abgeschlossene Pläne, eine Abschlusschronik anhand von `loggedAt` sowie tatsächlich gespeicherte Gewohnheits-Abhakungen. Die Körperentwicklung nutzt nur vorhandene Gewichtseinträge. Gewohnheitsverläufe werden nicht aus dem aktuellen Zustand rekonstruiert.
+
+**Gesundheitsdaten werden nicht mehr dokumentiert oder an ChatGPT übergeben.** Die Eingaben für Schmerzen/Beschwerden und Krankheit sowie Gesundheitsnotizen, medizinische Freigaben, Sicherheitsnotizen und entsprechende KI-Berichtsabschnitte entfallen. Beim Start werden die bekannten alten Gesundheitsfelder aus den bestehenden Profil-, Plan-, Protokoll- und Anpassungsdatensätzen sowie die zugehörigen Phasenfreigabe-Metadaten entfernt. Das Trainingsniveau bleibt als eigenständige Profilangabe verfügbar. Die Gewohnheitshistorie wird über eine minimale, rein lesende Funktion an Fortschritt übergeben; es gibt keinen Schreibzugriff von Fortschritt auf Einstellungen.
+
+### Vollständige Liste der geänderten Dateien
+
+| Datei | Konkreter Änderungsinhalt | Grund |
+|---|---|---|
+| `js/modules/progress/history.js` | Fortschrittsseite in die vier Säulen gegliedert. Aktiver Plan mit bisher fälligen Pflichteinheiten, Abschlussquote und Phase; Gesamtzahl erledigter Einheiten; Abschlusschronik mit vorhandenem tatsächlichem Zeitstempel `loggedAt`; abgeschlossene Pläne; Gewichtsdaten; tatsächlich gespeicherte Gewohnheits-Abhakungen; Ziele, Meilensteine und vorhandene Erkenntnisse integriert. Vorhandene Gewichtseingabe, Einzelwert-Löschung, Bereinigung, Gewichtsdiagramm, Minutenchart und Planänderungshistorie bleiben erhalten. | Gewünschte neue Informationsarchitektur und Fortschrittskennzahlen innerhalb des bestehenden Moduls umsetzen, ohne bisherige Gewichts- und Verlaufsfunktionen zu verlieren. |
+| `css/progress.css` | Vier Bereichsflächen mit den fest vorgegebenen Farben, responsives 2-Spalten-Layout für Health/Nutrition, volle Breite für Fitness/Motivation, mobile Stapelung, kontrastierende Innenflächen und mindestens 48 px hohe Schaltflächen ergänzt. Farben werden unabhängig vom globalen Theme fest beibehalten. | Das gewünschte mobile-first Säulenlayout in Hell und Dunkel konsistent gestalten. |
+| `js/modules/plans/training.js` | Lesende Funktionen `progressSnapshot` und `completedPlanHistory` ergänzt. `progressSnapshot` zählt nur bis zum Stichtag tatsächlich fällige, nicht-optionale Einheiten und berücksichtigt den bestehenden Verschiebungs-/Anpassungskalender; vor Planstart bleibt der Zähler null. Plan- und Protokolllesezugriffe bereinigen bekannte Gesundheitsfelder. Dedizierte Schmerz-/Krankheitsfelder aus der Rückmeldung, entsprechende Hinweise und Sicherheits-/Freigabefelder aus der Anzeige und aus importierten/gespeicherten Plänen entfernt. Beim Start werden bekannte Altbestände in den bestehenden Stores bereinigt. | Korrekte Planfortschrittsdaten bereitstellen und die nicht mehr gewünschten Gesundheitsdaten aus Erfassung, Speicherung, Anzeige und Altbestand entfernen. |
+| `js/modules/plans/index.js` | `progressSnapshot` und `completedPlanHistory` über die bestehende öffentliche Pläne-Schnittstelle exportiert. | Fortschritt darf die Planhistorie ausschließlich über die bestehende Modulgrenze lesen. |
+| `js/modules/plans/domain/progression.js` | Schmerz- und Krankheitsfelder aus Progressionsentscheidungen entfernt; alte entsprechende Felder beeinflussen neue automatische Vorschläge nicht mehr. | Keine Gesundheitsangaben mehr für die Trainingssteuerung verwenden. |
+| `js/modules/settings/habits.js` | `getHabitHistory` ergänzt. Die Funktion gibt ausschließlich Gewohnheits-ID, Name, Kategorie, Typ sowie vorhandene Abhakungsdaten zurück; sie verändert keine Daten. | Historische Gewohnheitsdokumentation für Fortschritt bereitstellen, ohne Einstellungen oder Daten zu verändern. |
+| `js/modules/settings/personal.js` | `getHabitHistory` weitergereicht; alte Profilfelder `healthNotes` und `notes` aus dem KI-Profilkontext herausgefiltert. | Die bestehende Schnittstelle aus Einstellungen nutzen und alte Gesundheits-/Freitextnotizen nicht an ChatGPT übergeben. |
+| `js/modules/settings/index.js` | Lesende Gewohnheitshistorie über die öffentliche Einstellungs-Schnittstelle exportiert. | Die Startzusammensetzung kann die Funktion über die bestehende Modulgrenze übergeben. |
+| `js/modules/settings/settings.js` | Freies Profilnotizfeld entfernt; beim Start werden vorhandene `healthNotes` und allgemeine Profilnotizen aus dem Profil-Datensatz gelöscht. | Kein Profilfeld mehr für Gesundheits- oder unstrukturierte medizinische Angaben anbieten und vorhandene Notizen entfernen. |
+| `js/app.js` | Minimierte Funktion `getHabitHistory` beim Start an `initProgress` übergeben. Die vorhandenen Startbereinigungen von Plänen und Profil werden vor der ersten Anzeige abgewartet. | Lesende Übergabe ohne direkte Modulabhängigkeit und ohne kurzzeitige Anzeige alter Gesundheitsdaten sicherstellen. |
+| `js/modules/ai/domain/report.js` | Gesundheitsabschnitte aus der Auswahl und Zusammenfassung entfernt. Vor jedem Prompt werden Profilnotizen, bekannte Gesundheitsfelder aus Protokollen, medizinische Planfelder und gesundheitsbezogene Anpassungen zusätzlich herausgefiltert. Das Planformat enthält keine medizinischen Freigabefelder mehr. | Sicherstellen, dass bekannte alte Gesundheitsdaten auch dann nicht in den KI-Bericht gelangen, wenn ein Altbestand oder ein nicht bereinigtes Objekt übergeben wird. |
+| `js/modules/ai/chatgpt.js` | Gesundheitsbezogene Auswahl-/Markierungslogik entfernt; Datenschutztext stellt klar, dass Krankheiten, Beschwerden und körperliche Einschränkungen nicht erfasst und nicht an ChatGPT übergeben werden. | Die Oberfläche muss den tatsächlichen Ausschluss korrekt darstellen. |
+| `js/modules/progress/domain/facts.js` | Erkenntnis aus Schmerz- und Krankheitsprotokollen entfernt; Gewichts- und Trainingsfakten bleiben erhalten. | Keine Gesundheitsauswertung auf der Fortschrittsseite erzeugen. |
+| `tests/run.mjs` | Tests aktualisiert: alte Gesundheitsfelder dürfen Progressionsentscheidungen nicht beeinflussen, nicht in KI-Zusammenfassungen gelangen und werden auch aus alten Profil-/Plan-/Protokoll-/Anpassungsobjekten im Prompt entfernt. | Regressionen beim Ausschluss der Gesundheitsdaten verhindern. |
+| `tests/e2e.py` | Browserprüfungen für den Ausschluss medizinischer Phasenfreigaben, bereinigte Planimporte, die vier Fortschrittsbereiche, exakte Säulenfarben, Desktop-Anordnung, mobilen Überlauf, identische Säulenfarben im Dunkelmodus und den Datenschutztext ergänzt/angepasst. | Oberfläche, Layout und Datenfluss im Browser prüfen. |
+| `docs/CHANGELOG.md` | Ziel, Funktionsumfang, vollständige Dateiliste, Änderungsgründe, erhaltene Funktionen und offene Prüfungen dokumentiert. | Vollständige und nachvollziehbare Änderungsdokumentation. |
+| `docs/TESTPROTOKOLL.md` | Neue Logik- und Browserprüfungen sowie den Status der noch ausstehenden CI-Prüfung dokumentiert. | Tatsächliche Testergebnisse und offene Prüfungen trennen. |
+
+### Neue bzw. angepasste Funktionen
+
+- Neu: `progressSnapshot(date)` – aktive Planquote aus bis zum Stichtag fälligen Pflichteinheiten, inklusive bestehender Verschiebungen und bestätigter Anpassungen.
+- Neu: `completedPlanHistory()` – ausschließlich Pläne mit Status `completed`, inklusive gespeichertem Abschlusszeitpunkt.
+- Neu: `getHabitHistory()` – minimierter, rein lesender Snapshot bereits vorhandener Gewohnheits-Abhakungen.
+- Neu: Fortschrittschronik abgeschlossener Trainingseinheiten auf Basis des gespeicherten `loggedAt)-Zeitpunkts. Einträge ohne tatsächlichen Zeitstempel werden nicht mit einem erfundenen Zeitpunkt ergänzt.
+- Angepasst: Gesundheits- und Krankheitsdokumentation, medizinische Planfreigaben und deren KI-Übertragung vollständig entfernt.
+- Angepasst: Fortschrittsseite in vier farbige Säulen gegliedert.
+
+### Unverändert gebliebene Funktionen und Daten
+
+- Bestehende Gewichtseinträge und -speicherung, Tagesaggregation, Diagramm, Gewichtseingabe, Einzellöschung und Bereinigung bleiben bestehen.
+- Vorhandene Trainingsminuten-Chart, Trainingsrückmeldungen zu Status/Belastungsgefühl/Dauer, Tennisprotokoll, Planänderungshistorie, Ziele und Meilensteine bleiben erhalten. Es wird keine neue Pace-, Distanz-, Intensitäts-, Kalorien- oder Makroanalyse ergänzt.
+- Gewohnheitsdaten werden nur gelesen. Fortschritt kann Gewohnheiten oder Abhakungen nicht anlegen, bearbeiten oder löschen.
+- Keine neuen Datenbank-Stores, Datenfelder, Migrationen, Abhängigkeiten oder Architekturänderungen. Die Bereinigung verwendet die bestehenden Stores.
+- Die Apps-Seite, ihre Funktionen und andere Fachmodule außerhalb der ausdrücklich beschriebenen kleinen Schnittstellen-/Datenflussanpassungen bleiben unverändert.
+
+### Tests und Ergebnis
+
+- Der PR-CI-Lauf für Logik, Modulgrenzen, Konsistenz, Escaping und Browser-E2E ist nach Erstellung des PR auszuführen. Ergebnisse werden nach dem tatsächlichen Lauf ergänzt; bis dahin wird kein Test als bestanden ausgewiesen.
+- Nicht durch CI ersetzbar: Sichtprüfung auf einem realen Android-Gerät und Prüfung der tatsächlichen PWA-Aktualisierung.
+
+### Offene Punkte und Grenzen
+
+- Gewohnheitshistorie zeigt ausschließlich vorhandene Abhakungen. Wenn keine historischen Abhakungen gespeichert sind, wird kein Verlauf aus dem heutigen Aktiv-/Inaktiv-Status erfunden.
+- Die Health-Säule verwendet ausschließlich bereits gespeicherte Gewichtsdaten; es entsteht kein Gesundheits- oder medizinischer Score.
+- Der Abschlussverlauf zeigt nur Einheiten mit vorhandenem `loggedAt)-Zeitstempel; alte Einträge ohne diesen Zeitstempel erscheinen nicht in dieser Chronik.
+- Die Gesamtzahl erledigter Einheiten zählt alle abgeschlossenen Protokolleinträge einschließlich manuell erfasstem Tennis. Die aktive Planquote zählt dagegen ausschließlich Pflichttermine des aktiven Plans.
+- Allgemeine Trainingsnotizen bleiben lokale Trainingsnotizen; sie werden nicht als Rohkommentar an ChatGPT übertragen. Freitext kann grundsätzlich beliebige Inhalte enthalten und wird nicht automatisch medizinisch interpretiert.
+- Android-/PWA-Gerätetest steht noch aus.
