@@ -208,11 +208,47 @@ Hier stehen die sichtbaren Neuerungen des jeweiligen Entwicklungsstands. Der neu
 
 ## CI-Workflow-Stabilisierung (21.12.2026)
 
-- Workflow-Umgebung festgesetzt: `ubuntu-24.04`, Node.js `22.24.0`, Python `3.12.16`; Playwright `1.66.1` und Greenlet `3.5.6` sind in `tests/requirements-ci.txt` gepinnt. Die Chromium-Version wird dadurch passend zur festgelegten Playwright-Version installiert.
-- GitHub-Actions werden auf konkrete Commit-SHAs der geprüften Major-Versionen festgelegt: Checkout v7, Setup Node v7, Setup Python v7 und Upload Artifact v7. Damit entfallen die Node-20-Deprecation-Warnungen der zuvor verwendeten Action-Versionen.
-- Concurrency bricht laufende Prüfungen nicht mehr durch Folge-Pushes ab (`cancel-in-progress: false`). Ein neuerer wartender Lauf kann weiterhin einen älteren wartenden Lauf ersetzen.
-- Bei fehlgeschlagenen Browserprüfungen erzeugt `tests/e2e.py` einen Screenshot und einen Playwright-Trace. GitHub Actions lädt diese Diagnose für sieben Tage als Artefakt hoch. Auch bei einer unerwarteten Python-Ausnahme werden Trace und Screenshot über einen Exit-Handler gesichert, soweit Browser und Kontext noch verfügbar sind.
-- Anwendungslogik, UI, Datenmodell, Architektur und Apps-Seite wurden nicht geändert.
-- **Neue Funktionen:** keine; ausschließlich Test-/CI-Diagnostik und reproduzierbarere Testumgebung.
-- **Unverändert:** alle bisherigen fachlichen Prüfungen und deren Reihenfolge; `node tools/check.mjs --e2e` bleibt der zentrale Suite-Aufruf.
-- **Tests:** Die Workflow-Änderung wird durch den nachfolgenden GitHub-Actions-Lauf geprüft. Ergebnis und Lauf-ID werden nach Abschluss ergänzt. Android-/Gerätetest bleibt außerhalb der CI und ist nicht Bestandteil dieses Nachweises.
+### Ziel und Umsetzung
+
+Der GitHub-Actions-Workflow wurde stabilisiert, ohne MoveHub-Fachfunktionen oder die App-Architektur zu ändern. Ziel war eine reproduzierbarere Testumgebung, keine unnötigen Abbrüche laufender Prüfungen und verwertbare Browserdiagnosen bei künftigen Fehlern.
+
+### Vollständige Liste der geänderten Dateien
+
+| Datei | Konkreter Änderungsinhalt | Grund |
+|---|---|---|
+| `.github/workflows/tests.yml` | Runner auf `ubuntu-24.04` festgesetzt; Checkout v7, Setup Node v7, Setup Python v7 und Upload Artifact v7 jeweils über konkrete Commit-SHAs eingebunden; Node.js `22.24.0` und Python `3.12.16` festgesetzt; Concurrency auf `cancel-in-progress: false` geändert; Fehlerartefakt-Upload mit sieben Tagen Aufbewahrung ergänzt; Timeout auf 30 Minuten gesetzt. | Verhindert ungeplante Tool-/Runner-Wechsel, Node-20-Action-Warnungen und Abbruch eines laufenden Tests durch einen Folge-Push. Sichert bei Fehlern Diagnosematerial. |
+| `tests/requirements-ci.txt` | Neue Datei mit festen Versionen `playwright==1.66.1` und `greenlet==3.5.6`. | Die zuvor ungebundene Playwright-Installation konnte sich bei späteren Läufen unbemerkt ändern. |
+| `tests/e2e.py` | Playwright-Trace-Aufzeichnung aktiviert; Ausgabeordner über `MOVEHUB_TEST_RESULTS` steuerbar; bei fehlgeschlagenen Prüfungen Screenshot `failure.png` und Trace `playwright-trace.zip`; Exit-Handler versucht dieselben Diagnosen auch bei unerwarteten Python-Ausnahmen zu sichern und beendet den lokalen Testserver. | Browserfehler sollen künftig reproduzierbar analysiert werden können, statt nur einen Timeout-Text zu liefern. |
+| `docs/CHANGELOG.md` | Stabilisierung, vollständige Dateiliste, Gründe, Testergebnis und offene Grenzen dokumentiert. | Dauerhafte, nachvollziehbare Änderungsübersicht. |
+| `docs/TESTPROTOKOLL.md` | Neue CI-Konfiguration, Testlauf, Ergebnisse und nicht abgedeckte Punkte dokumentiert. | Prüfstatus und Grenzen der Testabdeckung nachvollziehbar halten. |
+
+### Neue Funktionen
+
+Keine neuen MoveHub-Funktionen und keine neuen exportierten Modul-Funktionen. Ergänzt wurden ausschließlich CI-Konfiguration, Testabhängigkeits-Pinning und Browserdiagnostik.
+
+### Unverändert gebliebene Funktionen und Bereiche
+
+- MoveHub-Anwendungslogik, UI, Navigation, Datenmodell und Datenbankversion.
+- Sämtliche bestehenden Logik-, Modulgrenzen-, Konsistenz-, Escaping- und Browserprüfungen samt ihrer Reihenfolge.
+- Apps-Seite und `js/modules/apps/`.
+- Trainingsplan-, Einstellungs-, KI-, Fortschritts- und Startseitenmodule.
+- `main` und die Release-Version 1.2.5.
+
+### Tatsächlich ausgeführte Tests
+
+- GitHub-Actions-Lauf [50712545815](https://github.com/M0v3hub-hub/m0v3hub/actions/runs/50712545815), Commit `acdf4a9d42803e4ceabc4372f5065935d8a61db5`: Gesamtergebnis **success**.
+- `OK Logik-Tests`
+- `OK Modulgrenzen`
+- `OK Konsistenz`
+- `OK Escaping`
+- `OK Browser-Tests`
+- Abschlussmeldung: **Alle Prüfungen bestanden**.
+- Setup der festgelegten Python-Abhängigkeiten erfolgreich; Playwright `1.66.1` und Greenlet `3.5.6` wurden installiert.
+- In diesem Lauf keine Node-20-Deprecation-Warnung mehr.
+- Der Diagnose-Upload wurde bei diesem erfolgreichen Lauf erwartungsgemäß übersprungen; der Uploadpfad bei einem absichtlich provozierten Fehler wurde noch nicht separat getestet.
+
+### Offene Punkte und Einschränkungen
+
+- Android-/Gerätetest und reale Darstellung auf dem Nutzergerät sind weiterhin nicht Bestandteil dieser CI.
+- Das Verhalten des Artefakt-Uploads bei einem tatsächlichen Fehler ist konfiguriert, aber noch nicht durch einen absichtlich fehlschlagenden Workflow-Lauf verifiziert.
+- Ein grüner CI-Lauf belegt die vorhandenen automatisierten Prüfungen auf dem festgesetzten Ubuntu-Runner, nicht die Fehlerfreiheit aller denkbaren Geräte- und Nutzungsszenarien.
