@@ -372,8 +372,15 @@ Der PR-Stand ist in `main` übernommen. Die automatisierten CI-Prüfungen waren 
 
 Die vollständige Dateiliste mit konkreten Änderungen und Gründen steht im aktuellen Abschnitt „Apps-Design und globaler Light-/Dark-Mode“ in `docs/CHANGELOG.md`: `css/apps.css`, `css/base.css`, `js/app.js`, `js/modules/settings/settings.js`, `tests/e2e.py`, `docs/CHANGELOG.md` und `docs/TESTPROTOKOLL.md`.
 
-### Teststatus
+### Tatsächliche Testergebnisse
 
-- E2E-Prüfungen ergänzt; ein vollständiger CI-Lauf für diesen Änderungsstand ist noch ausstehend.
-- Bis zum erfolgreichen Lauf wird kein Testergebnis als bestanden ausgewiesen.
-- Android-/Gerätetest und reale Darstellung der Statusleiste bleiben separat offen.
+- Erfolgreicher CI-Lauf [50901004604](https://github.com/M0v3hub-hub/m0v3hub/actions/runs/50901004604), Test-/Code-Commit `09aaf0db043aa401a7fea2ea4237d960369e805b`: Gesamtergebnis **success**.
+- Bestanden: Logiktests, Modulgrenzen, Konsistenz, Escaping und vollständige Browser-Tests; Logabschluss: „Alle Prüfungen bestanden“.
+- Die neuen Browserprüfungen für Hell/Dunkel/System, Systemwechsel, Speicherung nach Reload, Apps-Farbwerte, neutrale Oberflächen, Links, Logo-Transparenz und beide Viewports liefen erfolgreich.
+- Vorherige Läufe `50900694519` und `50900854548` scheiterten im Offline-Test, weil die neue Prüfung vor dem Offline-Reload auf Einstellungen stehen blieb. Die Theme-Prüfungen waren erfolgreich. Die Testnavigation zur Übersicht wurde korrigiert und im finalen Lauf bestätigt.
+- Der Push-Branchfilter der Workflow-Datei wurde für die Testausführung vorübergehend erweitert und danach zurückgesetzt. Er ist nicht Teil des finalen PR-Diffs. Der erfolgreiche Lauf prüfte denselben Produktions- und Testcode wie der endgültige PR.
+
+### Nicht durch CI abgedeckt
+
+- Android-/Gerätetest und reale Darstellung der nativen Statusleiste bleiben separat offen.
+- Der finale Branch enthält nach dem erfolgreichen Code-/Testlauf nur noch die Rücknahme des temporären Workflow-Triggers und Dokumentationsaktualisierungen; diese reinen Workflow-/Dokumentationsänderungen wurden nicht separat erneut getestet.
