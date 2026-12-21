@@ -1,5 +1,7 @@
 ## Folgekorrekturen nach CI-Lauf 50710885665
 
+Umsetzung: Commit `ecfc2f4` auf `agent/settings-ai-ui`.
+
 ### Geänderte Dateien
 
 | Datei | Konkrete Änderung | Grund |
