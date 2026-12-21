@@ -1,7 +1,7 @@
 // Modul Trainingspläne: Seite „Pläne“, Import, Verwaltung, Tagesansicht, Rückmeldung, Vorschläge.
 import * as db from '../../core/data/db.js';
 import { download } from '../../core/data/backup.js';
-import { today, addDays, monday, fmt } from '../../core/dates.js';
+import { today, addDays, monday, fmt, diffDays } from '../../core/dates.js';
 import { sessionsOn, weekNo, phaseAt, totalWeeks, delays, effStep, suggestDays, logId, phaseDates, planNowText, MOVED } from './domain/calendar.js';
 import { validatePlan } from './domain/validate.js';
 import { evaluate } from './domain/progression.js';
@@ -13,12 +13,63 @@ const ST = { completed: 'Erledigt', partial: 'Teilweise erledigt', not_done: 'Ni
 const EF = { very_light: 'sehr leicht', light: 'leicht', medium: 'mittel', hard: 'anstrengend', very_hard: 'sehr anstrengend' };
 const KIND = { warmup: 'Aufwärmen', walk: 'Gehen', jog: 'Joggen', run: 'Laufen', recovery: 'Erholung', cooldown: 'Auslaufen', rest: 'Pause' };
 let ctx, st = { imp: null, edit: null, selectedDate: null, weekStart: null };
-export const initTraining = c => { ctx = c; };
+export const initTraining = c => { ctx = c; void purgeHealthData(); };
 const dur = s => s % 60 === 0 ? `${s / 60} Min` : `${s} Sek.`;
 const blockTxt = b => b.kind === 'group' ? `${b.repeat} × (${b.steps.map(blockTxt).join(' + ')})`
   : b.kind === 'exercise' ? `${b.name}: ${b.sets ? b.sets + ' × ' : ''}${b.reps ? b.reps + ' Wdh.' : b.holdSec ? b.holdSec + ' Sek. halten' : dur(b.durationSec)}${b.howTo ? ' – ' + b.howTo : ''}`
   : `${dur(b.durationSec)} ${b.label || KIND[b.kind]}`;
-const load = async planId => ({ logs: (await db.all('sessionLogs')).filter(l => l.planId === planId), dl: delays(await db.all('adaptationLog'), planId) });
+const HEALTH_EVENTS = new Set(['illness_reported', 'pain_reported']);
+const healthText = /krankheit|krank|beschwer|schmerz|medical_clearance|medizinisch/i;
+const stripLogHealth = log => {
+  const clean = { ...log };
+  delete clean.pain; delete clean.illness;
+  if (clean.reason === 'pain' || clean.reason === 'illness') delete clean.reason;
+  return clean;
+};
+function cleanPlan(source) {
+  if (!source) return source;
+  const plan = JSON.parse(JSON.stringify(source));
+  delete plan.safety;
+  if (plan.profile) delete plan.profile.healthNotes;
+  for (const phase of plan.phases || []) delete phase.gate;
+  for (const workout of plan.workouts || []) delete workout.safetyNote;
+  for (const rule of plan.progressionRules?.rules || []) {
+    if (rule.hold) {
+      delete rule.hold.onPain; delete rule.hold.onIllness;
+      if (!Object.keys(rule.hold).length) delete rule.hold;
+    }
+  }
+  plan.adaptationRules = (plan.adaptationRules || []).filter(rule => !HEALTH_EVENTS.has(rule.trigger?.event));
+  return plan;
+}
+async function purgeHealthData() {
+  const records = await db.all('plans'), healthRuleIds = new Set();
+  for (const rec of records) {
+    for (const rule of rec.plan?.adaptationRules || []) if (HEALTH_EVENTS.has(rule.trigger?.event)) healthRuleIds.add(rule.id);
+    const clean = cleanPlan(rec.plan);
+    if (JSON.stringify(clean) !== JSON.stringify(rec.plan)) await db.put('plans', { ...rec, plan: clean });
+  }
+  for (const log of await db.all('sessionLogs')) {
+    const clean = stripLogHealth(log);
+    if (JSON.stringify(clean) !== JSON.stringify(log)) await db.put('sessionLogs', clean);
+  }
+  for (const item of await db.all('adaptationLog')) {
+    if (healthRuleIds.has(item.ruleId) || healthText.test(item.reason || '')) await db.del('adaptationLog', item.id);
+  }
+  const profile = await db.get('profile', 'main');
+  if (profile && Object.hasOwn(profile, 'healthNotes')) {
+    const clean = { ...profile }; delete clean.healthNotes;
+    await db.put('profile', clean);
+  }
+  for (const item of await db.all('meta')) {
+    if (typeof item.key === 'string' && item.key.startsWith('gate:')) {
+      const [, planId, phaseId] = item.key.split(':');
+      const rec = records.find(x => x.planId === planId);
+      if (rec?.plan?.phases?.some(p => p.id === phaseId && p.gate)) await db.del('meta', item.key);
+    }
+  }
+}
+const load = async planId => ({ logs: (await db.all('sessionLogs')).filter(l => l.planId === planId).map(stripLogHealth), dl: delays(await db.all('adaptationLog'), planId) });
 const status = (plan, s, logs) => logs.find(l => l.id === logId(plan, s));
 
 function preview(plan, from, days, logs, dl) {
@@ -190,17 +241,16 @@ async function importView() {
 async function check(text) {
   let plan, errors;
   text = text.replace(/^\s*```(?:json)?\s*/i, '').replace(/\s*```\s*$/, '');
-  try { plan = JSON.parse(text); ({ errors, warnings: st.warn } = validatePlan(plan)); } catch (e) { errors = [`Das ist kein gültiges JSON (${e.message}).`]; st.warn = []; }
+  try { plan = cleanPlan(JSON.parse(text)); ({ errors, warnings: st.warn } = validatePlan(plan)); } catch (e) { errors = [`Das ist kein gültiges JSON (${e.message}).`]; st.warn = []; }
   st.imp = { text, plan, errors, warnings: st.warn };
 }
 
 const meta = k => db.get('meta', k).then(m => m?.value);
 async function saveLog(plan, s, v) {
-  const rec = { id: logId(plan, s), planId: plan.planId, date: s.date, refKey: s.refKey, workoutId: s.workout.id, status: v.status, plannedDurationMin: s.workout.durationMin, pain: { present: !!v.pain, location: v.location || '' }, illness: !!v.illness, loggedAt: new Date().toISOString() };
+  const rec = { id: logId(plan, s), planId: plan.planId, date: s.date, refKey: s.refKey, workoutId: s.workout.id, status: v.status, plannedDurationMin: s.workout.durationMin, loggedAt: new Date().toISOString() };
   if (s.track) rec.trackId = s.track.id; if (v.effort) rec.effort = v.effort; if (v.minutes) rec.actualDurationMin = v.minutes; if (v.comment) rec.comment = v.comment;
-  if (v.status === 'not_done' || v.status === 'aborted') rec.reason = v.illness ? 'illness' : v.pain ? 'pain' : 'other';
+  if (v.status === 'not_done' || v.status === 'aborted') rec.reason = 'other';
   await db.put('sessionLogs', rec);
-  if (v.pain) ctx.toast('Beschwerden vermerkt. Nicht einfach weitermachen; bei anhaltenden Beschwerden ärztlich abklären lassen.');
 }
 
 export async function dayScreen(hab = '', routine = null) {
@@ -227,14 +277,13 @@ export async function dayScreen(hab = '', routine = null) {
     const f = `<form data-t-form="log" data-key="${esc(s.refKey)}"><select name="status">${Object.entries(ST).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select>
       <select name="effort"><option value="">Belastung wählen</option>${Object.entries(EF).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select>
       <input name="minutes" type="number" inputmode="numeric" min="1" placeholder="Tatsächliche Minuten (optional)">
-      <label><input type="checkbox" name="pain" style="width:auto;min-height:0"> Beschwerden oder Schmerzen</label><input name="location" placeholder="Wo? (optional)">
-      <label><input type="checkbox" name="illness" style="width:auto;min-height:0"> Krank</label><textarea name="comment" placeholder="Anmerkung (optional)"></textarea><button class="btn p">Speichern</button></form>`;
+      <textarea name="comment" placeholder="Trainingsnotiz (optional)"></textarea><button class="btn p">Speichern</button></form>`;
     const moveBox = l ? '' : `<details><summary>Auf anderen Tag verschieben</summary>
       ${routine ? `<div class="info-box"><b>Vorschläge aus deiner Alltagsroutine</b>${suggestions.slice(0, 3).map(x => `<br><button class="linkbtn" type="button" data-t="move-quick" data-key="${esc(s.refKey)}" data-w="${esc(w.id)}" data-opt="${s.optional ? '1' : ''}" data-to="${x.date}">${fmt(x.date)} (${esc(x.reason)})</button>`).join('')}</div>` : '<p class="mut">Tipp: Hinterlege in den Einstellungen deine Alltagsroutine für passende Terminvorschläge.</p>'}
       <form data-t-form="move" data-key="${esc(s.refKey)}" data-w="${esc(w.id)}" data-opt="${s.optional ? '1' : ''}"><label>Neues Datum<input name="toDate" type="date" min="${addDays(d, 1)}" value="${bestDay}"></label><button class="btn" type="submit">Einheit verschieben</button></form></details>`;
     return `<div class="card"><div class="h"><h2>${esc(w.name)}</h2><span class="mut">${w.durationMin} Min</span></div><p class="mut">${esc(w.summary || '')}${s.optional ? ' (optional)' : ''}${s.movedFrom ? ` · verschoben vom ${fmt(s.movedFrom)}` : ''}</p>
       ${w.app?.appId !== 'none' ? `<p>App: <b>${esc(app?.name || w.app.appId)}</b>${w.app.workoutName ? `<br>Suche dort nach: <b>${esc(w.app.workoutName)}</b></p><button class="btn" data-t="copy" data-v="${esc(w.app.workoutName)}">Workout-Namen kopieren</button>` : `${w.app.note ? `<br><span class="mut">${esc(w.app.note)}</span>` : ''}</p>`}${url ? `<a class="btn" href="${esc(url)}" target="_blank" rel="noopener">${esc(app.name)} öffnen</a>` : ''}` : ''}
-      <details><summary><b>Ablauf</b></summary><ul>${w.blocks.map(b => `<li>${esc(blockTxt(b))}</li>`).join('')}</ul></details>${w.safetyNote ? `<p class="mut">${esc(w.safetyNote)}</p>` : ''}
+      <details><summary><b>Ablauf</b></summary><ul>${w.blocks.map(b => `<li>${esc(blockTxt(b))}</li>`).join('')}</ul></details>
       ${l ? `<p><b>${ST[l.status]}</b>${l.effort ? ' · ' + EF[l.effort] : ''}${l.comment ? '<br>' + esc(l.comment) : ''}</p><button class="btn" data-t="undo" data-key="${esc(s.refKey)}">Rückmeldung ändern</button>`
         : `<div class="bar">${['light', 'medium', 'hard'].map(e => `<button class="btn" data-t="quick" data-key="${esc(s.refKey)}" data-e="${e}">Erledigt, ${EF[e]}</button>`).join('')}</div><details><summary>Ausführliche Rückmeldung</summary>${f}</details>${moveBox}`}</div>`;
   };
@@ -242,11 +291,8 @@ export async function dayScreen(hab = '', routine = null) {
   for (let i = 1; i <= 28 && !ss.length; i++) { const n = sessionsOn(plan, addDays(d, i), dl); if (n.length) { next = `<div class="card"><h2>Als Nächstes</h2><p>${fmt(addDays(d, i))}: ${n.map(x => esc(x.workout.name)).join(', ')}</p></div>`; break; } }
   const mo = monday(d); let plannedN = 0, doneN = 0;
   for (let i = 0; i < 7; i++) sessionsOn(plan, addDays(mo, i), dl).filter(x => !x.optional).forEach(x => { plannedN++; if (status(plan, x, logs)?.status === 'completed') doneN++; });
-  const recent = logs.filter(l => l.date >= addDays(d, -7) && (l.pain?.present || l.illness)), sf = plan.safety || {};
-  return `${head}${recent.length ? `<div class="card"><h2>Beschwerden oder Krankheit gemeldet</h2><p>Steigere nicht und hör auf deinen Körper. ${esc(sf.medicalNote || 'Bei anhaltenden Beschwerden ärztlich abklären lassen.')}</p></div>` : ''}
-  ${props}${missed}${ss.length ? ss.map(card).join('') : wk >= 1 ? '<div class="card"><h2>Heute ist Ruhetag</h2><p class="mut">Erholung gehört zum Training.</p></div>' : ''}${next}${tennis}
-  <div class="card"><h2>Diese Woche</h2><p>${doneN} von ${plannedN} Einheiten erledigt</p><p class="mut">Ziele: ${plan.goals.map(g => esc(g.title)).join(' · ')}</p></div>
-  ${sf.stopSigns?.length ? `<details class="card"><summary><b>Bei diesen Warnzeichen abbrechen</b></summary><ul>${sf.stopSigns.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="mut">${esc(sf.disclaimer || '')}</p></details>` : ''}${reminder}`;
+  return `${head}${props}${missed}${ss.length ? ss.map(card).join('') : wk >= 1 ? '<div class="card"><h2>Heute ist Ruhetag</h2><p class="mut">Erholung gehört zum Training.</p></div>' : ''}${next}${tennis}
+  <div class="card"><h2>Diese Woche</h2><p>${doneN} von ${plannedN} Einheiten erledigt</p><p class="mut">Ziele: ${plan.goals.map(g => esc(g.title)).join(' · ')}</p></div>${reminder}`;
 }
 
 async function activePlan() { return (await db.all('plans')).find(r => r.status === 'active')?.plan; }
@@ -311,7 +357,7 @@ listen('submit', 'plans', async e => {
     const f = new FormData(e.target);
     if (kind === 'log') {
       const p = await activePlan(), s = sessionsOn(p, today(), delays(await db.all('adaptationLog'), p.planId)).find(x => x.refKey === e.target.dataset.key);
-      await saveLog(p, s, { status: f.get('status'), effort: f.get('effort'), minutes: Number(f.get('minutes')) || null, pain: f.get('pain'), location: f.get('location'), illness: f.get('illness'), comment: f.get('comment').trim() });
+      await saveLog(p, s, { status: f.get('status'), effort: f.get('effort'), minutes: Number(f.get('minutes')) || null, comment: f.get('comment').trim() });
     } else if (kind === 'move') {
       const p = await activePlan(), toDate = f.get('toDate');
       const fromDate = e.target.dataset.date || today();
@@ -363,20 +409,41 @@ export async function todaySummary(d) {
   const ss = ph ? sessionsOn(plan, d, dl) : [];
   const gate = ph && ph.phase.gate && !(await meta(`gate:${plan.planId}:${ph.phase.id}`)) ? ph.phase.gate.message : null;
   let next = null; for (let i = 1; i <= 28 && !next && wk >= 1 && ph; i++) { const n = sessionsOn(plan, addDays(d, i), dl); if (n.length) next = { date: addDays(d, i), name: n[0].workout.name }; }
-  return { plan, logs, wk, pending, gate, next, state: wk < 1 ? 'upcoming' : ph ? 'active' : 'ended', recent: logs.some(l => l.date >= addDays(d, -7) && (l.pain?.present || l.illness)), sessions: ss.map(s => ({ name: s.workout.name, min: s.workout.durationMin, optional: s.optional, log: status(plan, s, logs) })) };
+  return { plan: cleanPlan(plan), logs: logs.map(stripLogHealth), wk, pending, gate: null, next, state: wk < 1 ? 'upcoming' : ph ? 'active' : 'ended', sessions: ss.map(s => ({ name: s.workout.name, min: s.workout.durationMin, optional: s.optional, log: status(plan, s, logs) })) };
 }
 
 // Öffentliche Lesefunktionen für andere Module (nur Lesen, Eigentümer bleibt dieses Modul)
-export const getLogs = () => db.all('sessionLogs');
-export const getAdaptations = () => db.all('adaptationLog');
-export const activePlanData = async () => (await db.all('plans')).find(r => r.status === 'active')?.plan || null;
+export const getLogs = async () => (await db.all('sessionLogs')).map(stripLogHealth);
+export const getAdaptations = async () => (await db.all('adaptationLog')).filter(a => !healthText.test(a.reason || ''));
+export const activePlanData = async () => { const plan = (await db.all('plans')).find(r => r.status === 'active')?.plan; return cleanPlan(plan) || null; };
+export async function progressSnapshot(date = today()) {
+  const rec = (await db.all('plans')).find(r => r.status === 'active');
+  if (!rec) return { plan: null, planned: 0, completed: 0, phase: '', week: 0 };
+  const plan = cleanPlan(rec.plan), logs = (await getLogs()).filter(l => l.planId === plan.planId);
+  const adapt = (await getAdaptations()).filter(a => a.planId === plan.planId), dl = delays(adapt, plan.planId);
+  let planned = 0, completed = 0;
+  const end = date < plan.startDate ? plan.startDate : date;
+  for (let d = plan.startDate; d <= end; d = addDays(d, 1)) {
+    const wk = weekNo(plan, d); if (wk < 1 || wk > totalWeeks(plan)) continue;
+    for (const s of sessionsOn(plan, d, dl).filter(x => !x.optional)) {
+      planned++;
+      if (status(plan, s, logs)?.status === 'completed') completed++;
+    }
+  }
+  const week = weekNo(plan, date), phase = week >= 1 ? phaseAt(plan, week)?.phase?.name || '' : '';
+  return { plan, planned, completed, phase, week };
+}
+export async function completedPlanHistory() {
+  return (await db.all('plans')).filter(r => r.status === 'completed')
+    .map(r => ({ planId: r.planId, name: r.plan?.planName || r.planId, completedAt: r.completedAt || null, startDate: r.plan?.startDate || null }));
+}
 export const workoutNames = async () => Object.fromEntries((await db.all('plans')).flatMap(r => r.plan.workouts.map(w => [w.id, w.name])));
 export async function aiContext() {
   const plan = await activePlan(); if (!plan) return { plan: null, logs: [], adapt: [], trackStates: [], planNow: '' };
   const d = today(), adapt = (await getAdaptations()).filter(a => a.planId === plan.planId);
   const dl = delays(adapt, plan.planId), wk = Math.max(1, weekNo(plan, d));
   const trackStates = (plan.progressionRules?.tracks || []).map(t => ({ id: t.id, name: t.name, step: effStep(t, wk, dl), total: t.steps.length, delay: dl[t.id] || 0 }));
-  return { plan, logs: (await getLogs()).filter(l => l.planId === plan.planId), adapt, trackStates, planNow: planNowText(plan, d) };
+  return { plan: cleanPlan(plan), logs: (await getLogs()).filter(l => l.planId === plan.planId), adapt: adapt.filter(a => !healthText.test(a.reason || '')), trackStates, planNow: planNowText(plan, d) };
 }
 
 async function moveSession(plan, fromDate, toDate, refKey, workoutId, optional) {
