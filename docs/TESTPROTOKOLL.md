@@ -251,3 +251,10 @@ Datum: 20.12.2026 (Arbeitskopie `d:\movehubfiles\KI\movehub`).
 - **Bedienbarkeit:** Aktive Planansicht erhält denselben ChatGPT-Einstieg wie die leere Planansicht. Die bestehende KI-Funktion wird nur zugänglich gemacht; ihre Logik bleibt unverändert.
 - **Browserprüfung:** Der Test prüft die Erreichbarkeit der Folgewoche über die vorhandene Wochen-Navigation. Für Revisionen öffnet er die Planverwaltung und prüft den aktuellen Plan (Revision 2) sowie den archivierten Datensatz (Revision 1) direkt in IndexedDB.
 - **Status:** Korrekturen eingepflegt; neuer CI-Lauf ausstehend. Android-/Gerätetest nicht durchgeführt.
+
+
+### CI-Folgekorrekturen nach Lauf 50711294673 (21.12.2026)
+
+- Browserprüfung ChatGPT: Einzelprotokoll ist standardmäßig deaktiviert. Der Test prüft stattdessen die standardmäßig enthaltene Trainingszusammenfassung und nach Abwahl deren Entfernung.
+- Browserprüfung Zurücksetzen: Der Test öffnet nun den eingeklappten Bereich „Lokale Daten zurücksetzen“, bevor Hinweis und Button geprüft bzw. bedient werden.
+- Keine Produktionsdateien geändert. Logik-, Modulgrenzen-, Konsistenz- und Escaping-Prüfungen waren im Lauf 50711294673 erfolgreich; Browserprüfung fehlgeschlagen. Neuer CI-Lauf ausstehend; Android-/Gerätetest offen.
