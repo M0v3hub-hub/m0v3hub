@@ -474,3 +474,21 @@ Nach dem erfolgreichen Lauf wurde nur die Dokumentation um diese Ergebnisse erg�
 - Browser-E2E: bestanden; einschließlich aller oben genannten Feedback- und Darstellungsprüfungen sowie bestehender Regressionstests.
 - Vorlauf #72 erreichte 90 von 91 Prüfungen. Die verbleibende Prüfung war eine zeitkritische Browserabfrage nach dem asynchronen Öffnen des Bearbeitungsformulars. Der Test wurde um ein explizites Warten auf den Formularwert ergänzt; Lauf #73 bestätigt alle Prüfschritte erfolgreich.
 - Android-/PWA-Gerätetest: noch nicht durchgeführt.
+
+
+## Release 1.2.7 – 22.12.2026
+
+### Funktionspaket Fortschritt / Datenschutz
+- GitHub Actions Lauf #60, Run-ID 50917571416, getesteter Code-/Test-Commit 4ede2fd3edec13f4451ed79e34758614efaad162.
+- Gesamtergebnis: success. Logiktests, Modulgrenzen, Konsistenz, Escaping und Browser-Tests bestanden.
+- Nach dem getesteten Commit erfolgten nur Dokumentationsänderungen am PR; diese wurden nicht separat getestet.
+
+### Funktionspaket Einstellungen / Feedback
+- GitHub Actions Lauf #75, Run-ID 50922071059, getesteter Commit e5bbcd278c5a4036e52df453ddf5770d3993d02d.
+- Gesamtergebnis: success. Vollständige Prüfsuite einschließlich Browser-E2E bestanden.
+- Lauf #74 (Commit 8b2d4a188ea7070fda4d91ec5e001db85dca223a) scheiterte bei der Testsequenz zur Backup-Wiederherstellung: Der Test setzte das versteckte Datei-Input direkt, statt den vorhandenen Button „Sicherung wiederherstellen“ und den Dateiauswahldialog zu verwenden. Die Testsequenz wurde auf den tatsächlichen UI-Ablauf umgestellt; Lauf #75 bestand anschließend vollständig.
+
+### Release-Prüfung
+- Versions- und Cacheänderung auf 1.2.7 sowie synchronisierte Asset-Liste sind im Release-PR enthalten.
+- Der CI-Lauf für den Release-PR steht noch aus.
+- Android-/PWA-Sichtprüfung nach Veröffentlichung: offen.
