@@ -384,3 +384,28 @@ Die vollständige Dateiliste mit konkreten Änderungen und Gründen steht im akt
 
 - Android-/Gerätetest, Prüfung der tatsächlich hinterlegten persönlichen Logo-Dateien und reale Darstellung der nativen Statusleiste bleiben separat offen.
 - Der finale Branch enthält nach dem erfolgreichen Code-/Testlauf nur noch die Rücknahme des temporären Workflow-Triggers und Dokumentationsaktualisierungen; diese reinen Workflow-/Dokumentationsänderungen wurden nicht separat erneut getestet.
+
+
+## Release 1.2.6 – Cache-Update der installierten PWA (21.12.2026)
+
+### Anlass
+Die Änderungen an Einstellungen und Apps-Seite waren im Repository enthalten, wurden in der installierten PWA aber nicht sichtbar. Die App-Version und der Service-Worker-Cache-Name standen weiterhin auf 1.2.5. Damit konnte der bereits installierte Service Worker die vorherigen Dateien weiter aus seinem Cache ausliefern.
+
+### Geänderte Dateien
+- `js/core/version.js`: Versionskonstante auf 1.2.6.
+- `sw.js`: Cache-Kennung auf `movehub-1.2.6`; Asset-Dateiliste unverändert.
+- `docs/BEREITSTELLUNG.md`: Release-Befehl und PWA-Update-Ablauf berichtigt.
+- `docs/CHANGELOG.md`: vollständige Änderungs- und Statusdokumentation ergänzt.
+
+### Prüfungen
+| Prüfung | Ergebnis |
+|---|---|
+| Release-Werkzeug mit Version 1.2.6 ausgeführt (lokale Validierungsstruktur mit der vorhandenen Asset-Liste) | bestanden |
+| Versionswert in `js/core/version.js` und Cache-Kennung in `sw.js` stimmen überein | bestanden |
+| `node tools/sync-sw.mjs --check` in der Validierungsstruktur | bestanden |
+| Vollständige Repository-Prüfung `node tools/check.mjs` | CI-Nachweis für diesen Branch ausstehend |
+| Browser-E2E `node tools/check.mjs --e2e` | CI-Nachweis für diesen Branch ausstehend |
+| Android/PWA: Update-Hinweis, Neustart und Datenerhalt | noch nicht auf echtem Gerät geprüft |
+
+### Erwartetes Verhalten nach Veröffentlichung
+Nach erfolgreicher Veröffentlichung von Release 1.2.6 sollte MoveHub beim nächsten Online-Aufruf den neuen Service Worker erkennen und „Neue Version verfügbar“ anzeigen. Nach Antippen von „Jetzt aktualisieren“ wird der neue Cache aktiviert und die Anwendung neu geladen. Die vorhandenen persönlichen Daten bleiben in IndexedDB erhalten. Falls kein Hinweis erscheint, zuerst den Abschluss der GitHub-Pages-Veröffentlichung abwarten und MoveHub anschließend vollständig schließen und online erneut öffnen. App-Daten nicht löschen.
