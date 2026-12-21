@@ -1,5 +1,7 @@
 ## Folgekorrekturen nach CI-Lauf 50710397595
 
+Umsetzung: Commit `4b298a1` auf `agent/settings-ai-ui`.
+
 ### Geänderte Dateien
 
 | Datei | Konkrete Änderung | Grund |
