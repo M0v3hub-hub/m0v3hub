@@ -100,5 +100,10 @@ action('settings.habitUndo', async el => { try { await markHabit(el.dataset.id, 
 
 // Lesender Zugriff für den Fortschrittsbereich: nur vorhandene Gewohnheiten und Abhakungen.
 export async function getHabitHistory() {
-  return { habits: await db.all('habits'), completions: await db.all('habitCompletions') };
+  // Read-only, minimierter Snapshot: keine Beschreibungen, Erinnerungen oder Bearbeitungsdaten.
+  const [habits, completions] = await Promise.all([db.all('habits'), db.all('habitCompletions')]);
+  return {
+    habits: habits.map(({ id, name, category, kind }) => ({ id, name, category, kind })),
+    completions: completions.map(({ habitId, date, doneAt }) => ({ habitId, date, doneAt: doneAt || null })),
+  };
 }
