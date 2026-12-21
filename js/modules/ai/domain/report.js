@@ -1,4 +1,4 @@
-// Zentraler Prompt- und Kontextgenerator. Fünf Ebenen: 1 Standard-Regeln, 2 Persönliches, 3 Gewohnheiten, 4 Fortschritt, 5 Auftrag.
+// Zentraler Prompt- und Kontextgenerator. Drei Datenbereiche (A Stammdaten/Routine, B aktueller Kontext, C Gewohnheiten) plus Standard-Regeln und Auftrag.
 import { addDays, diffDays, monday } from '../../../core/dates.js';
 export const STANDARD_PROMPT_VERSION = '2.2';
 export const HEALTH = ['profile', 'profileHealth', 'performance', 'logs', 'logsPain', 'logsRaw', 'weight', 'adapt']; // Abschnitte, die Gesundheitsangaben enthalten können
