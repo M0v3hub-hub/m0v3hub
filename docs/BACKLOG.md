@@ -23,8 +23,8 @@ Stand: Version 1.2.5 (Arbeitskopie aus dem Projektarchiv, aktualisiert am 21.12.
 
 | ID | Aufgabe | Status / Hinweise |
 |---|---|---|
-| S4 | Einstellungen responsiv neu strukturieren und optional maximale gewünschte Trainingsdauer ergänzen | in Umsetzung auf Branch `agent/settings-ai-ui`; Routinenfeld rückwärtskompatibel, UI ohne Änderung der Modulgrenzen |
-| K5 | KI-Kontext in Stammdaten, aktuellen Kontext und Gewohnheiten gliedern; Workout-Abgleich mit Fitness-Apps und zweistufiger Annahme/Ablehnung | in Umsetzung auf Branch `agent/settings-ai-ui`; Apps bleiben dynamische Quelle, keine Änderung an Apps- oder Pläne-Modul |
+| S4 | Einstellungen responsiv neu strukturieren und optional maximale gewünschte Trainingsdauer ergänzen | implementiert auf Branch `agent/settings-ai-ui`; Routinenfeld rückwärtskompatibel, UI ohne Änderung der Modulgrenzen; Browser-/Lokaltests noch offen |
+| K5 | KI-Kontext in Stammdaten, aktuellen Kontext und Gewohnheiten gliedern; Workout-Abgleich mit Fitness-Apps und zweistufiger Annahme/Ablehnung | implementiert auf Branch `agent/settings-ai-ui`; Apps bleiben dynamische Quelle, keine Änderung an Apps- oder Pläne-Modul; automatisierte Prüfungen noch offen |
 
 ## 4. Zurückgestellt
 
