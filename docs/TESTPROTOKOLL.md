@@ -440,7 +440,7 @@ Die vollständige Liste aller Code- und Testdateien mit konkretem Änderungsinha
 | Browser-E2E | Bestanden |
 | Gesamtergebnis `node tools/check.mjs --e2e` | **Alle Prüfungen bestanden** |
 
-Die Browserprüfung bestätigte die vier Bereichsflächen, exakte Säulenfarben, Desktop-Zweispaltenlayout, mobilen horizontalen Überlauf, unveränderte Farben im Dark Mode, entfernte medizinische Phasenfreigaben, bereinigte Planimporte, vorhandene Gewichtsdaten und die Entfernung alter Profilnotizen.
+Die Browserprüfung bestätigte die vier Bereichsflächen, exakte Säulenfarben, Desktop-Zweispaltenlayout, mobilen horizontalen Überlauf, unveränderte Farben im Dark Mode, entfernte medizinische Phasenfreigaben, bereinigte Planimporte, vorhandene Gewichtsdaten und die Entfernung alter Profilnotizen. Ein zusätzlicher Migrationstest prüft die Entfernung alter Schmerz-/Krankheitsfelder aus Plan, Protokoll und Anpassungsdaten.
 
 Nach dem erfolgreichen Lauf wurde nur die Dokumentation um diese Ergebnisse ergänzt; der reine Dokumentations-Folgecommit wurde nicht separat erneut getestet.
 
