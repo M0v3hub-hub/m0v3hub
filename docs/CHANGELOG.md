@@ -26,7 +26,9 @@ Hier stehen die sichtbaren Neuerungen des jeweiligen Entwicklungsstands. Der neu
 | `docs/CHANGELOG.md` | Dieser Dateiüberblick | Vollständige Änderungsnachvollziehbarkeit |
 | `docs/UEBERGABEPROMPT.md` | Branch und verbindlicher Funktionsumfang aktualisiert | Nächste Arbeit korrekt übergeben |
 
-**Unverändert geblieben:** `js/modules/apps/`, `js/modules/plans/`, `js/core/`, `js/app.js`, `js/home/`, Fortschritt, Datenbankversion 2 und die manuelle ChatGPT-Übergabe. Bestehende Profil-, Gewohnheits-, Sicherungs-, Wiederherstellungs- und Löschfunktionen wurden nicht entfernt. Neue Routinenangabe optional; alte Backups bleiben lesbar.
+**Neue/angepasste Funktionen:** optionale Routinenangabe `maxTrainingDurationMin`; getrennte KI-Auswahl für aktuellen Leistungsstand und Fitness-Apps; A/B/C-Kontext im Bericht; verbindlicher zweistufiger Ablauf für Workout-Abgleich und Nutzerentscheidung. Es wurden keine neuen exportierten Modul-Funktionen und keine neuen Speicher-Stores angelegt.
+
+**Unverändert gebliebene Funktionen und Bereiche:** Profil speichern, Tagesgewohnheiten abhaken/zurücknehmen, Wiegetage, Gewohnheitsvorlagen und App-Verknüpfungen, Datensicherung, Wiederherstellung, Speicher-Schutz, Bereinigung und lokales Zurücksetzen behalten ihre bisherigen Handler und Abläufe. `js/modules/apps/`, `js/modules/plans/`, `js/core/`, `js/app.js`, `js/home/`, Fortschritt, Datenbankversion 2 und die manuelle ChatGPT-Übergabe bleiben unverändert. Neue Routinenangabe ist optional; alte Backups bleiben lesbar.
 
 ## Vorheriger Arbeitsstand – MoveHub 1.2.5
 
