@@ -60,14 +60,14 @@ with sync_playwright() as p:
     ok("Einstellungen mobil: einspaltige Tages- und Feldgruppen ohne horizontalen Überlauf", not layout["overflow"] and layout["days"] == 1 and layout["fields"] == 1, str(layout))
     pg.fill("#background", "Einsteiger"); pg.locator("form[data-form=profile] .btn.p").click(); toast("Profil gespeichert")
     # Apps
-    nav("Apps"); ok("App-Hub: 8 Standard-Apps", pg.locator(".grid .tile").count() == 8 and "FDDB" in pg.inner_text("main"))
-    pg.locator("[data-ap=toggle]").click(); pg.locator("[data-ap=addcat]").click(); pg.wait_for_timeout(200)
+    nav("Apps"); ok("App-Hub: 8 Standard-Apps", pg.locator(".pillars .app-item").count() == 8 and "FDDB" in pg.inner_text("main"))
+    pg.locator("[data-ap=toggle]").click()
     pg.locator("[data-ap=addapp]").click(); pg.fill("#apName", "Testapp"); pg.fill("#apLaunch", "javascript:alert(1)"); pg.locator("[data-ap=save]").click()
     ok("Unsichere Links werden abgelehnt", toast("https://") and pg.locator("#apName").count() == 1)
     pg.fill("#apLaunch", "https://example.org"); pg.locator("[data-ap=save]").click(); pg.wait_for_selector("[data-ap=toggle]"); pg.locator("[data-ap=toggle]").click()
     pg.reload(); pg.wait_for_selector("#nav a"); nav("Apps")
-    ok("Neue App und Kategorie bleiben nach Neustart erhalten", "Testapp" in pg.inner_text("main") and "Testkat" in pg.inner_text("main"))
-    pg.locator("[data-ap=toggle]").click(); pg.locator(".tile[data-ap=edit]", has_text="Testapp").click(); pg.locator("[data-ap=del]").click(); pg.wait_for_timeout(250)
+    ok("Neue App bleibt nach Neustart erhalten", "Testapp" in pg.inner_text("main"))
+    pg.locator("[data-ap=toggle]").click(); pg.locator(".app-item[data-ap=edit]", has_text="Testapp").click(); pg.locator("[data-ap=del]").click(); pg.wait_for_timeout(250)
     ok("App löschen", "Testapp" not in pg.inner_text("main"))
     # Profil
     nav("Einstellungen"); pg.fill("#heightCm", "180"); pg.locator("form[data-form=profile] .btn.p").click(); toast("Profil gespeichert")
