@@ -490,5 +490,5 @@ Nach dem erfolgreichen Lauf wurde nur die Dokumentation um diese Ergebnisse erg�
 
 ### Release-Prüfung
 - Versions- und Cacheänderung auf 1.2.7 sowie synchronisierte Asset-Liste sind im Release-PR enthalten.
-- Der CI-Lauf für den Release-PR steht noch aus.
+- Release-PR #7: CI-Lauf #76, Run-ID 50922590686, getesteter Commit 8a83b91545c2eef489ddf761a9056cce60cf4e44: success. Die vollständige Prüfsuite einschließlich Browser-E2E bestanden.
 - Android-/PWA-Sichtprüfung nach Veröffentlichung: offen.
