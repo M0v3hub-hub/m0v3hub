@@ -1,10 +1,11 @@
 // Zentraler Prompt- und Kontextgenerator. Fünf Ebenen: 1 Standard-Regeln, 2 Persönliches, 3 Gewohnheiten, 4 Fortschritt, 5 Auftrag.
 import { addDays, diffDays, monday } from '../../../core/dates.js';
 export const STANDARD_PROMPT_VERSION = '2.2';
-export const HEALTH = ['profile', 'profileHealth', 'logs', 'logsPain', 'logsRaw', 'weight', 'adapt']; // Abschnitte, die Gesundheitsangaben enthalten können
+export const HEALTH = ['profile', 'profileHealth', 'performance', 'logs', 'logsPain', 'logsRaw', 'weight', 'adapt']; // Abschnitte, die Gesundheitsangaben enthalten können
 export const SECTIONS = [
   ['profile', 'Stammdaten und Trainingsprofil'],
   ['profileHealth', 'Gesundheitshinweise aus dem Profil'],
+  ['performance', 'Aktueller Leistungsstand und Gewicht'],
   ['routine', 'Alltagsroutine und Verfügbarkeit'],
   ['habits', 'Dauerhafte Gewohnheiten'],
   ['plan', 'Aktueller Plan'],
@@ -41,7 +42,7 @@ GRUNDSÄTZE:
 - Halte dich an Trainingsumfang, Vorlieben, Alltagsroutine und Einschränkungen aus dem Bericht. Fehlt eine Angabe, nimm nichts an und plane flexibel.`;
 const PLAN_RULES = `- Neuer Plan: vollständig und in sich konsistent, berücksichtigt Profil, Alltagsroutine (falls vorhanden), Gewohnheiten und Trainingsverlauf.
 - Anpassung: ändere nur, was nötig ist. Bereits vergangene Wochen und absolvierte Einheiten bleiben unverändert. Lass den Block "profile" ein leeres Objekt. Kopiere keine Gewohnheiten in den Plan. Ergänze "changeLog" um einen Eintrag, der verständlich beschreibt, was sich ändert und warum.`;
-const FORMAT = `Antworte ausschließlich mit EINEM JSON-Objekt, ohne Text davor oder danach und ohne Markdown-Zaun (Format "MoveHub-Plan", schemaVersion "1.0").
+const FORMAT = `NACH AUSDRÜCKLICHER ANNAHME DER WORKOUT-EMPFEHLUNGEN: Antworte ausschließlich mit EINEM JSON-Objekt, ohne Text davor oder danach und ohne Markdown-Zaun (Format "MoveHub-Plan", schemaVersion "1.0").
 Pflichtfelder: schemaVersion, planId, revision, planName, description, createdAt, updatedAt (ISO-Zeit in UTC), startDate (JJJJ-MM-TT), profile, goals, phases, schedule, workouts, progressionRules, adaptationRules, safety. Optional: changeLog [{revision, date, summary}] (bei Überarbeitungen ausfüllen).
 - goals: [{id, title, category (weight|endurance|strength|fitness|habit|other)}]
 - phases: [{id, name, description, durationWeeks, goalIds, gate? {type, message}}]
@@ -136,9 +137,10 @@ export function transferOverview(sec, d) {
   const recentWeights = weights.filter(x => x.date >= addDays(today, -84));
   const decidedAdapt = adapt.filter(x => x.status !== 'proposed').slice(-10);
   const fitnessApps = apps.filter(a => a.pillar === 'fitness');
-  const profileCount = [pr.ageYears, pr.heightCm, pr.weightKg, pr.sessionsPerWeek, pr.goals, pr.background, pr.levelAndPbs, pr.experience, pr.otherSports, pr.preferred, pr.facilities, pr.usedApps, pr.notes].filter(Boolean).length;
+  const profileCount = [pr.ageYears, pr.heightCm, pr.sessionsPerWeek, pr.goals, pr.background, pr.experience, pr.otherSports, pr.healthNotes, pr.preferred, pr.facilities, pr.usedApps, pr.notes].filter(Boolean).length;
   const items = [
     ['profile', 'Stammdaten und Trainingsprofil', `${profileCount} Profilfeld(er)`],
+    ['performance', 'Aktueller Leistungsstand und Gewicht', `${pr.levelAndPbs ? 'Leistungsstand hinterlegt' : 'kein Leistungsstand'}; ${weights.at(-1) ? 'aktueller Gewichtseintrag vorhanden' : pr.weightKg ? 'nur Profil-Ausgangsgewicht vorhanden' : 'kein Gewichtseintrag'}`],
     ['profileHealth', 'Gesundheitshinweise (Profil)', pr.healthNotes ? '1 Feld (belegt)' : 'leer'],
     ['routine', 'Alltagsroutine', rt ? 'hinterlegt' : 'leer'],
     ['habits', 'Dauerhafte Gewohnheiten', `${habitLines.length} aktive Gewohnheit(en), letzte 28 Tage`],
@@ -172,11 +174,9 @@ export function buildPrompt(kind, note, sec, d) {
     const t = clean([
       pr.ageYears && `Alter: ${pr.ageYears}`,
       pr.heightCm && `Größe: ${pr.heightCm} cm`,
-      w && `Gewicht: ${w} kg`,
-      pr.sessionsPerWeek && `Einheiten pro Woche: ${pr.sessionsPerWeek}`,
+      pr.sessionsPerWeek && `Gewünschte Einheiten pro Woche: ${pr.sessionsPerWeek}`,
       pr.goals && `Ziele: ${pr.goals}`,
       pr.background && `Sportliche Ausgangssituation: ${pr.background}`,
-      pr.levelAndPbs && `Aktuelles Leistungsniveau und Bestleistungen: ${pr.levelAndPbs}`,
       pr.experience && `Trainingserfahrung: ${pr.experience}`,
       pr.otherSports && `Weitere Sportarten: ${pr.otherSports}`,
       includeHealthNote && pr.healthNotes && `Gesundheitlich relevante Trainingshinweise: ${pr.healthNotes}`,
@@ -196,6 +196,11 @@ export function buildPrompt(kind, note, sec, d) {
   if (P.length) L.push(`=== A. STAMMDATEN UND ROUTINE ===\n${P.join('\n\n')}`);
   if (sec.habits && habitLines.length) L.push(`=== C. GEWOHNHEITEN UND TÄGLICHE AUFGABEN ===\nDiese Gewohnheiten gelten unabhängig vom Trainingsplan. Sie sind keine Trainingseinheiten und gehören nicht in den Plan.\n${habitLines.join('\n')}`);
   const S = [];
+  if (sec.performance) {
+    const latestWeight = weights.at(-1)?.weightKg;
+    const performance = clean([pr.levelAndPbs && `Aktuelles Leistungsniveau und Bestleistungen: ${pr.levelAndPbs}`, latestWeight ? `Aktuelles Gewicht (letzter Eintrag): ${latestWeight} kg` : pr.weightKg ? `Kein aktueller Gewichtseintrag; Profil-Ausgangsgewicht: ${pr.weightKg} kg` : 'Kein aktueller Gewichtseintrag.']);
+    if (performance) S.push(`### AKTUELLER LEISTUNGSSTAND\n${performance}`);
+  }
   if (sec.plan) {
     if (!plan) S.push('### AKTUELLER PLAN\nEs gibt noch keinen Plan.');
     else {
