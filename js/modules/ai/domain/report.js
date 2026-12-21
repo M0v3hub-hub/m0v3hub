@@ -52,6 +52,23 @@ Pflichtfelder: schemaVersion, planId, revision, planName, description, createdAt
 - profile: immer ein leeres Objekt {}. MoveHub verwaltet das Profil selbst, spiegle keine Körperdaten in den Plan.`;
 const clean = a => a.filter(Boolean).join('\n');
 const r1 = n => Math.round(n * 10) / 10;
+const HEALTH_EVENTS = new Set(['illness_reported', 'pain_reported']);
+const HEALTH_TEXT = /krankheit|krank|beschwer|schmerz|medical|medizin|gesundheit|einschränk|symptom|verletz|safety|gesundheits/i;
+function planForPrompt(source) {
+  if (!source) return null;
+  const plan = JSON.parse(JSON.stringify(source));
+  delete plan.safety; plan.profile = {};
+  for (const phase of plan.phases || []) delete phase.gate;
+  for (const workout of plan.workouts || []) delete workout.safetyNote;
+  for (const rule of plan.progressionRules?.rules || []) {
+    if (rule.hold) {
+      delete rule.hold.onPain; delete rule.hold.onIllness;
+      if (!Object.keys(rule.hold).length) delete rule.hold;
+    }
+  }
+  plan.adaptationRules = (plan.adaptationRules || []).filter(rule => !HEALTH_EVENTS.has(rule.trigger?.event));
+  return plan;
+}
 
 // Kennzahlen-Zusammenfassung statt Einzelprotokoll (K1). Rein, erfindet keine Daten.
 export function summarizeLogs(logs, trackStates = [], today) {
@@ -137,7 +154,17 @@ export function transferOverview(sec, d) {
 }
 
 export function buildPrompt(kind, note, sec, d) {
-  const { profile: pr = {}, routineText: routineTxt = '', habitLines = [], apps = [], plan, planNow = '', trackStates = [], logs = [], weights = [], adapt = [], promptExtra = '', today } = d, k = plan || kind === 'new' ? kind : 'new', json = k !== 'assess';
+  const { profile: profileData = {}, routineText: routineTxt = '', habitLines = [], apps = [], plan: rawPlan, planNow = '', trackStates = [], logs: rawLogs = [], weights = [], adapt: rawAdapt = [], promptExtra = '', today } = d;
+  const pr = { ...profileData }; delete pr.healthNotes; delete pr.notes;
+  const plan = planForPrompt(rawPlan);
+  const logs = rawLogs.map(x => {
+    const clean = { ...x };
+    for (const key of ['pain', 'illness', 'health', 'healthNotes', 'medical', 'medicalNotes', 'conditions', 'symptoms', 'limitations', 'restrictions', 'injuries']) delete clean[key];
+    if (HEALTH_TEXT.test(clean.reason || '')) delete clean.reason;
+    return clean;
+  });
+  const adapt = rawAdapt.filter(x => !HEALTH_TEXT.test(x.reason || '') && !HEALTH_EVENTS.has(x.trigger?.event));
+  const k = plan || kind === 'new' ? kind : 'new', json = k !== 'assess';
   const names = plan ? Object.fromEntries(plan.workouts.map(w => [w.id, w.name])) : {};
   const L = [];
   L.push(`=== 1. STANDARD-REGELN (Version ${STANDARD_PROMPT_VERSION}) ===\n${STANDARD}\n\nPLANUNGSREGELN FÜR PLÄNE:\n${PLAN_RULES}${promptExtra.trim() ? `\n\nZUSÄTZLICHE REGELN DES NUTZERS:\n${promptExtra.trim()}` : ''}${json ? `\n\nFORMAT (verbindlich):\n${FORMAT}` : ''}`);
