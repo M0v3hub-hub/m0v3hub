@@ -457,10 +457,11 @@ Die Funktionsdaten stammen ausschließlich aus bereits vorhandenen Speichern und
 
 ### Tests und Ergebnis
 
-- **Erfolgreich:** GitHub Actions „MoveHub Tests“, Lauf **#53**, Run-ID `50916047040`, getesteter Code-Commit `5ec36812ff5ce2784a2a9eca44f4c08dcc6ea478`.
-- Ergebnis des vollständigen Befehls `node tools/check.mjs --e2e`: `OK Logik-Tests`, `OK Modulgrenzen`, `OK Konsistenz`, `OK Escaping`, `OK Browser-Tests`, abschließend `Alle Prüfungen bestanden`.
+- **Erfolgreiche CI-Läufe:** GitHub Actions „MoveHub Tests“ Lauf **#53** (Run-ID `50916047040`, Code-Commit `5ec36812ff5ce2784a2a9eca44f4c08dcc6ea478`) und Lauf **#60** (Run-ID `50917571416`, Code-/Test-Commit `4ede2fd3edec13f4451ed79e34758614efaad162`). Beide Läufe meldeten `success`.
+- Lauf #60 prüfte zusätzlich die neue Browserprüfung der historischen Gewohnheitsanzeige und den Nachweis, dass das Lesen die gespeicherten Abhakungen nicht verändert.
+- Ergebnis des vollständigen Befehls `node tools/check.mjs --e2e` in Lauf #60: `OK Logik-Tests`, `OK Modulgrenzen`, `OK Konsistenz`, `OK Escaping`, `OK Browser-Tests`, abschließend `Alle Prüfungen bestanden`.
 - Die Browserprüfungen bestätigen auch die vier Fortschrittsbereiche, die exakten Säulenfarben, Desktop-Zweispaltenlayout, mobilen Überlauf, unveränderte Säulenfarben im Dark Mode, den Wegfall medizinischer Phasenfreigaben, bereinigte Planimporte und das Entfernen alter Profilnotizen.
-- Nach diesem erfolgreichen Lauf wurde ausschließlich die Testergebnis-Dokumentation aktualisiert; dieser reine Dokumentations-Folgecommit wurde nicht separat erneut getestet.
+- Nach Lauf #60 wurde ausschließlich die Dokumentation präzisiert (Commit `7471510a847038c8655f5937062629ba45e5657e`); dieser reine Dokumentations-Folgecommit wurde nicht separat erneut getestet.
 - Nicht durch CI ersetzbar: Sichtprüfung auf einem realen Android-Gerät und Prüfung der tatsächlichen PWA-Aktualisierung.
 
 ### Offene Punkte und Grenzen
