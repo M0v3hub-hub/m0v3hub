@@ -265,3 +265,12 @@ Datum: 20.12.2026 (Arbeitskopie `d:\movehubfiles\KI\movehub`).
 - ChatGPT-Bericht und Zurücksetzen: beide Prüfungen bestanden.
 - Desktop-/Ruhetag-Test: Der Planimport-Selektor traf zwei Schaltflächen. Auf den eindeutigen Buttonnamen „Plan importieren“ umgestellt.
 - Alle vor dieser Stelle erreichten Browserprüfungen bestanden; Gesamtlauf blieb wegen des Selektors erfolglos. Neuer CI-Lauf ausstehend. Keine Produktionsdatei geändert.
+
+
+### Abschluss der CI-Fehlerkorrekturen (21.12.2026)
+
+- Erfolgreicher GitHub-Actions-Lauf: [50711828706](https://github.com/M0v3hub-hub/m0v3hub/actions/runs/50711828706), Commit `802deea0f7f6dfe94a629c05f5dc4dc823d64228`.
+- Logiktests, Modulgrenzen, Konsistenz, Escaping und Browser-Tests: **alle erfolgreich**; Gesamtergebnis `success`.
+- Browserkorrekturen: Trainingszusammenfassung statt standardmäßig deaktiviertem Einzelprotokoll geprüft; Reset-Details vor dem Test geöffnet; Desktop-Planimport über eindeutigen Buttonnamen ausgewählt.
+- Geänderte Dateien dieser Korrekturrunde: `tests/e2e.py`, `docs/CHANGELOG.md`, `docs/TESTPROTOKOLL.md`. Keine Produktionsdateien geändert.
+- Android-/Gerätetest bleibt offen.
