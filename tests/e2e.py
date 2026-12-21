@@ -211,7 +211,9 @@ with sync_playwright() as p:
     with pg.expect_download() as dl: pg.locator("[data-act=export]").click()
     path = os.path.join(tmp, "backup.json"); dl.value.save_as(path); bk = json.load(open(path, encoding="utf-8"))
     ok("Backup-Datei vollständig", bk["kind"] == "movehub-backup" and len(bk["data"]["plans"]) == 2 and len(bk["data"]["sessionLogs"]) == 1 and len(bk["data"]["apps"]) == 8 and bk["data"]["profile"]["heightCm"] == 180 and len(bk["data"]["weightEntries"]) == 4 and bk["schemaVersion"] == "1.1" and len(bk["data"]["habits"]) == 2)
-    pg.set_input_files("#file", path); toast("wiederhergestellt")
+    with pg.expect_file_chooser() as chooser:
+        pg.locator("[data-act=pick]").click()
+    chooser.value.set_files(path); toast("wiederhergestellt")
     nav("Einstellungen"); feedback = pg.locator("details.settings-feedback"); feedback.locator("summary").click()
     ok("Feedback bleibt bei normaler Backup-Wiederherstellung erhalten", "Testfehler aktualisiert" in feedback.inner_text())
     feedback.locator("[data-act=feedback-delete]").click(); toast("Feedback gelöscht")
@@ -220,7 +222,10 @@ with sync_playwright() as p:
     ok("Zurücksetzen weist auf Sicherungsdateien und Zwischenablage hin", "Zwischenablage bleiben bestehen" in pg.inner_text("main"))
     pg.locator("[data-act=reset]").click(); toast("zurückgesetzt") if False else pg.wait_for_timeout(500); detail()
     ok("Zurücksetzen löscht Daten", "Noch kein aktiver Plan" in pg.inner_text("main"))
-    nav("Einstellungen"); pg.set_input_files("#file", path); toast("wiederhergestellt"); detail(); pg.wait_for_timeout(300)
+    nav("Einstellungen")
+    with pg.expect_file_chooser() as chooser:
+        pg.locator("[data-act=pick]").click()
+    chooser.value.set_files(path); toast("wiederhergestellt"); detail(); pg.wait_for_timeout(300)
     ok("Wiederherstellung bringt Plan, Protokoll und Apps zurück", "Gehen und Joggen 1" in pg.inner_text("main"))
     bad = os.path.join(tmp, "bad.json"); open(bad, "w").write('{"kind":"x"}'); nav("Einstellungen"); pg.set_input_files("#file", bad)
     ok("Fremde Datei wird abgefangen", toast("keine MoveHub-Sicherung"))
