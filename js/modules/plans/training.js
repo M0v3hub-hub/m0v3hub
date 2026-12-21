@@ -19,7 +19,7 @@ const blockTxt = b => b.kind === 'group' ? `${b.repeat} × (${b.steps.map(blockT
   : b.kind === 'exercise' ? `${b.name}: ${b.sets ? b.sets + ' × ' : ''}${b.reps ? b.reps + ' Wdh.' : b.holdSec ? b.holdSec + ' Sek. halten' : dur(b.durationSec)}${b.howTo ? ' – ' + b.howTo : ''}`
   : `${dur(b.durationSec)} ${b.label || KIND[b.kind]}`;
 const HEALTH_EVENTS = new Set(['illness_reported', 'pain_reported']);
-const healthText = /krankheit|krank|beschwer|schmerz|medical|medizin|gesundheit|einschränk|symptom|verletz|safety|gesundheits|\\billness\\b|\\bpain\\b/i;
+const healthText = /krankheit|krank|beschwer|schmerz|medical|medizin|gesundheit|einschränk|symptom|verletz|safety|gesundheits|illness|pain/i;
 const stripLogHealth = log => {
   const clean = { ...log };
   for (const key of ['pain', 'illness', 'health', 'healthNotes', 'medical', 'medicalNotes', 'conditions', 'symptoms', 'limitations', 'restrictions', 'injuries']) delete clean[key];
