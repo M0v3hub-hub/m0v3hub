@@ -429,7 +429,7 @@ Die vollständige Liste aller Code- und Testdateien mit konkretem Änderungsinha
 
 ### Tatsächliche Testergebnisse
 
-<badge color="success">Bestanden</badge> GitHub Actions „MoveHub Tests“, Lauf **#53**, Run-ID `50916047040`, getesteter Code-Commit `5ec36812ff5ce2784a2a9eca44f4c08dcc6ea478`.
+<badge color="success">Bestanden</badge> GitHub Actions „MoveHub Tests“, Lauf **#60**, Run-ID `50917571416`, Code-/Test-Commit `4ede2fd3edec13f4451ed79e34758614efaad162` (zusätzlich bestätigt: Lauf #53, Run-ID `50916047040`).
 
 | Prüfung | Ergebnis |
 |---|---|
@@ -440,7 +440,7 @@ Die vollständige Liste aller Code- und Testdateien mit konkretem Änderungsinha
 | Browser-E2E | Bestanden |
 | Gesamtergebnis `node tools/check.mjs --e2e` | **Alle Prüfungen bestanden** |
 
-Die Browserprüfung bestätigte die vier Bereichsflächen, exakte Säulenfarben, Desktop-Zweispaltenlayout, mobilen horizontalen Überlauf, unveränderte Farben im Dark Mode, entfernte medizinische Phasenfreigaben, bereinigte Planimporte, vorhandene Gewichtsdaten und die Entfernung alter Profilnotizen. Ein zusätzlicher Migrationstest prüft die Entfernung alter Schmerz-/Krankheitsfelder aus Plan, Protokoll und Anpassungsdaten.
+Die Browserprüfung bestätigte die vier Bereichsflächen, exakte Säulenfarben, Desktop-Zweispaltenlayout, mobilen horizontalen Überlauf, unveränderte Farben im Dark Mode, entfernte medizinische Phasenfreigaben, bereinigte Planimporte, vorhandene Gewichtsdaten, die Entfernung alter Profilnotizen sowie die historische Gewohnheitsanzeige. Ein zusätzlicher Migrationstest prüft die Entfernung alter Schmerz-/Krankheitsfelder aus Plan, Protokoll und Anpassungsdaten. Der Read-only-Test vergleicht den gespeicherten Gewohnheitsbestand vor und nach dem Aufruf der Fortschrittsseite; er blieb unverändert.
 
 Nach dem erfolgreichen Lauf wurde nur die Dokumentation um diese Ergebnisse ergänzt; der reine Dokumentations-Folgecommit wurde nicht separat erneut getestet.
 
@@ -448,4 +448,4 @@ Nach dem erfolgreichen Lauf wurde nur die Dokumentation um diese Ergebnisse erg�
 
 - Sichtprüfung auf einem realen Android-Gerät; diese kann die automatisierte Chromium-Prüfung nicht ersetzen.
 - PWA-Update und tatsächliche Darstellung nach Veröffentlichung separat verifizieren.
-- Der nachfolgende Korrekturlauf für die zuletzt ergänzte Read-only-Historie-Prüfung steht noch aus.
+- Die nach Lauf #60 erfolgte reine Dokumentationsaktualisierung wurde nicht erneut ausgeführt.
