@@ -417,7 +417,7 @@ Nach erfolgreicher Veröffentlichung von Release 1.2.6 sollte MoveHub beim näch
 - Aktiver Plan: Nur bis heute fällige Pflichttermine zählen; zukünftige Termine verändern den Nenner nicht. Verschiebungen und bestätigte Auslassungen werden über die bestehende Kalenderlogik berücksichtigt.
 - Gesamtzahl: Abgeschlossene Protokolleinträge werden gezählt; Tennis wird als abgeschlossene Aktivität mitgezählt.
 - Planhistorie: Nur Datensätze mit dem expliziten Status `completed` erscheinen.
-- Abschlusschronik: Nur tatsächliche `loggedAt)-Zeitstempel verwenden; fehlende Zeitstempel nicht schätzen.
+- Abschlusschronik: Nur tatsächliche `loggedAt`-Zeitstempel verwenden; fehlende Zeitstempel nicht schätzen.
 - Körperentwicklung: Nur bestehende Gewichtseinträge.
 - Ernährung/Gewohnheiten: Nur tatsächlich vorhandene Abhakungen; keine Rekonstruktion aus aktuellem Zustand, keine Kalorien-/Makro-/Qualitätsbewertung.
 - Datenschutz: Keine Schmerz-/Krankheitsfelder, Gesundheitsnotizen, medizinischen Phasenfreigaben oder entsprechenden KI-Berichtsabschnitte. Alte bekannte Felder aus Profil, Plänen, Trainingsprotokollen und Anpassungen werden beim Start entfernt.
@@ -425,7 +425,7 @@ Nach erfolgreicher Veröffentlichung von Release 1.2.6 sollte MoveHub beim näch
 
 ### Geänderte Dateien
 
-Die vollständige Liste aller Code- und Testdateien mit konkretem Änderungsinhalt und Grund steht im Abschnitt „Fortschritt: Vier Bereiche und Ausschluss von Gesundheitsdaten“ in `docs/CHANGELOG.md`. Die dortige Liste umfasst `js/modules/progress/history.js`, `css/progress.css`, Plan-/Einstellungs-/KI-Schnittstellen, `js/app.js), `tests/run.mjs) und `tests/e2e.py); die Dokumentationsdateien selbst sind ebenfalls geändert.
+Die vollständige Liste aller Code- und Testdateien mit konkretem Änderungsinhalt und Grund steht im Abschnitt „Fortschritt: Vier Bereiche und Ausschluss von Gesundheitsdaten“ in `docs/CHANGELOG.md`. Die dortige Liste umfasst `js/modules/progress/history.js`, `css/progress.css`, Plan-/Einstellungs-/KI-Schnittstellen, `js/app.js`, `tests/run.mjs` und `tests/e2e.py`; die Dokumentationsdateien selbst sind ebenfalls geändert.
 
 ### Tatsächliche Testergebnisse
 
