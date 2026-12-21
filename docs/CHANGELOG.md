@@ -182,3 +182,12 @@ Hier stehen die sichtbaren Neuerungen des jeweiligen Entwicklungsstands. Der neu
 - **Geänderte Dateien:** `tests/e2e.py` – nur die beiden fehlerhaften Browserprüfungen an das tatsächliche UI-/Standardverhalten angepasst; Produktionscode unverändert. `docs/CHANGELOG.md` und `docs/TESTPROTOKOLL.md` – Ursachen, Korrekturen und ausstehender CI-Status dokumentiert.
 - **Unverändert:** `js/modules/ai/`, `js/modules/settings/`, Datenmodell, Modulgrenzen und Apps-Seite.
 - **Tests:** Im CI-Lauf 50711294673 waren Logik, Modulgrenzen, Konsistenz und Escaping erfolgreich; Browserprüfung fehlgeschlagen. Die Korrekturen sind eingespielt; erneuter CI-Nachweis steht aus. Android-/Gerätetest nicht durchgeführt.
+
+
+## Weitere Browser-Testkorrektur nach CI-Lauf 50711611479 (21.12.2026)
+
+- **CI-Ergebnis:** Logik-, Modulgrenzen-, Konsistenz- und Escaping-Prüfungen erfolgreich. Die zuvor fehlerhaften ChatGPT- und Zurücksetzen-Prüfungen sind nun erfolgreich. Der Browser-Test lief bis in den Desktop-/Ruhetag-Abschnitt; dort traf ein weiterer mehrdeutiger Selektor `[data-t=imp-new]` zwei vorhandene Schaltflächen (Import-Aktion und Plus-Schaltfläche).
+- **Korrektur:** `tests/e2e.py` verwendet im Desktop-Test jetzt den eindeutigen Buttonnamen „Plan importieren“, wie bereits an anderer Stelle im Test.
+- **Geänderte Datei:** `tests/e2e.py` – eindeutiger Selektor für den Desktop-Test; keine Produktionsfunktion geändert.
+- **Unverändert:** Produktionscode, Architektur, Datenmodell und Apps-Seite.
+- **Tests:** Lauf 50711611479: alle bis zur Desktop-Importstelle erreichten Browserprüfungen erfolgreich; Gesamtlauf wegen Selektor-Mehrdeutigkeit fehlgeschlagen. Neuer CI-Nachweis ausstehend; Android-/Gerätetest nicht durchgeführt.
