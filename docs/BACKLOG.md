@@ -1,6 +1,6 @@
 # MoveHub – Backlog (Quelle der Wahrheit für Offenes)
 
-Stand: Version 1.2.5 (Arbeitskopie `d:\movehubfiles\KI\movehub`). Erledigte Punkte sind als **umgesetzt** markiert (Code + Unit-Tests ergänzt; automatische Ausführung mit `node tools/check.mjs` und `--e2e` steht mangels lokal installiertem Node.js/Python noch aus). Entscheidungen stehen in `docs/ENTSCHEIDUNGEN.md`.
+Stand: Version 1.2.5 (Arbeitskopie aus dem Projektarchiv, aktualisiert am 21.12.2026). Erledigte Punkte sind als **umgesetzt** markiert, wenn Code und passende Logiktests vorhanden sind. `node tools/check.mjs` wurde für diesen Stand erfolgreich ausgeführt; Browser-/Geräteabnahme ist separat ausgewiesen. Entscheidungen stehen in `docs/ENTSCHEIDUNGEN.md`.
 
 ## 1. Apps-Seite (Auftrag in `docs/LEITLINIE.md`, Abschnitt 7)
 
@@ -41,7 +41,7 @@ Stand: Version 1.2.5 (Arbeitskopie `d:\movehubfiles\KI\movehub`). Erledigte Punk
 | ID | Lücke | Status / Hinweise |
 |---|---|---|
 | F1 | Trainingspläne in der App bearbeiten (heute nur Import, Ersetzen, Export) | **umgesetzt** (`editPlanView` in `training.js`: validiert über `validatePlan`, erhöht Revision, ergänzt `changeLog`, archiviert Vorversion) |
-| F2 | Einheiten auf andere Tage verschieben, Terminvorschläge mit der Alltagsroutine | **umgesetzt** (`move_session` & `suggestDays` in `calendar.js`, Routine übergibt `home.js` zyklenfrei an `dayScreen`) |
+| F2 | Einheiten auf andere Tage verschieben, Terminvorschläge mit der Alltagsroutine | **umgesetzt und geprüft** (`move_session` & `suggestDays` in `calendar.js`; der Test verwendete zunächst eine falsche Workout-Referenz statt der tatsächlichen Track-Referenz `track:t-strength`; Test korrigiert und Mehrfachverschiebung ergänzt) |
 | F3 | Erinnerungen: eine PWA kann keine zuverlässigen Benachrichtigungen. Die Uhrzeit wird nur angezeigt | **umgesetzt (Hinweis präzisiert)** in `settings/personal.js` |
 | F4 | Fortschritt: Zusammenhänge der vier Säulen, Erkenntnisse und Empfehlungen, Entwicklung der Ziele | **umgesetzt** (`goalProgress`, `insights` in `progress/domain/facts.js`, Anzeige in `history.js`; Hinweis zu Gewohnheiten in Einstellungen) |
 | F5 | Einstellungen: Datenübersicht und Bereinigung, einzelne Protokolleinträge löschen | **umgesetzt** (Datenübersicht in `settings.js`, Einzellöschen über `data-action="plans.delLog"` in `history.js`) |
@@ -64,3 +64,12 @@ Stand: Version 1.2.5 (Arbeitskopie `d:\movehubfiles\KI\movehub`). Erledigte Punk
 | T2 | Keine automatische Pipeline (bewusst). Prüfungen laufen lokal mit `node tools/check.mjs` | bewusst offen |
 | T3 | `settings/personal.js` enthält Routine und Gewohnheiten, bei Wachstum aufteilen | **umgesetzt** (`routine.js` + `habits.js` + schlanke Fassade `personal.js`) |
 | T4 | Browser-Tests nur lokal (Python, Playwright) | bewusst offen |
+
+
+## 8. Pläne-Seite (UX-/Funktionsausbau)
+
+| ID | Aufgabe | Status / Hinweise |
+|---|---|---|
+| P1 | Persönlichen Trainingsbereich umsetzen: aktiver Plan im Fokus, kompakte Wochenübersicht, Tagesdetails, getrennte Kalender-/Planwoche, Statusrückmeldung, App-Einstiege, Planstatus und nachvollziehbare Revisionen | **umgesetzt im Modul `plans`** (`training.js`, `plans.css`); Browser-Abnahme bleibt offen, da Chromium in der aktuellen Arbeitsumgebung nicht installiert ist |
+| P2 | Mobile-/Desktop-Abnahme und Light-/Dark-Mode auf echtem Android-Gerät | **offen – Eigentümer-Abnahme** |
+| P3 | Original-App-Logos auf Apps-Seite ergänzen | **wartet auf Logo-Dateien des Eigentümers**; keine Änderungen an Apps in diesem Arbeitsschritt |

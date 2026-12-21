@@ -97,7 +97,7 @@ Start (app.js)
 
 | Datei | Zweck | Exporte |
 |---|---|---|
-| `modules/progress/domain/facts.js` | – | `developmentFacts`, `goalProgress`, `insights` |
+| `modules/progress/domain/facts.js` | Nur echte Daten. Keine Platzhalter, keine Nullwerte. | `developmentFacts`, `goalProgress`, `insights` |
 | `modules/progress/domain/weights.js` | Gewicht: alle Einträge bleiben erhalten; für Auswertungen zählt je Tag der letzte Eintrag. | `dailyWeights` |
 | `modules/progress/history.js` | Modul Fortschritt: Seite „Fortschritt“, Gewichtseinträge (Eigentümer), Diagramme, Meilensteine. | `milestones`, `initHistory`, `weightsDaily`, `weightsOn`, `developmentFor`, `aiContext`, `weightForm`, `progressScreen` |
 | `modules/progress/index.js` | Öffentliche Schnittstelle des Moduls Fortschritt (Eigentümer der Gewichtseinträge). | `progressScreen`, `initProgress`, `weightForm`, `weightsDaily`, `weightsOn`, `developmentFor`, `aiContext` |

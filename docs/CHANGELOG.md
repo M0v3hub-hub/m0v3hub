@@ -1,0 +1,44 @@
+# MoveHub – Changelog
+
+Hier stehen die sichtbaren Neuerungen des jeweiligen Entwicklungsstands. Der neueste Eintrag steht oben.
+
+## Aktueller Arbeitsstand – MoveHub 1.2.5
+
+> **Schwerpunkt: Trainingspläne und F2 – Einheiten verschieben**
+>
+> Die Apps-Seite wurde in diesem Arbeitsschritt nicht verändert.
+
+### Neu für dich
+
+- **Einheiten verschieben (F2):** Eine geplante Einheit kann auf ein anderes Datum verschoben werden.
+- **Terminvorschläge aus deiner Alltagsroutine:** Wenn du in den Einstellungen Trainingsfenster hinterlegt hast, schlägt MoveHub passende Tage vor. Freie Zeitfenster werden bevorzugt; Tage ohne Training und bevorzugte Ruhetage werden berücksichtigt.
+- **Mehrfaches Verschieben:** Eine erneut verschobene Einheit erscheint nur am zuletzt gewählten Zieltag – nicht zusätzlich an früheren Verschiebetagen.
+- **Wochenübersicht in „Pläne“:** Die Woche lässt sich tageweise ansehen; der ausgewählte Tag zeigt seine Einheiten und deren Status.
+- **Status auf einen Blick:** Geplant, erledigt, ausgefallen, teilweise erledigt, verschoben und Ruhetag werden unterscheidbar dargestellt.
+- **Rückmeldung zu Einheiten:** Einheiten lassen sich als erledigt oder ausgefallen markieren; eine gespeicherte Rückmeldung kann geändert werden.
+- **Planverwaltung:** Aktive und weitere gespeicherte Pläne werden getrennt dargestellt. Pläne lassen sich unter anderem aktivieren, pausieren, abschließen, abbrechen, archivieren und exportieren.
+- **Revisionen und Verlauf:** Beim Ersetzen durch eine höhere Planrevision bleibt die vorherige Fassung archiviert. Frühere Fassungen können im Verlauf eingesehen bzw. exportiert werden.
+- **Plan als neue Phase wiederverwenden:** Ein gespeicherter Plan kann als neuer geplanter Plan übernommen werden, ohne die bisherige Historie zu überschreiben.
+
+### Technische und dokumentarische Änderungen
+
+- Verschiebe- und Terminvorschlagslogik in der Plankalender-Domäne ergänzt bzw. erweitert.
+- Bedienoberfläche und Darstellung der Pläne angepasst.
+- Automatisierte Prüfungen für F2 ergänzt: Verschiebung auf den Zieltag, erneutes Verschieben und Priorisierung passender Terminvorschläge.
+- Bedienungsanleitung, Testprotokoll, Codemap, Leitlinien, Entscheidungen, Backlog und Übergabedokumentation aktualisiert.
+- Entwicklungsregel festgehalten: Architekturänderungen müssen vor der Umsetzung mit Zweck, Auswirkungen und ausdrücklicher Zustimmung abgestimmt werden.
+
+### Nicht geändert
+
+- **Apps-Seite:** in diesem Arbeitsschritt bewusst nicht angefasst.
+- **App-Version:** bleibt bei 1.2.5; es wurde keine neue Release-Version vergeben.
+
+### Teststatus
+
+`node tests/run.mjs` wurde im Arbeitsverzeichnis ausgeführt. Alle enthaltenen automatisierten Logikprüfungen liefen erfolgreich durch, einschließlich der drei F2-Prüfungen. Ein erfolgreicher Browser-Ende-zu-Ende-Test ist damit nicht belegt.
+
+---
+
+## Frühere Versionen
+
+Ältere Versionshistorie siehe [Änderungen 1.1](AENDERUNGEN-1.1.md) und die jeweiligen Abschnitte „Neu in Version …“ im [Testprotokoll](TESTPROTOKOLL.md).

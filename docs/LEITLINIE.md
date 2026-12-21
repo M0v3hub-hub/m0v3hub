@@ -28,7 +28,7 @@ Bestehendes Repository, bestehender Stack und bestehende Datenbank bleiben. Kein
 
 Regeln (Details `docs/MODULE.md`): R1 nur über `index.js`, R2 Basis ohne Module, R3 `domain/` rein, R4 Eigentümer je Speicher, R5 keine Zyklen, R6 Startseite nur über benannte Aktionen.
 
-**Checkliste vor jeder größeren Erweiterung:** 1 Welchem Modul gehört die Funktion? 2 Gibt es sie schon anderswo? 3 Welche Daten braucht sie? 4 Welches Modul besitzt sie? 5 Welche Schnittstellen sind nötig? 6 Ist eine Änderung an anderen Modulen wirklich nötig? 7 Wie wirkt sie auf Dashboard und Benutzerführung? 8 Passt sie zu Datenschutz und Sicherheit? Betrifft sie mehrere Module, muss die Zuständigkeit eindeutig festgelegt werden. Nicht jede Querfunktion braucht eine neue Abstraktion.
+**Checkliste vor jeder größeren Erweiterung:** 1 Welchem Modul gehört die Funktion? 2 Gibt es sie schon anderswo? 3 Welche Daten braucht sie? 4 Welches Modul besitzt sie? 5 Welche Schnittstellen sind nötig? 6 Ist eine Änderung an anderen Modulen wirklich nötig? 7 Wie wirkt sie auf Dashboard und Benutzerführung? 8 Passt sie zu Datenschutz und Sicherheit? Betrifft sie mehrere Module, muss die Zuständigkeit eindeutig festgelegt werden. Nicht jede Querfunktion braucht eine neue Abstraktion. Architekturänderungen benötigen immer eine ausdrückliche vorherige Freigabe des Eigentümers: Vor einer Umsetzung sind Vorhaben, Begründung, Auswirkungen/Risiken und eine Alternative ohne Architekturänderung konkret darzustellen; bis zur Zustimmung wird nicht geändert.
 
 ## 3. Navigation und Startseite
 
@@ -73,7 +73,7 @@ Jede Modulseite hat eine eigene fachliche Identität, nutzt gemeinsame Komponent
 
 Keine Konten, kein Backend, keine Übertragung. Alle Daten lokal in IndexedDB. Content-Security-Policy und Referrer-Policy gesetzt. Nutzerdaten, Importe und KI-Antworten werden escaped und validiert. Sicherungen enthalten Gesundheitsdaten und sind im Klartext, gehören nie ins Repository. Die rechtliche Prüfung (DSGVO, Art. 9) ist bei Weitergabe an Dritte offen, es gibt keine Konformitätsbehauptung. Offene Maßnahmen: `docs/BACKLOG.md`.
 
-## 7. Auftrag Apps-Seite (verbindlich, noch nicht umgesetzt)
+## 7. Apps-Seite (Grundumsetzung abgeschlossen; Logos/Abnahme noch offen)
 
 Die Apps-Seite gehört zum Modul Apps & Integrationen.
 

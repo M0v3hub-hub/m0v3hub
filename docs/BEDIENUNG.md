@@ -15,9 +15,14 @@
 - Gewicht eintragen und „Ernährung heute dokumentiert“ abhaken.
 
 **Pläne:**
-- „Plan importieren“: JSON-Datei wählen oder Text einfügen, „Prüfen“, Vorschau ansehen, „Plan speichern“. Fehler werden verständlich gemeldet.
-- Einen Plan „als aktiven Plan festlegen“ (immer nur einer). Archivieren, exportieren, löschen.
-- Die nächsten 14 Tage und der ganze Plan stehen darunter.
+- Der aktive Trainingsplan steht oben mit Status, Planwoche, Laufzeit und Fortschritt.
+- Die Wochenübersicht zeigt sieben Tage. Mit den Pfeilen wechselst du die Kalenderwoche; „Heute“ springt zurück. Kalenderwoche und Planwoche werden getrennt angezeigt.
+- Tippe einen Tag an, um darunter die geplanten Einheiten, App-Einstiege und Rückmeldungen zu sehen. Ruhetage werden ausdrücklich als solche angezeigt.
+- Einheiten lassen sich als erledigt oder ausgefallen markieren und auf einen späteren Tag verschieben. Ein App-Aufruf gilt nicht automatisch als erledigt.
+- Unter „Plan verwalten“ kannst du den aktiven Plan bearbeiten, pausieren, abschließen, abbrechen oder exportieren.
+- Weitere Pläne haben eigene Status (Entwurf, geplant, aktiv, pausiert, abgeschlossen, abgebrochen, archiviert). Es kann immer nur einen aktiven Plan geben.
+- Änderungen erzeugen eine neue Revision; die vorherige Fassung bleibt als archivierte Revision im Verlauf erhalten. Abgeschlossene, abgebrochene oder archivierte Pläne können als neue Planphase wiederverwendet werden, ohne ihre Historie zu überschreiben.
+- „Plan importieren“: JSON-Datei wählen oder Text einfügen, „Prüfen“, Vorschau ansehen und speichern. Fehler werden verständlich gemeldet.
 - „Mit ChatGPT erstellen oder anpassen“: siehe unten.
 
 **Apps:** Kacheln nach Kategorien. Antippen öffnet die App oder deren Store-Seite. „Bearbeiten“ erlaubt Apps und Kategorien anzulegen, zu ändern, zu verschieben und zu löschen. Links müssen mit `https://` beginnen. Eigene Icons sind möglich.

@@ -20,6 +20,7 @@ Status: **bestätigt** (ausdrücklich vom Eigentümer), **angewendet** (Empfehlu
 | E12 | Plan-Format 1.0 mit optionalem `changeLog`, Sicherung 1.1 (liest 1.0), Datenbank Version 2 | angewendet |
 | E13 | Plan ersetzen archiviert die alte Fassung, Körperdaten werden nicht im Plan gespeichert | angewendet |
 | E14 | Schriften lokal gebündelt (OFL), keine externen Ressourcen, Content-Security-Policy | angewendet |
+| E15 | Keine Architekturänderung ohne vorherige konkrete Erklärung (Vorhaben, Grund, Auswirkungen/Risiken, Alternative) und ausdrückliche Zustimmung des Eigentümers | bestätigt (21.12.2026) |
 
 ## Apps-Seite
 

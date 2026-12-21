@@ -2,17 +2,17 @@
 import * as db from '../../core/data/db.js';
 import { download } from '../../core/data/backup.js';
 import { today, addDays, monday, fmt } from '../../core/dates.js';
-import { sessionsOn, weekNo, phaseAt, totalWeeks, delays, effStep, suggestDays, logId, phaseDates, planNowText } from './domain/calendar.js';
+import { sessionsOn, weekNo, phaseAt, totalWeeks, delays, effStep, suggestDays, logId, phaseDates, planNowText, MOVED } from './domain/calendar.js';
 import { validatePlan } from './domain/validate.js';
 import { evaluate } from './domain/progression.js';
-import { listApps } from '../apps/index.js';
+import { listApps, appUrl } from '../apps/index.js';
 import { gptOpen, gptScreen } from '../ai/index.js';
-import { esc, safe } from '../../core/format.js';
+import { esc } from '../../core/format.js';
 import { listen, action } from '../../core/events.js';
 const ST = { completed: 'Erledigt', partial: 'Teilweise erledigt', not_done: 'Nicht erledigt', aborted: 'Abgebrochen' };
 const EF = { very_light: 'sehr leicht', light: 'leicht', medium: 'mittel', hard: 'anstrengend', very_hard: 'sehr anstrengend' };
 const KIND = { warmup: 'Aufwärmen', walk: 'Gehen', jog: 'Joggen', run: 'Laufen', recovery: 'Erholung', cooldown: 'Auslaufen', rest: 'Pause' };
-let ctx, st = { imp: null, edit: null };
+let ctx, st = { imp: null, edit: null, selectedDate: null, weekStart: null };
 export const initTraining = c => { ctx = c; };
 const dur = s => s % 60 === 0 ? `${s / 60} Min` : `${s} Sek.`;
 const blockTxt = b => b.kind === 'group' ? `${b.repeat} × (${b.steps.map(blockTxt).join(' + ')})`
@@ -30,26 +30,113 @@ function preview(plan, from, days, logs, dl) {
   return rows.join('');
 }
 
+const PLAN_STATUS = {
+  draft: 'Entwurf', planned: 'Geplant', inactive: 'Geplant', active: 'Aktiv',
+  paused: 'Pausiert', completed: 'Abgeschlossen', cancelled: 'Abgebrochen', archived: 'Archiviert',
+};
+const planStatus = r => r.status === 'inactive' ? 'planned' : (r.status || 'draft');
+const isoWeek = date => {
+  const d = new Date(`${date}T12:00:00`), day = d.getDay() || 7;
+  d.setDate(d.getDate() + 4 - day);
+  const yearStart = new Date(d.getFullYear(), 0, 1);
+  return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+};
+const planProgress = (plan, date) => Math.max(0, Math.min(100, Math.round(weekNo(plan, date) / Math.max(1, totalWeeks(plan)) * 100)));
+const dateStatus = (sessions, plan, logs, date, dl) => {
+  if (!sessions.length) return dl[MOVED]?.some(m => m.fromDate === date) ? 'moved' : logs.some(l => l.date === date && l.refKey?.startsWith('extra:')) ? 'completed' : 'rest';
+  const states = sessions.map(s => status(plan, s, logs)?.status || 'open');
+  if (states.every(x => x === 'completed')) return 'completed';
+  if (states.every(x => x === 'not_done' || x === 'aborted')) return 'missed';
+  if (sessions.some(s => s.movedFrom)) return 'moved';
+  if (states.some(x => x !== 'open')) return 'partial';
+  return 'planned';
+};
+const dayStatusText = { rest: 'Ruhetag', planned: 'Geplant', completed: 'Erledigt', missed: 'Ausgefallen', partial: 'Teilweise erledigt', moved: 'Verschoben' };
+const statusMark = { rest: '–', planned: '○', completed: '✓', missed: '!', partial: '◐', moved: '↗' };
+const actionButton = (action, id, label, cls = '') => `<button class="btn ${cls}" data-t="${action}" data-id="${esc(id)}">${label}</button>`;
+
+function renderWeek(plan, date, weekStart, logs, dl) {
+  const days = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
+  return `<section class="plan-week" aria-label="Wochenübersicht">
+    <div class="plan-week-head"><div><h2>Wochenübersicht</h2><p class="mut">Kalenderwoche ${String(isoWeek(weekStart)).padStart(2, '0')} · Planwoche ${weekNo(plan, date) < 1 ? 'vor Start' : Math.min(weekNo(plan, date), totalWeeks(plan))} von ${totalWeeks(plan)}</p></div>
+      <div class="plan-week-nav"><button class="mini" data-t="week-prev" aria-label="Vorherige Woche">‹</button><button class="mini wide" data-t="week-today">Heute</button><button class="mini" data-t="week-next" aria-label="Nächste Woche">›</button></div></div>
+    <div class="plan-week-grid">${days.map(d => {
+      const ss = sessionsOn(plan, d, dl), state = dateStatus(ss, plan, logs, d, dl), selected = d === date, isToday = d === today();
+      const label = parseInt(d.slice(-2), 10), short = new Date(`${d}T12:00:00`).toLocaleDateString('de-DE', { weekday: 'short' });
+      return `<button type="button" class="plan-day ${selected ? 'selected' : ''} ${isToday ? 'today' : ''} state-${state}" data-t="select-day" data-date="${d}" aria-pressed="${selected}"><span class="plan-day-name">${short}</span><b>${label}</b><span class="plan-day-mark" aria-label="${dayStatusText[state]}">${statusMark[state]}</span></button>`;
+    }).join('')}</div>
+    <div class="plan-legend"><span>○ Geplant</span><span>✓ Erledigt</span><span>! Ausgefallen</span><span>↗ Verschoben</span><span>– Ruhetag</span></div>
+  </section>`;
+}
+
+async function renderSelectedDay(plan, date, logs, dl) {
+  const sessions = sessionsOn(plan, date, dl), extras = logs.filter(l => l.date === date && l.refKey?.startsWith('extra:')), apps = await listApps();
+  const wk = weekNo(plan, date), ph = wk >= 1 ? phaseAt(plan, wk) : null;
+  const header = `<div class="plan-day-detail-head"><div><p class="mut">${fmt(date)} · Kalenderwoche ${isoWeek(date)}</p><h2>${date === today() ? 'Heute' : 'Tagesdetails'}</h2></div><span class="plan-day-phase">${wk < 1 ? 'Vor Planstart' : !ph ? 'Plan beendet' : `Planwoche ${wk} · ${esc(ph.phase.name)}`}</span></div>`;
+  if (!sessions.length && !extras.length) return `<section class="card plan-day-detail">${header}<div class="plan-rest"><b>Ruhetag</b><p class="mut">Für diesen Tag ist keine Einheit geplant. Erholung gehört zum Trainingsrhythmus.</p></div></section>`;
+  const items = sessions.map(s => {
+    const w = s.workout, log = status(plan, s, logs), app = apps.find(a => a.id === w.app?.appId), url = appUrl(app);
+    const state = log ? ST[log.status] || 'Rückmeldung' : 'Geplant';
+    return `<article class="plan-session"><div class="plan-session-top"><div><h3>${esc(w.name)}</h3><p class="mut">${w.durationMin} Min · ${esc(w.summary || '')}${s.optional ? ' · optional' : ''}${s.movedFrom ? ` · verschoben vom ${fmt(s.movedFrom)}` : ''}</p></div><span class="plan-session-status ${log?.status === 'completed' ? 'is-done' : ''}">${esc(state)}</span></div>
+      ${w.app?.appId && w.app.appId !== 'none' ? `<div class="plan-session-app"><span>Durchführung: <b>${esc(app?.name || w.app.appId)}</b>${w.app.workoutName ? ` · ${esc(w.app.workoutName)}` : ''}</span>${url ? `<a class="btn" href="${esc(url)}" target="_blank" rel="noopener">App öffnen</a>` : ''}</div>` : ''}
+      <div class="plan-session-actions">${log ? `<span class="mut">${esc(ST[log.status] || 'Rückmeldung')} gespeichert</span><button class="mini" data-t="day-undo" data-date="${date}" data-key="${esc(s.refKey)}">Rückmeldung ändern</button>` : `<button class="mini" data-t="day-done" data-date="${date}" data-key="${esc(s.refKey)}">✓ Erledigt</button><button class="mini" data-t="day-miss" data-date="${date}" data-key="${esc(s.refKey)}">Ausgefallen</button>`}
+      ${!log ? `<details class="plan-move"><summary>Einheit verschieben</summary><form data-t-form="move" data-date="${date}" data-key="${esc(s.refKey)}" data-w="${esc(w.id)}" data-opt="${s.optional ? '1' : '0'}"><label>Neuer Tag<input type="date" name="toDate" min="${addDays(date, 1)}" value="${addDays(date, 1)}" required></label><button class="btn" type="submit">Verschieben</button></form></details>` : ''}</div>
+      </article>`;
+  }).join('');
+  const extraItems = extras.map(x => `<article class="plan-session plan-extra-session"><div class="plan-session-top"><div><h3>${esc(x.workoutId === 'tennis' ? 'Tennis' : x.name || 'Freie Aktivität')}</h3><p class="mut">Außerhalb des Trainingsplans · ${x.effort ? esc(EF[x.effort] || x.effort) : 'manuell eingetragen'}</p></div><span class="plan-session-status is-done">${esc(ST[x.status] || 'Erfasst')}</span></div></article>`).join('');
+  return `<section class="card plan-day-detail">${header}${items}${extraItems}</section>`;
+}
+
+function renderPlanCard(r, history = []) {
+  const state = planStatus(r), id = r.planId, p = r.plan;
+  const controls = [];
+  if (['planned', 'draft', 'paused'].includes(state)) controls.push(actionButton('act', id, state === 'paused' ? 'Fortsetzen' : 'Aktivieren', 'p'));
+  if (state === 'active') controls.push(actionButton('pause', id, 'Pausieren'));
+  if (['active', 'paused', 'planned'].includes(state)) {
+    controls.push(actionButton('complete', id, 'Abschließen'));
+    controls.push(actionButton('cancel', id, 'Abbrechen'));
+  }
+  if (!['archived', 'completed', 'cancelled'].includes(state)) controls.push(actionButton('editp', id, 'Bearbeiten'));
+  if (state !== 'archived') controls.push(actionButton('arch', id, 'Archivieren'));
+  else controls.push(actionButton('unarch', id, 'Wiederherstellen'));
+  if (['completed', 'cancelled', 'archived'].includes(state)) controls.push(actionButton('reuse', id, 'Als neuen Plan wiederverwenden', 'p'));
+  controls.push(actionButton('exp', id, 'Exportieren'));
+  const historyView = history.length ? `<details class="plan-history"><summary>Revisionen und Verlauf (${history.length})</summary>${history.sort((a, b) => (b.revisionNumber || 0) - (a.revisionNumber || 0)).map(h => `<div class="plan-history-row"><span><b>Revision ${h.revisionNumber || h.plan?.revision || 1}</b><small>${(h.plan?.updatedAt || h.updatedAt) ? fmt((h.plan?.updatedAt || h.updatedAt).slice(0, 10)) : 'Zeitpunkt unbekannt'} · Archivierte Fassung</small></span><button class="mini" data-t="exp" data-id="${esc(h.planId)}">Export</button></div>`).join('')}</details>` : '';
+  return `<article class="card plan-library-card"><div class="plan-library-title"><div><h3>${esc(p.planName)}</h3><p class="mut">Revision ${p.revision || 1} · ${totalWeeks(p)} Wochen · Start ${fmt(p.startDate)}</p></div><span class="plan-status status-${state}">${PLAN_STATUS[state] || state}</span></div>
+    ${p.description ? `<p class="mut">${esc(p.description)}</p>` : ''}<div class="plan-actions">${controls.join('')}</div>${historyView}<details class="plan-delete"><summary>Plan endgültig löschen</summary><p class="mut">Die Planvorlage wird gelöscht. Zugehörige Trainingsprotokolle bleiben erhalten.</p>${actionButton('delp', id, 'Plan löschen', 'd')}</details></article>`;
+}
+
 export async function plansScreen() {
   if (gptOpen()) return gptScreen();
   if (st.imp) return importView();
   if (st.edit) return editPlanView();
-  const rows = (await db.all('plans')).sort((a, b) => (a.plan.planName).localeCompare(b.plan.planName));
-  const btn = (a, id, t, c = '') => `<button class="btn ${c}" data-t="${a}" data-id="${esc(id)}">${t}</button>`;
-  const card = r => `<div class="card"><div class="h"><h2>${esc(r.plan.planName)}</h2><span class="mut">${{ active: 'Aktiv', inactive: '', archived: 'Archiviert' }[r.status]}</span></div>
-    <p class="mut">Revision ${r.plan.revision || 1} · Start ${fmt(r.plan.startDate)} · ${totalWeeks(r.plan)} Wochen</p>
-    ${r.status === 'inactive' ? btn('act', r.planId, 'Als aktiven Plan festlegen', 'p') : ''}${r.status !== 'archived' ? btn('editp', r.planId, 'Plan bearbeiten') : ''}${r.status === 'archived' ? btn('unarch', r.planId, 'Wiederherstellen') : btn('arch', r.planId, 'Archivieren')}
-    ${btn('exp', r.planId, 'Exportieren')}${btn('delp', r.planId, 'Löschen', 'd')}</div>`;
-  const act = rows.find(r => r.status === 'active');
-  let extra = '';
+  const rows = (await db.all('plans')).sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+  const act = rows.find(r => planStatus(r) === 'active');
+  const revisionRecords = rows.filter(r => r.revisionOf || (r.status === 'archived' && /-r\d+$/.test(r.planId) && rows.some(x => x.planId === r.planId.replace(/-r\d+$/, ''))));
+  const belongsToRevision = (record, planId) => (record.revisionOf || record.planId.replace(/-r\d+$/, '')) === planId;
+  const visibleRows = rows.filter(r => !r.revisionOf && !(r.status === 'archived' && rows.some(x => x.planId === r.planId.replace(/-r\d+$/, ''))));
+  let main = `<section class="plans-intro"><h1>Pläne</h1><p class="mut">Dein Plan. Dein Rhythmus.</p></section>`;
   if (act) {
     const { logs, dl } = await load(act.planId), p = act.plan;
-    extra = `<div class="card"><h2>Die nächsten 14 Tage</h2>${preview(p, today(), 14, logs, dl)}</div>
-    <details class="card"><summary><b>Ganzer Plan</b></summary>${p.phases.map((ph, i, a) => { const start = 1 + a.slice(0, i).reduce((s, x) => s + x.durationWeeks, 0), [f, t] = phaseDates(p, start, ph.durationWeeks); return `<p><b>${esc(ph.name)}</b> · ${ph.durationWeeks} Wochen<br><span class="mut">${fmt(f)} bis ${fmt(t)}. ${esc(ph.description)}</span></p>`; }).join('')}</details>`;
+    const selected = st.selectedDate || today();
+    if (!st.weekStart) st.weekStart = monday(selected);
+    if (selected < st.weekStart || selected > addDays(st.weekStart, 6)) st.weekStart = monday(selected);
+    const wk = weekNo(p, today()), ph = wk >= 1 ? phaseAt(p, wk) : null, progress = planProgress(p, today());
+    const progressText = wk < 1 ? 'Startet demnächst' : !ph ? 'Planzeitraum abgeschlossen' : `Planwoche ${wk} von ${totalWeeks(p)}`;
+    main += `<section class="card plan-active-card"><div class="plan-active-top"><span class="plan-eyebrow">DEIN AKTIVER TRAININGSPLAN</span><span class="plan-status status-active">Aktiv</span></div><h2>${esc(p.planName)}</h2><p class="mut">${esc(p.description || 'Dein aktueller Trainingsrhythmus.')}</p><div class="plan-active-meta"><div><b>${progressText}</b><span>${totalWeeks(p)} Wochen Gesamtdauer</span></div><strong>${progress}%</strong></div><div class="plan-progress-track"><span style="width:${progress}%"></span></div>
+      <details class="plan-manage"><summary>Plan verwalten</summary><div class="plan-actions">${actionButton('editp', act.planId, 'Plan bearbeiten')}${actionButton('pause', act.planId, 'Pausieren')}${actionButton('complete', act.planId, 'Abschließen')}${actionButton('cancel', act.planId, 'Abbrechen')}${actionButton('exp', act.planId, 'Exportieren')}</div>${revisionRecords.filter(h => belongsToRevision(h, act.planId)).length ? `<div class="plan-history"><b>Frühere Revisionen</b>${revisionRecords.filter(h => belongsToRevision(h, act.planId)).sort((a, b) => (b.revisionNumber || 0) - (a.revisionNumber || 0)).map(h => `<div class="plan-history-row"><span><b>Revision ${h.revisionNumber || h.plan?.revision || 1}</b><small>${h.updatedAt ? fmt(h.updatedAt.slice(0, 10)) : 'Zeitpunkt unbekannt'} · Archivierte Fassung</small></span><button class="mini" data-t="exp" data-id="${esc(h.planId)}">Export</button></div>`).join('')}</div>` : ''}</details></section>`;
+    main += renderWeek(p, selected, st.weekStart, logs, dl);
+    main += await renderSelectedDay(p, selected, logs, dl);
+    const phases = p.phases.map((phx, i, a) => { const start = 1 + a.slice(0, i).reduce((sum, x) => sum + x.durationWeeks, 0), [f, t] = phaseDates(p, start, phx.durationWeeks); return `<div class="plan-phase-row"><b>${esc(phx.name)}</b><span>${phx.durationWeeks} Wochen · ${fmt(f)} bis ${fmt(t)}</span><small>${esc(phx.description || '')}</small></div>`; }).join('');
+    main += `<details class="card plan-phases"><summary>Gesamten Trainingsplan ansehen</summary>${phases}</details>`;
+  } else {
+    main += `<section class="card plan-empty"><span class="plan-eyebrow">DEIN TRAININGSBEREICH</span><h2>Noch kein aktiver Trainingsplan</h2><p class="mut">Importiere einen vorhandenen Plan oder erstelle mit ChatGPT einen passenden Trainingsplan. Gespeicherte Pläne bleiben darunter verfügbar.</p><div class="plan-actions">${actionButton('imp-new', '', 'Plan importieren', 'p')}<button class="btn" data-g="open">Mit ChatGPT erstellen</button></div></section>`;
   }
-  const prune = `<details class="card"><summary><b>Alte Trainingsprotokolle bereinigen</b></summary><p class="mut">Entfernt nur Protokolleinträge älter als der gewählte Zeitraum. Empfehlung: vorher in den Einstellungen sichern.</p><label for="plPrune">Behalten</label><select id="plPrune"><option value="180">Letzte 6 Monate</option><option value="365" selected>Letzte 12 Monate</option><option value="730">Letzte 24 Monate</option></select><button class="btn d" data-t="prune-logs">Ältere Protokolleinträge löschen</button></details>`;
-  return `<h1>Trainingspläne</h1><button class="btn p" data-t="imp-new">Plan importieren</button><button class="btn" data-g="open">Mit ChatGPT erstellen oder anpassen</button>
-  ${rows.length ? '' : '<div class="card"><p class="mut">Noch kein Plan. Importiere einen Plan als JSON-Datei oder per Einfügen.</p></div>'}${rows.map(card).join('')}${extra}${prune}`;
+  const others = visibleRows.filter(r => r.planId !== act?.planId);
+  main += `<section class="plan-library"><div class="plan-section-head"><div><h2>Deine Trainingspläne</h2><p class="mut">Weitere Pläne, frühere Phasen und Revisionen</p></div><button class="mini" data-t="imp-new" aria-label="Trainingsplan importieren">＋</button></div>
+    ${others.length ? others.map(r => renderPlanCard(r, revisionRecords.filter(h => belongsToRevision(h, r.planId)))).join('') : `<div class="card plan-library-empty"><p class="mut">Noch keine weiteren Trainingspläne gespeichert.</p></div>`}</section>`;
+  const prune = `<details class="card plan-prune"><summary>Alte Trainingsprotokolle bereinigen</summary><p class="mut">Entfernt nur Protokolleinträge älter als der gewählte Zeitraum. Empfehlung: vorher in den Einstellungen sichern.</p><label for="plPrune">Behalten</label><select id="plPrune"><option value="180">Letzte 6 Monate</option><option value="365" selected>Letzte 12 Monate</option><option value="730">Letzte 24 Monate</option></select><button class="btn d" data-t="prune-logs">Ältere Protokolleinträge löschen</button></details>`;
+  return `${main}${prune}`;
 }
 
 // Bearbeitungsansicht für bestehende Pläne (F1). Validiert über validatePlan, archiviert die alte Fassung.
@@ -169,6 +256,9 @@ listen('click', 'plans', async e => {
     const plans = await db.all('plans'), rec = plans.find(r => r.planId === id);
     if (a === 'imp-new') st.imp = { text: '' };
     else if (a === 'imp-cancel') st.imp = null;
+    else if (a === 'select-day') { st.selectedDate = el.dataset.date; st.weekStart = monday(st.selectedDate); }
+    else if (a === 'week-prev' || a === 'week-next') { const base = st.weekStart || monday(today()); st.weekStart = addDays(base, a === 'week-prev' ? -7 : 7); st.selectedDate = st.weekStart; }
+    else if (a === 'week-today') { st.selectedDate = today(); st.weekStart = monday(today()); }
     else if (a === 'editp') st.edit = { planId: id, plan: JSON.parse(JSON.stringify(rec.plan)), errors: [], summary: '' };
     else if (a === 'editp-cancel') st.edit = null;
     else if (a === 'prune-logs') {
@@ -180,8 +270,8 @@ listen('click', 'plans', async e => {
       ctx.toast(`${old.length} Protokolleinträge gelöscht`);
     }
     else if (a === 'move-quick') {
-      const p = await activePlan();
-      await moveSession(p, today(), el.dataset.to, el.dataset.key, el.dataset.w, el.dataset.opt === '1');
+      const p = await activePlan(), from = el.dataset.from || today();
+      await moveSession(p, from, el.dataset.to, el.dataset.key, el.dataset.w, el.dataset.opt === '1');
       ctx.toast(`Einheit auf ${fmt(el.dataset.to)} verschoben`);
     }
     else if (a === 'imp-check') await check(document.getElementById('plText').value.trim());
@@ -190,17 +280,22 @@ listen('click', 'plans', async e => {
       if (m === 'replace' && !confirm(`Plan „${old.plan.planName}“ (Revision ${old.plan.revision || 1}) durch Revision ${p.revision || 1} ersetzen?\n\nDein Profil, deine Alltagsroutine, Gewohnheiten, Wiegetage und dein Trainingsprotokoll bleiben unverändert.`)) return;
       if (m === 'add') { p.planId = `${p.planId.slice(0, 50)}-${Date.now().toString(36)}`; p.revision = 1; }
       p.profile = {}; // Körperdaten verwaltet das Profil in den Einstellungen, nicht der Plan
-      if (m === 'replace') { const o = old.plan, aid = `${o.planId.slice(0, 48)}-r${o.revision || 1}`; if (!plans.some(r => r.planId === aid)) await db.put('plans', { planId: aid, status: 'archived', updatedAt: o.updatedAt, plan: { ...o, planId: aid, profile: {}, planName: `${o.planName} (Revision ${o.revision || 1})` } }); }
-      await db.put('plans', { planId: p.planId, status: m === 'replace' ? old.status : 'inactive', updatedAt: p.updatedAt, plan: p });
-      st.imp = null; ctx.toast(m === 'replace' ? 'Plan ersetzt. Die alte Fassung ist archiviert.' : 'Plan gespeichert. Lege ihn bei Bedarf als aktiv fest.');
-    } else if (a === 'act') { for (const r of plans) if (r.status === 'active') await db.put('plans', { ...r, status: 'inactive' }); await db.put('plans', { ...rec, status: 'active' }); }
-    else if (a === 'arch') await db.put('plans', { ...rec, status: 'archived' });
-    else if (a === 'unarch') await db.put('plans', { ...rec, status: 'inactive' });
+      if (m === 'replace') { const o = old.plan, aid = `${o.planId.slice(0, 48)}-r${o.revision || 1}`; if (!plans.some(r => r.planId === aid)) await db.put('plans', { planId: aid, revisionOf: old.planId, revisionNumber: o.revision || 1, status: 'archived', updatedAt: o.updatedAt, plan: { ...o, planId: aid, profile: {}, planName: `${o.planName} (Revision ${o.revision || 1})` } }); }
+      await db.put('plans', { planId: p.planId, status: m === 'replace' ? old.status : 'planned', updatedAt: p.updatedAt, plan: p });
+      st.imp = null; ctx.toast(m === 'replace' ? 'Plan ersetzt. Die alte Fassung ist als Revision archiviert.' : 'Plan gespeichert. Du kannst ihn bei Bedarf aktivieren.');
+    } else if (a === 'act') { for (const r of plans) if (planStatus(r) === 'active') await db.put('plans', { ...r, status: 'paused', pausedAt: new Date().toISOString() }); await db.put('plans', { ...rec, status: 'active', activatedAt: new Date().toISOString() }); }
+    else if (a === 'pause') await db.put('plans', { ...rec, status: 'paused', pausedAt: new Date().toISOString() });
+    else if (a === 'complete') { if (!confirm(`Trainingsplan „${rec.plan.planName}“ abschließen?`)) return; await db.put('plans', { ...rec, status: 'completed', completedAt: new Date().toISOString() }); }
+    else if (a === 'cancel') { if (!confirm(`Trainingsplan „${rec.plan.planName}“ abbrechen?`)) return; await db.put('plans', { ...rec, status: 'cancelled', cancelledAt: new Date().toISOString() }); }
+    else if (a === 'arch') await db.put('plans', { ...rec, status: 'archived', archivedAt: new Date().toISOString() });
+    else if (a === 'unarch') await db.put('plans', { ...rec, status: 'planned' });
+    else if (a === 'reuse') { const copy = JSON.parse(JSON.stringify(rec.plan)), newId = `${rec.planId.slice(0, 42)}-reuse-${Date.now().toString(36)}`; copy.planId = newId; copy.planName = `${copy.planName} (neue Phase)`; copy.startDate = today(); copy.revision = 1; copy.updatedAt = new Date().toISOString(); copy.changeLog = [...(copy.changeLog || []), { revision: 1, date: today(), summary: `Als neue Planphase aus „${rec.plan.planName}“ übernommen.` }]; await db.put('plans', { planId: newId, status: 'planned', sourcePlanId: rec.planId, updatedAt: copy.updatedAt, plan: copy }); ctx.toast('Als neuer geplanter Trainingsplan angelegt. Die bisherige Historie bleibt erhalten.'); }
     else if (a === 'exp') download(rec.plan, `${rec.planId}-r${rec.plan.revision || 1}.json`);
     else if (a === 'delp') { if (!confirm(`„${rec.plan.planName}“ löschen? Das Trainingsprotokoll bleibt erhalten.`)) return; await db.del('plans', id); }
     else if (a === 'gate') { const p = await activePlan(); await db.put('meta', { key: `gate:${p.planId}:${id}`, value: true }); }
     else if (a === 'copy') { await navigator.clipboard.writeText(el.dataset.v); return ctx.toast('Kopiert'); }
     else if (a === 'prop-yes' || a === 'prop-no') { const r = (await db.all('adaptationLog')).find(x => x.id === id); await db.put('adaptationLog', { ...r, status: a === 'prop-yes' ? 'accepted' : 'rejected', decidedAt: new Date().toISOString() }); }
+    else if (a === 'day-done' || a === 'day-miss' || a === 'day-undo') { const p = await activePlan(), d = el.dataset.date, s = sessionsOn(p, d, delays(await db.all('adaptationLog'), p.planId)).find(x => x.refKey === el.dataset.key); if (s && a === 'day-undo') await db.del('sessionLogs', logId(p, s)); else if (s) await saveLog(p, s, { status: a === 'day-done' ? 'completed' : 'not_done' }); }
     else if (a === 'tennis' || a === 'tennis-undo') await logTennis(a === 'tennis-undo' ? null : el.dataset.e); else if (a === 'miss') { const p = await activePlan(), s = sessionsOn(p, el.dataset.d, delays(await db.all('adaptationLog'), p.planId)).find(x => x.refKey === el.dataset.key); await saveLog(p, s, { status: 'not_done' }); }
     else if (a === 'quick' || a === 'undo') {
       const p = await activePlan(), s = sessionsOn(p, today(), delays(await db.all('adaptationLog'), p.planId)).find(x => x.refKey === el.dataset.key);
@@ -218,8 +313,10 @@ listen('submit', 'plans', async e => {
       await saveLog(p, s, { status: f.get('status'), effort: f.get('effort'), minutes: Number(f.get('minutes')) || null, pain: f.get('pain'), location: f.get('location'), illness: f.get('illness'), comment: f.get('comment').trim() });
     } else if (kind === 'move') {
       const p = await activePlan(), toDate = f.get('toDate');
-      if (!toDate || toDate <= today()) return ctx.toast('Bitte ein Datum ab morgen wählen.');
-      await moveSession(p, today(), toDate, e.target.dataset.key, e.target.dataset.w, e.target.dataset.opt === '1');
+      const fromDate = e.target.dataset.date || today();
+      if (!toDate || toDate <= fromDate) return ctx.toast('Bitte einen späteren Tag wählen.');
+      await moveSession(p, fromDate, toDate, e.target.dataset.key, e.target.dataset.w, e.target.dataset.opt === '1');
+      st.selectedDate = toDate; st.weekStart = monday(toDate);
       ctx.toast(`Einheit auf ${fmt(toDate)} verschoben`);
     } else if (kind === 'editplan' && st.edit) {
       const plans = await db.all('plans'), rec = plans.find(r => r.planId === st.edit.planId);
@@ -244,7 +341,7 @@ listen('submit', 'plans', async e => {
       const v = validatePlan(next);
       if (v.errors.length) { st.edit = { ...st.edit, plan: next, errors: v.errors, summary }; await ctx.render(); return; }
       const o = rec.plan, aid = `${o.planId.slice(0, 48)}-r${o.revision || 1}`;
-      if (!plans.some(r => r.planId === aid)) await db.put('plans', { planId: aid, status: 'archived', updatedAt: o.updatedAt, plan: { ...o, planId: aid, profile: {}, planName: `${o.planName} (Revision ${o.revision || 1})` } });
+      if (!plans.some(r => r.planId === aid)) await db.put('plans', { planId: aid, revisionOf: rec.planId, revisionNumber: o.revision || 1, status: 'archived', updatedAt: o.updatedAt, plan: { ...o, planId: aid, profile: {}, planName: `${o.planName} (Revision ${o.revision || 1})` } });
       await db.put('plans', { planId: next.planId, status: rec.status, updatedAt: next.updatedAt, plan: next });
       st.edit = null; ctx.toast('Plan aktualisiert. Die vorherige Fassung wurde archiviert.');
     }

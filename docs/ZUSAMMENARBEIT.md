@@ -2,6 +2,20 @@
 
 Gilt für beliebige Coding-Agents (verschiedene Anbieter und Werkzeuge). Es gibt bewusst **keine automatische Pipeline**. Die Prüfung läuft lokal beim jeweiligen Agent, das Ergebnis steht in der Übergabenotiz.
 
+## Architekturänderungen – vorherige Freigabe ist Pflicht
+
+Kein Coding-Agent darf Architekturänderungen eigenständig durchführen oder als stillschweigende Voraussetzung einer Aufgabe behandeln. Das gilt auch dann, wenn die Änderung technisch einfacher, sauberer oder zukunftssicherer erscheint.
+
+Vor einer möglichen Architekturänderung muss der Agent die Umsetzung an dieser Stelle stoppen und dem Eigentümer konkret mitteilen:
+
+1. **Was hast du vor?** Die geplante Änderung und betroffene Dateien/Module/Schnittstellen konkret benennen.
+2. **Warum?** Das konkrete Problem erklären, das damit gelöst werden soll.
+3. **Welche Auswirkungen hat das?** Betroffene Funktionen, Daten, Kompatibilität, Tests, Wartung und mögliche Risiken benennen.
+4. **Welche Alternative gibt es?** Die kleinstmögliche Lösung ohne Architekturänderung nennen, sofern vorhanden.
+5. **Freigabe:** Explizit fragen, ob der Eigentümer einverstanden ist. Bis zur Zustimmung keine Architekturänderung durchführen.
+
+Eine allgemeine Aufgabenfreigabe gilt nicht als Freigabe für eine Architekturänderung. Bei Ablehnung bleibt die bestehende Architektur verbindlich; die Aufgabe wird innerhalb dieser Grenzen gelöst oder mit einer klaren Begründung zurückgestellt.
+
 ## Rollen
 
 | Rolle | Aufgabe |

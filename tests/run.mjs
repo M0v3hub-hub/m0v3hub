@@ -192,8 +192,15 @@ t('K3/K4: Übersicht „Das wird übertragen“ und Konvention künftiger Datenq
 // --- Verschiebungen & Terminvorschläge (F2) ---
 import { suggestDays } from '../js/modules/plans/domain/calendar.js';
 t('F2: Verschobene Einheit erscheint am Zieltag statt am Ursprungstag', (() => {
-  const mv = delays([{ planId: plan.planId, status: 'accepted', effects: [{ type: 'move_session', fromDate: '2026-01-05', toDate: '2026-01-06', refKey: 'workout:w-str-1', optional: false }] }], plan.planId);
-  return sessionsOn(plan, '2026-01-05', mv).length === 0 && sessionsOn(plan, '2026-01-06', mv).some(s => s.workout.id === 'w-str-1' && s.movedFrom === '2026-01-05');
+  const mv = delays([{ planId: plan.planId, status: 'accepted', effects: [{ type: 'move_session', fromDate: '2026-01-05', toDate: '2026-01-06', refKey: 'track:t-strength', optional: false }] }], plan.planId);
+  return sessionsOn(plan, '2026-01-05', mv).length === 0 && sessionsOn(plan, '2026-01-06', mv).some(s => s.refKey === 'track:t-strength' && s.workout.id === 'w-str-1' && s.movedFrom === '2026-01-05');
+})());
+t('F2: Mehrfaches Verschieben zeigt eine Einheit nur am letzten Zieltag', (() => {
+  const mv = delays([
+    { planId: plan.planId, status: 'accepted', effects: [{ type: 'move_session', fromDate: '2026-01-05', toDate: '2026-01-06', refKey: 'track:t-strength', optional: false }] },
+    { planId: plan.planId, status: 'accepted', effects: [{ type: 'move_session', fromDate: '2026-01-06', toDate: '2026-01-08', refKey: 'track:t-strength', optional: false }] },
+  ], plan.planId);
+  return sessionsOn(plan, '2026-01-05', mv).length === 0 && sessionsOn(plan, '2026-01-06', mv).length === 0 && sessionsOn(plan, '2026-01-08', mv).filter(s => s.refKey === 'track:t-strength').length === 1;
 })());
 t('F2: Terminvorschläge bevorzugen freie Zeitfenster vor Ruhetagen', (() => {
   const s = suggestDays({ days: { 2: { status: 'no_training' }, 3: { status: 'normal', windows: [{ from: '18:00', to: '19:00' }] }, 4: { status: 'rest' } } }, '2026-01-06', 3);

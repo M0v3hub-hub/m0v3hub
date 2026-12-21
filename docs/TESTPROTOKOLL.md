@@ -182,3 +182,36 @@ Datum: 20.12.2026 (Arbeitskopie `d:\movehubfiles\KI\movehub`).
 - **T3:** `js/modules/settings/personal.js` in `routine.js` (Alltagsroutine) und `habits.js` (Gewohnheiten) aufgeteilt; `personal.js` bleibt als schlanke Fassade erhalten.
 - **O1–O6:** Laut Eigentümer abgeschlossen (`docs/BACKLOG.md` aktualisiert).
 - **A3:** Pausiert wegen Widerspruch zu `AGENTS.md` Regel 4 / Entscheidung `X1` (keine fremden Marken-Logos im öffentlichen Repository).
+
+
+## 7. Ergänzung F2 und Pläne-Seite (21.12.2026)
+
+### F2 – Verschieben von Einheiten
+
+- Der vorhandene F2-Code in `js/modules/plans/domain/calendar.js` und `training.js` wurde geprüft. Die ursprüngliche F2-Prüfung schlug fehl, weil der Test `workout:w-str-1` verwendete, obwohl der Montagseintrag im Beispielplan über die Progressionsreihe `track:t-strength` referenziert wird.
+- Testreferenz korrigiert.
+- Zusätzlicher Test ergänzt: Eine bereits verschobene Einheit wird erneut verschoben und erscheint anschließend nur am letzten Zieltag.
+- Ergebnis: beide Verschiebetests und der Terminvorschlagstest bestanden.
+
+### Pläne-Seite
+
+- Aktiver Plan als primärer Bereich mit Status, Laufzeit, Planwoche und Fortschrittsanzeige.
+- Kompakte 7-Tage-Wochenübersicht mit Kalenderwoche, Planwoche, Tagesauswahl, Heute-Sprung und sichtbaren Tagesstatus.
+- Tagesdetails direkt unter der Wochenübersicht; Ruhetage, geplante Einheiten und manuell protokollierte Aktivitäten außerhalb des Plans werden unterschieden.
+- App-Einstiege werden aus dem bestehenden Modul `apps` über dessen öffentliche Schnittstelle bezogen. Das Öffnen einer App markiert keine Einheit als erledigt.
+- Manuelle Rückmeldung (erledigt/ausgefallen), Verschieben auf einen späteren Tag und Planverwaltung ergänzt.
+- Statusverwaltung für Entwurf, geplant, aktiv, pausiert, abgeschlossen, abgebrochen und archiviert; Aktivierung pausiert einen zuvor aktiven Plan, sodass nur ein aktiver Plan besteht.
+- Frühere Planfassungen werden mit `revisionOf` und `revisionNumber` nachvollziehbar zugeordnet. Wiederverwendung abgeschlossener/abgebrochener/archivierter Pläne erstellt eine neue Planphase mit neuer ID und aktuellem Startdatum.
+- Keine Änderung an Datenbankversion, Plan-JSON-Schema, Router, `app.js`, anderen Fachmodulen oder Modulabhängigkeiten.
+
+### Automatische Prüfungen
+
+| Prüfung | Ergebnis |
+|---|---|
+| `node --check js/modules/plans/training.js` | bestanden |
+| `node tests/run.mjs` | 93 Prüfungen bestanden |
+| `node tools/codemap.mjs` | ausgeführt; Codeübersicht aktualisiert |
+| `node tools/check.mjs` | alle statischen Prüfungen bestanden (Logik, Modulgrenzen, Konsistenz, Escaping) |
+| `node tools/check.mjs --e2e` | **nicht erfolgreich ausführbar**: Playwright-Standardbrowser fehlt; System-Chromium ist vorhanden, blockiert aber den lokalen Testserver mit `ERR_BLOCKED_BY_ADMINISTRATOR` |
+
+**Nicht abgenommen:** tatsächliche Browserdarstellung, Interaktionen auf Android, responsives Verhalten auf realen Geräten sowie Light-/Dark-Mode. Dafür ist ein lokaler Browser-/Gerätetest nach dem GitHub-Upload erforderlich.
