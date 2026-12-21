@@ -82,7 +82,7 @@ Start (app.js)
 | `modules/plans/domain/calendar.js` | Planlogik (rein): Planwochen, Stufen, Verzögerung, Verschiebungen, Tagesaufgaben, Kalender. | `SKIP`, `MOVED`, `weekNo`, `totalWeeks`, `phaseAt`, `delays`, `effStep`, `resolve`, `sessionsOn`, `suggestDays`, `planNowText`, `logId`, `phaseDates` |
 | `modules/plans/domain/progression.js` | Regelwerk: reine Funktion. Gleiche Eingabe liefert gleiche Vorschläge. Nichts wird still geändert. | `evaluate` |
 | `modules/plans/domain/validate.js` | Planprüfung (rein): Pflichtfelder, Verweise, Plausibilitätshinweise. Meldungen sind für Nutzer gedacht. | `validatePlan` |
-| `modules/plans/index.js` | Öffentliche Schnittstelle des Moduls Trainingspläne. | `plansScreen`, `dayScreen`, `initPlans`, `todaySummary`, `getLogs`, `getAdaptations`, `activePlanData`, `workoutNames`, `aiContext`, `progressSnapshot`, `completedPlanHistory`, `validatePlan` |
+| `modules/plans/index.js` | Öffentliche Schnittstelle des Moduls Trainingspläne. | `plansScreen`, `dayScreen`, `initPlans`, `todaySummary`, `getLogs`, `getAdaptations`, `activePlanData`, `workoutNames`, `aiContext`, `progressSnapshot`, `completedPlanHistory`, `purgeHealthData`, `validatePlan` |
 | `modules/plans/training.js` | Modul Trainingspläne: Seite „Pläne“, Import, Verwaltung, Tagesansicht, Rückmeldung, Vorschläge. | `initTraining`, `plansScreen`, `dayScreen`, `todaySummary`, `getLogs`, `getAdaptations`, `activePlanData`, `progressSnapshot`, `completedPlanHistory`, `workoutNames`, `aiContext` |
 
 **apps**
