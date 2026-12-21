@@ -51,7 +51,7 @@ export async function progressScreen() {
   const done = logs.filter(l => l.status === 'completed');
   const pct = snapshot.planned ? Math.round(snapshot.completed / snapshot.planned * 100) : 0;
   const completedRows = done.filter(l => stamp(l.loggedAt)).slice(0, 10);
-  const habitMap = new Map((habitData.habits || []).map(h => [h.id, h]));
+  const habitMap = new Map((habitData.habits || []).filter(h => h.kind !== 'weight').map(h => [h.id, h]));
   const habitRows = (habitData.completions || []).filter(c => habitMap.has(c.habitId))
     .reduce((acc, c) => { const list = acc.get(c.habitId) || []; list.push(c); acc.set(c.habitId, list); return acc; }, new Map());
   const historyHabits = [...habitRows.entries()].map(([id, entries]) => ({ habit: habitMap.get(id), entries: entries.sort((a, b) => b.date.localeCompare(a.date)).slice(0, 8), count: entries.length }))
