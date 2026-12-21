@@ -14,7 +14,7 @@
 .progress-panel-heading h2{margin:0;font-size:1.25rem}
 .progress-panel-heading p{grid-column:2;margin:2px 0 0;font-size:.88rem;opacity:.84}
 .progress-panel h3{font:700 .95rem var(--fh);margin:0 0 10px}.progress-panel label,.progress-panel .mut{color:inherit;opacity:.84}
-.progress-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.progress-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}.progress-health .progress-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
 .progress-stats>div{min-width:0;padding:12px;border:1px solid rgba(255,255,255,.25);border-radius:14px;background:rgba(255,255,255,.1)}
 .progress-stats strong{display:block;font:700 clamp(1.25rem,3vw,1.8rem) var(--fh);overflow-wrap:anywhere}
 .progress-stats span,.progress-muted{display:block;font-size:.82rem;opacity:.82}
