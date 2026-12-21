@@ -77,6 +77,7 @@ with sync_playwright() as p:
     pg.reload(); pg.wait_for_selector("#nav a"); nav("Einstellungen")
     ok("Darstellung bleibt nach Neustart gespeichert", pg.input_value("#appearance") == "system")
     pg.emulate_media(color_scheme="light")
+    nav("Übersicht")
     pg.evaluate("navigator.serviceWorker.ready"); until(pg, "() => !!navigator.serviceWorker.controller", timeout=8000)
     ctx.set_offline(True); pg.reload(); pg.wait_for_selector(".tile2")
     ok("Offline: App startet ohne Netz", "Everything connected" in pg.inner_text("main")); ctx.set_offline(False)
