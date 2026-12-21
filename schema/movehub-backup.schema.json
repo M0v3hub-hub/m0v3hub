@@ -43,6 +43,13 @@
           "description": "Editierbares persönliches Profil (siehe docs/ARCHITEKTUR.md, Abschnitt Datenmodell).",
           "type": "object"
         },
+        "routine": {
+          "description": "Optional. Alltagsroutine einschließlich maxTrainingDurationMin (maximal gewünschte Trainingsdauer in Minuten). Ältere Sicherungen ohne dieses Feld bleiben gültig.",
+          "type": ["object", "null"],
+          "properties": {
+            "maxTrainingDurationMin": { "type": "integer", "minimum": 5, "maximum": 240 }
+          }
+        },
         "settings": {
           "type": "object"
         },
