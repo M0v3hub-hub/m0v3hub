@@ -6,6 +6,7 @@
 - Neue Logikprüfungen in `tests/run.mjs`: Kontexttrennung, Fitness-App-Filter, Annahme vor JSON, neuer Planentwurf ohne JSON, Routinenzeitlimit.
 - **Noch nicht ausgeführt:** `node tests/run.mjs`, `node tools/check.mjs`, `node tools/check.mjs --e2e`. Es gibt im Repository derzeit keinen GitHub-Actions-Workflow; die Tests benötigen eine lokale Arbeitskopie mit Node/Python/Playwright.
 - Die vorhandenen Testzahlen weiter unten beziehen sich auf den vorherigen Stand und sind kein Nachweis für diesen Branch.
+- Ein lokaler Checkout-/Testversuch war in dieser Umgebung wegen nicht auflösbarer GitHub-Netzwerkadresse nicht möglich. Deshalb keine Testergebnisse für diesen Branch behauptet.
 
 Getestet in Chromium (headless, Viewport 390 × 844, ähnlich einem Smartphone) und mit Node. Datum der Tests: 17.12.2026.
 
