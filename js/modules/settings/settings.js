@@ -10,8 +10,8 @@ const $ = s => document.querySelector(s);
 let ctx; export const initSettings = c => { ctx = c; return removeHealthNotes(); };
 async function removeHealthNotes() {
   const profile = await db.get('profile', 'main');
-  if (profile && Object.hasOwn(profile, 'healthNotes')) {
-    const clean = { ...profile }; delete clean.healthNotes;
+  if (profile && (Object.hasOwn(profile, 'healthNotes') || Object.hasOwn(profile, 'notes'))) {
+    const clean = { ...profile }; delete clean.healthNotes; delete clean.notes;
     await db.put('profile', clean);
   }
 }
