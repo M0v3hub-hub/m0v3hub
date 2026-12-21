@@ -36,11 +36,11 @@ Die Apps-Seite übernimmt für Hintergrund, äußere Flächen und neutrale Texte
 
 ### Tests und Ergebnis
 
-- Erfolgreicher vollständiger CI-Lauf: [50901004604](https://github.com/M0v3hub-hub/m0v3hub/actions/runs/50901004604), Test-/Code-Commit `09aaf0db043aa401a7fea2ea4237d960369e805b`, Ergebnis **success**.
+- Erfolgreicher vollständiger und abschließender CI-Lauf: [50901822731](https://github.com/M0v3hub-hub/m0v3hub/actions/runs/50901822731), Test-/Code-Commit `b5bb2fe9cf43011f34f04d7fa33c24a1ba94e2fe`, Ergebnis **success**. Der vorherige vollständige Lauf [50901004604](https://github.com/M0v3hub-hub/m0v3hub/actions/runs/50901004604) war ebenfalls erfolgreich.
 - Im Log bestätigt: `OK Logik-Tests`, `OK Modulgrenzen`, `OK Konsistenz`, `OK Escaping`, `OK Browser-Tests`, Abschlussmeldung `Alle Prüfungen bestanden`.
-- Die Browserprüfungen deckten die drei Modi, sofortige Anwendung, Systemwechsel, Speichern nach Reload, Apps-Hintergrund und -Texte, die vier exakten Bereichsfarben, App-Links, Logo-Transparenz sowie Desktop-/Smartphone-Layout ab.
+- Die Browserprüfungen deckten die drei Modi, sofortige Anwendung, Systemwechsel, Speichern nach Reload, Apps-Hintergrund und -Texte, die vier exakten Bereichsfarben, App-Links, die transparente Darstellungsklasse der App-Logos sowie Desktop-/Smartphone-Layout ab. Für die Logo-CSS-Prüfung wurde ein synthetisches `img.app-logo`-Element verwendet, weil die frische CI-Datenbank keine persönlichen Logo-Dateien enthält; die tatsächlichen benutzerdefinierten Bilddateien wurden nicht auf einem realen Gerät geprüft.
 - Zwei vorherige Läufe (`50900694519` und `50900854548`) scheiterten erst beim bestehenden Offline-Test: Nach dem neuen Reload-/Speichertest stand die Seite noch auf Einstellungen, während der Offline-Test die Übersicht erwartete. Die neuen Theme-Prüfungen waren in diesen Läufen bereits erfolgreich. Die Testnavigation wurde vor dem finalen Lauf korrigiert; im finalen Lauf waren alle Prüfungen erfolgreich.
-- Für den Push-Test wurde der Workflow-Branchfilter vorübergehend um diesen Feature-Branch ergänzt und danach auf den unveränderten Stand von `main` zurückgesetzt. Die Workflow-Datei ist daher **nicht** Teil der endgültigen PR-Dateiliste. Der erfolgreiche Lauf lief mit identischem Produktions- und Testcode; der einzige temporäre Unterschied war der zusätzliche Push-Trigger.
+- Für den Push-Test wurde der Workflow-Branchfilter vorübergehend um diesen Feature-Branch ergänzt und danach auf den unveränderten Stand von `main` zurückgesetzt. Die Workflow-Datei ist daher **nicht** Teil der endgültigen PR-Dateiliste. Der erfolgreiche Lauf lief mit identischem Produktions- und Testcode; der einzige temporäre Unterschied war der zusätzliche Push-Trigger. Der finale Testlauf enthält zusätzlich die synthetische Logo-Bildprüfung.
 - Nach dem erfolgreichen Lauf wurden nur Dokumentation und die Rücknahme dieses temporären Workflow-Triggers aktualisiert. Der endgültige PR umfasst weiterhin sieben Dateien.
 
 ### Unverändert / nicht getestet
@@ -50,7 +50,7 @@ Die Apps-Seite übernimmt für Hintergrund, äußere Flächen und neutrale Texte
 
 ### Offene Punkte
 
-- Android-/Gerätetest und Sichtprüfung der Statusleiste auf einem realen Gerät.
+- Android-/Gerätetest, Prüfung der tatsächlich hinterlegten persönlichen Logo-Dateien und Sichtprüfung der Statusleiste auf einem realen Gerät.
 
 ## Vollständige Dateiliste des Pull Requests
 
