@@ -409,3 +409,33 @@ Die Änderungen an Einstellungen und Apps-Seite waren im Repository enthalten, w
 
 ### Erwartetes Verhalten nach Veröffentlichung
 Nach erfolgreicher Veröffentlichung von Release 1.2.6 sollte MoveHub beim nächsten Online-Aufruf den neuen Service Worker erkennen und „Neue Version verfügbar“ anzeigen. Nach Antippen von „Jetzt aktualisieren“ wird der neue Cache aktiviert und die Anwendung neu geladen. Die vorhandenen persönlichen Daten bleiben in IndexedDB erhalten. Falls kein Hinweis erscheint, zuerst den Abschluss der GitHub-Pages-Veröffentlichung abwarten und MoveHub anschließend vollständig schließen und online erneut öffnen. App-Daten nicht löschen.
+
+## Fortschritt: Säulenlayout und Ausschluss von Gesundheitsdaten (21.12.2026)
+
+### Prüfziele
+
+- Aktiver Plan: Nur bis heute fällige Pflichttermine zählen; zukünftige Termine verändern den Nenner nicht. Verschiebungen und bestätigte Auslassungen werden über die bestehende Kalenderlogik berücksichtigt.
+- Gesamtzahl: Abgeschlossene Protokolleinträge werden gezählt; Tennis wird als abgeschlossene Aktivität mitgezählt.
+- Planhistorie: Nur Datensätze mit dem expliziten Status `completed` erscheinen.
+- Abschlusschronik: Nur tatsächliche `loggedAt)-Zeitstempel verwenden; fehlende Zeitstempel nicht schätzen.
+- Körperentwicklung: Nur bestehende Gewichtseinträge.
+- Ernährung/Gewohnheiten: Nur tatsächlich vorhandene Abhakungen; keine Rekonstruktion aus aktuellem Zustand, keine Kalorien-/Makro-/Qualitätsbewertung.
+- Datenschutz: Keine Schmerz-/Krankheitsfelder, Gesundheitsnotizen, medizinischen Phasenfreigaben oder entsprechenden KI-Berichtsabschnitte. Alte bekannte Felder aus Profil, Plänen, Trainingsprotokollen und Anpassungen werden beim Start entfernt.
+- Layout: Fitness oben volle Breite; Health und Nutrition nebeneinander am Desktop; Motivation unten volle Breite; auf schmalen Viewports vertikal gestapelt. Säulenfarben müssen in Light und Dark unverändert bleiben.
+
+### Geänderte Dateien
+
+Die vollständige Liste aller Code- und Testdateien mit konkretem Änderungsinhalt und Grund steht im Abschnitt „Fortschritt: Vier Bereiche und Ausschluss von Gesundheitsdaten“ in `docs/CHANGELOG.md`. Die dortige Liste umfasst `js/modules/progress/history.js`, `css/progress.css`, Plan-/Einstellungs-/KI-Schnittstellen, `js/app.js), `tests/run.mjs) und `tests/e2e.py); die Dokumentationsdateien selbst sind ebenfalls geändert.
+
+### Tatsächliche Testergebnisse
+
+- Status bei Dokumentationserstellung: **noch nicht ausgeführt / CI ausstehend**.
+- Die Logiktests enthalten neue Prüfungen, dass alte Schmerz-/Krankheitsfelder die Progressionsentscheidung nicht mehr beeinflussen und weder aus Profil, Plan, Protokoll noch Anpassungsdaten in den KI-Bericht gelangen.
+- Die Browserprüfungen enthalten neue Prüfungen für den Wegfall medizinischer Phasenfreigaben, den bereinigten Planimport, vier Bereichsflächen, exakte Bereichsfarben, Desktop-Zweispaltenlayout, mobilen horizontalen Überlauf und identische Farben bei gesetztem Dark-Theme.
+- Ergebnisse werden erst nach dem tatsächlichen GitHub-Actions-Lauf als bestanden dokumentiert.
+
+### Noch offen
+
+- Vollständige CI-Prüfung einschließlich Browser-E2E.
+- Sichtprüfung auf einem realen Android-Gerät; diese kann die automatisierte Chromium-Prüfung nicht ersetzen.
+- PWA-Update und tatsächliche Darstellung nach Veröffentlichung separat verifizieren.
