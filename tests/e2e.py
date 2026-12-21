@@ -167,7 +167,7 @@ with sync_playwright() as p:
     ok("Desktop: linke Navigation, großzügige Ränder, Kacheln in einer Reihe", nb["x"] == 0 and 200 <= nb["width"] <= 260 and nb["height"] >= 780 and mb["x"] >= nb["width"] and len(tx) == 1, f"{nb} {mb} {tx}")
     pr = json.loads(json.dumps(plan)); pr["startDate"] = (today - datetime.timedelta(days=today.weekday())).isoformat(); tm = iso_wd % 7 + 1
     for d_ in pr["schedule"][0]["days"]: d_["weekday"] = tm
-    r.goto(BASE + "#/plaene"); r.wait_for_selector("[data-t=imp-new]"); r.locator("[data-t=imp-new]").click(); r.fill("#plText", json.dumps(pr)); r.locator("[data-t=imp-check]").click(); r.wait_for_timeout(300); r.locator("[data-t=imp-go]").click(); r.wait_for_timeout(300); r.locator("[data-t=act]").click(); r.wait_for_timeout(300)
+    r.goto(BASE + "#/plaene"); r.wait_for_selector("[data-t=imp-new]"); r.get_by_role("button", name="Plan importieren", exact=True).click(); r.fill("#plText", json.dumps(pr)); r.locator("[data-t=imp-check]").click(); r.wait_for_timeout(300); r.locator("[data-t=imp-go]").click(); r.wait_for_timeout(300); r.locator("[data-t=act]").click(); r.wait_for_timeout(300)
     r.goto(BASE + "#/einstellungen"); r.wait_for_selector("[data-p=day][data-id=weight]"); r.locator(f"[data-p=day][data-id=weight][data-d='{iso_wd}']").click(); r.wait_for_timeout(300)
     r.goto(BASE + "#/heute"); r.wait_for_selector(".status"); r.wait_for_timeout(300); mr = r.inner_text("main")
     ok("Ruhetag wird positiv dargestellt (Status und Dein Tag)", r.locator(".status h2").inner_text() == "Ruhetag" and "Erholung gehört zum Training" in mr and "Gehen" not in r.locator(".day").inner_text().split("Ruhetag")[0], mr[:300])
