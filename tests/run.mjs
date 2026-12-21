@@ -58,10 +58,14 @@ t('Abgelehnte Vorschläge ändern den Kalender nicht', sessionsOn(plan, '2026-02
 
 
 // --- Kontextbericht (report.js) ---
-import { buildPrompt, SECTIONS } from '../js/modules/ai/domain/report.js';
+import { buildPrompt, SECTIONS, transferOverview, STANDARD_PROMPT_VERSION } from '../js/modules/ai/domain/report.js';
 const all = Object.fromEntries(SECTIONS.map(s => [s[0], true]));
 const dat = { profile: { ageYears: 30, goals: 'Ausdauer' }, plan, logs: [L('2026-02-04', 't-runwalk', { effort: 'light', workoutId: 'w-rw-2', comment: 'gut' })], weights: [{ date: '2026-02-01', weightKg: 91 }], adapt: [], today: '2026-02-12' };
 const rp = buildPrompt('review', 'Knie zwickt manchmal', all, dat);
+t('KI 2.2: Bericht trennt Stammdaten, aktuellen Kontext und Gewohnheiten', rp.includes('=== A. STAMMDATEN UND ROUTINE ===') && rp.includes('=== B. AKTUELLER KONTEXT UND FORTSCHRITT') && rp.includes('=== C. GEWOHNHEITEN UND TÄGLICHE AUFGABEN'));
+t('KI 2.2: Workout-Suche ist zweistufig und wartet vor Plan-JSON auf Nutzerentscheidung', rp.includes('ZUERST WORKOUT-ABGLEICH UND ENTSCHEIDUNG') && rp.includes('Kein JSON in dieser Antwort') && rp.includes('manuelle Aufnahme in MoveHub'));
+t('KI 2.2: Nur Fitness-Apps werden als Trainingsquellen übergeben', (() => { const p = buildPrompt('new', '', { ...all }, { ...dat, apps: [{id:'nrc',name:'Nike Run Club',pillar:'fitness'},{id:'fddb',name:'FDDB',pillar:'nutrition'},{id:'spotify',name:'Spotify',pillar:'motivation'}] }); return p.includes('nrc = Nike Run Club') && !p.includes('fddb = FDDB') && !p.includes('spotify = Spotify'); })());
+t('KI 2.2: Promptversion aktualisiert', STANDARD_PROMPT_VERSION === '2.2');
 t('Prompt: Überarbeitung behält planId und erhöht Revision', rp.includes('planId "beispiel-einstieg"') && rp.includes('revision 2') && rp.includes('startDate "2026-01-05"'));
 t('Prompt: Protokoll, Gewicht, Profil und Anmerkung enthalten', rp.includes('Gehen und Joggen 2') && rp.includes('91 kg') && rp.includes('Ausdauer') && rp.includes('Knie zwickt'));
 t('Prompt: abgewählte Abschnitte fehlen', !buildPrompt('review', '', { ...all, logs: false, weight: false }, dat).includes('TRAININGSPROTOKOLL') && !buildPrompt('review', '', { ...all, weight: false }, dat).includes('GEWICHTSVERLAUF'));
