@@ -121,10 +121,10 @@ with sync_playwright() as p:
     ok("Schriften Montserrat und DM Sans geladen", pg.evaluate("document.fonts.ready.then(() => document.fonts.check('700 16px Montserrat') && document.fonts.check('16px \"DM Sans\"'))"))
     # ChatGPT
     nav("Pläne"); pg.locator("[data-g=open]").click(); pg.wait_for_selector("#gPrompt"); v = pg.input_value("#gPrompt")
-    ok("ChatGPT-Bericht enthält Auftrag, Plan, Protokoll, Format", all(x in v for x in ["AUFTRAG", "AKTUELLER PLAN", "TRAININGSPROTOKOLL", "schemaVersion", "=== C. GEWOHNHEITEN UND TÄGLICHE AUFGABEN", "Ernährung dokumentieren"]))
+    ok("ChatGPT-Bericht enthält Auftrag, Plan, Protokoll, Format", all(x in v for x in ["AUFTRAG", "AKTUELLER PLAN", "TRAININGSZUSAMMENFASSUNG", "schemaVersion", "=== C. GEWOHNHEITEN UND TÄGLICHE AUFGABEN", "Ernährung dokumentieren"]))
     pg.locator("#gptForm input[name=logs]").uncheck(); pg.wait_for_timeout(400)
     ok("Datenschutzhinweis und Markierung der Gesundheitsangaben im ChatGPT-Dialog", "Datenschutz" in pg.inner_text("main") and "enthält Gesundheitsangaben" in pg.inner_text("main") and "Datenschutzeinstellungen deines ChatGPT-Kontos" in pg.inner_text("main"))
-    ok("Abgewählter Abschnitt fehlt im Bericht", "TRAININGSPROTOKOLL" not in pg.input_value("#gPrompt"))
+    ok("Abgewählter Abschnitt fehlt im Bericht", "TRAININGSZUSAMMENFASSUNG" not in pg.input_value("#gPrompt"))
     v = pg.input_value("#gPrompt"); ok("Bericht enthält Standard-Regeln, Profil, Routine, Gewohnheiten", all(x in v for x in ["STANDARD-REGELN (Version 2.2)", "=== A. STAMMDATEN UND ROUTINE ===", "=== B. AKTUELLER KONTEXT UND FORTSCHRITT", "=== C. GEWOHNHEITEN UND TÄGLICHE AUFGABEN", "Sportliche Ausgangssituation: Einsteiger", "Mo: Training nicht möglich; Arbeit: 8-16 Uhr", "Bevorzugte Trainingszeiten: abends", "Maximal gewünschte Trainingsdauer: 30 Minuten", "Ernährung dokumentieren", "Gewicht erfassen"])); pg.locator("[data-g=close]").click()
     ok("Keine externen Netzwerkzugriffe (auch keine Schriften)", all(u.startswith(BASE) for u in reqs), [u for u in reqs if not u.startswith(BASE)][:2])
     # Backup, Reset, Restore
@@ -132,6 +132,7 @@ with sync_playwright() as p:
     with pg.expect_download() as dl: pg.locator("[data-act=export]").click()
     path = os.path.join(tmp, "backup.json"); dl.value.save_as(path); bk = json.load(open(path, encoding="utf-8"))
     ok("Backup-Datei vollständig", bk["kind"] == "movehub-backup" and len(bk["data"]["plans"]) == 2 and len(bk["data"]["sessionLogs"]) == 1 and len(bk["data"]["apps"]) == 8 and bk["data"]["profile"]["heightCm"] == 180 and len(bk["data"]["weightEntries"]) == 4 and bk["schemaVersion"] == "1.1" and len(bk["data"]["habits"]) == 2)
+    pg.locator("details.settings-reset > summary").click()
     ok("Zurücksetzen weist auf Sicherungsdateien und Zwischenablage hin", "Zwischenablage bleiben bestehen" in pg.inner_text("main"))
     pg.locator("[data-act=reset]").click(); toast("zurückgesetzt") if False else pg.wait_for_timeout(500); detail()
     ok("Zurücksetzen löscht Daten", "Noch kein aktiver Plan" in pg.inner_text("main"))
