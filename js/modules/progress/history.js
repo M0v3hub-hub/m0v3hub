@@ -73,7 +73,7 @@ export async function progressScreen() {
   <div class="progress-grid">
     <section class="progress-panel progress-health">
       <div class="progress-panel-heading"><span>02</span><h2>Health</h2><p>Körperentwicklung anhand vorhandener Gewichtseinträge</p></div>
-      <div class="progress-stats"><div><strong>${ws.length ? kg(ws.at(-1).weightKg) : '–'}</strong><span>Letzter Wert · kg</span></div><div><strong>${ws.length}</strong><span>Tageswerte</span></div></div>
+      <div class="progress-stats"><div><strong>${ws.length ? kg(ws.at(-1).weightKg) + ' kg' : '–'}</strong><span>Letzter Wert</span></div><div><strong>${ws.length}</strong><span>Tageswerte</span></div></div>
       ${wl}
       ${ws.length >= 2 ? weightChart(ws) : '<p class="progress-muted">Für einen Gewichtsverlauf sind mindestens zwei Tageswerte nötig.</p>'}
       <div class="progress-inner"><h3>Gewicht dokumentieren</h3>${weightForm()}
