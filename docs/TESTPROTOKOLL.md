@@ -500,3 +500,10 @@ Geprüfte Anwendungsbasis `e0c5883`, Arbeitsbranch `agent/docs-entwicklungsregel
 - `PLAYWRIGHT_BROWSERS_PATH=/tmp/movehub-browser node tools/check.mjs --e2e` bestand lokal mit System-Chromium. Logik, Modulgrenzen, Konsistenz, Escaping und Browserabläufe waren erfolgreich. Der Browserpfad war eine lokale Testeinrichtung.
 - Manueller Quellcodeabgleich zu IndexedDB, Planbereinigung, Feedbackexport und Wiederherstellung sowie den Auslösern von GitHub Actions. Keine Tests mit echten Nutzerdaten.
 - Kein CI-Ergebnis für diesen Dokumentationsstand. Der Branch-Push allein startet den Testworkflow nicht. Android-Gerät, Installation, Offline-Update und produktive Bereitstellung wurden nicht geprüft.
+
+## 1.3-dev01 – Versionswechsel
+
+- Ausgangspunkt war `main` bei `b1267df`. Die produktive Versionsdatei lieferte `1.2.7`.
+- `node tools/check.mjs --e2e` bestand lokal mit System-Chromium über PLAYWRIGHT_BROWSERS_PATH. Logik, Modulgrenzen, Konsistenz, Escaping und Browserabläufe einschließlich sichtbarer App-Version waren erfolgreich.
+- Übergänge in einer isolierten Git-Testkopie mit dem echten Werkzeug geprüft. Von `1.3-dev01` über `1.3-dev02` und `1.3` nach `1.4-dev01` erfolgreich. Schreiben auf `main` scheiterte erwartungsgemäß ohne Versionsänderung. Keine dieser Folgeversionen wurde auf GitHub angelegt.
+- Keine CI-Ausführung für diesen Stand nachgewiesen. Kein Test auf einem Android-Gerät, kein produktiver Update-Test und kein Release-Tag. Freigabe und tatsächliche Abstammung sind weiterhin vor jedem Release zu prüfen.

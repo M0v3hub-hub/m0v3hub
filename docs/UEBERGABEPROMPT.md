@@ -13,6 +13,8 @@ Abnahmekriterien, Grenzen und ausdrücklich erteilte Freigaben
 
 Beginne mit AGENTS.md und folge der dort angegebenen Lesereihenfolge. Prüfe Remote, Branch, Commit, Arbeitsbaum und bestehende Änderungen. Ermittle die aktuelle Version aus js/core/version.js und vergleiche sie mit sw.js und docs/CHANGELOG.md. Verifiziere die Implementierung anhand von js/app.js, den zuständigen Modulen, Tests und .github/workflows/tests.yml.
 
+Ermittle zuerst den neuesten nummerierten Remote-Entwicklungsstand. Bei laufender Entwicklung bildet der abgeschlossene Vorgänger die Basis. Nur dev01 einer neuen Zielversion startet von main. Prüfe App-Version, Cache, Changelog und Branch gemäß AGENTS.md und docs/ZUSAMMENARBEIT.md.
+
 Orientierung zum Stand 1.2.7
 - Fortschritt zeigt vier Bereiche mit Trainings- und Gewohnheitshistorie.
 - Bekannte strukturierte Gesundheitsfelder werden bereinigt. Freitexte können sensible Angaben enthalten.

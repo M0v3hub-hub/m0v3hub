@@ -2,6 +2,10 @@
 
 Status: **bestätigt** (ausdrücklich vom Eigentümer), **angewendet** (Empfehlung umgesetzt, nicht widersprochen), **offen**.
 
+## Branches und App-Versionen
+
+**Bestätigt durch den Eigentümer.** Ab `1.3-dev01` gilt die [Versionskonvention](../AGENTS.md#branch--und-versionskonvention). Die dritte Stelle von `1.2.7` bleibt Teil der Veröffentlichungshistorie. Die nächste reguläre Zielversion ist daher `1.3`.
+
 ## Grundsatz und Architektur
 
 | ID | Entscheidung | Status |

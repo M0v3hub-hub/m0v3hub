@@ -66,7 +66,7 @@ Start (app.js)
 | `core/registry.js` | Beiträge der Module zum KI-Bericht. Das KI-Modul kennt die Module nicht, es sammelt nur. | `registerAiContext`, `collectAiContext` |
 | `core/router.js` | Navigation und Routing (Basis). Bildschirme werden beim Start registriert, das Routing kennt keine Module. | `NAV`, `registerScreens`, `render`, `start` |
 | `core/ui.js` | Gemeinsame Oberfläche: Hinweis-Toast. | `toast` |
-| `core/version.js` | Versionsnummer der App. Wird nur beim Release geändert (tools/release.mjs), gehört zum Cache-Namen in sw.js. | `VERSION` |
+| `core/version.js` | App-Version und Cache-Kennung gemeinsam über tools/release.mjs setzen. | `VERSION` |
 
 **home**
 
@@ -167,7 +167,7 @@ Start (app.js)
 | `tests/run.mjs` | Tests der domain-Schicht: node tests/run.mjs |
 | `tools/check.mjs` | Führt alle automatischen Prüfungen aus. Aufruf: node tools/check.mjs  (--e2e zusätzlich Browser-Tests, braucht Python und Playwright) |
 | `tools/codemap.mjs` | Erzeugt den automatischen Teil von docs/CODEMAP.md (Dateien, Schnittstellen, Routen, Datenverantwortung). |
-| `tools/release.mjs` | Setzt die Version (nur dieser Befehl ändert sie). Aufruf: node tools/release.mjs 1.3.0 |
+| `tools/release.mjs` | Setzt App- und Cache-Version für einen Entwicklungsstand oder ein freigegebenes Release. |
 | `tools/sync-sw.mjs` | Erzeugt die Dateiliste (ASSETS) in sw.js aus den vorhandenen Dateien. Aufruf: node tools/sync-sw.mjs  (--check prüft nur) |
 
 <!-- GENERIERT:ENDE -->

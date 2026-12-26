@@ -2,14 +2,9 @@
 
 Dauer: etwa 10 Minuten. Du brauchst einen PC (oder Tablet) mit Browser und ein kostenloses GitHub-Konto.
 
-## Erstveröffentlichung
+## Produktivquelle
 
-1. Auf github.com anmelden. Oben rechts „+“ → „New repository“.
-2. Name z. B. `movehub`. Sichtbarkeit **Public** (nötig für kostenloses GitHub Pages). „Create repository“.
-3. „uploading an existing file“ wählen. Den Ordner `movehub` auf dem PC öffnen, **alles darin** markieren und ins Browserfenster ziehen. Der Inhalt, nicht der Ordner selbst: `index.html` muss ganz oben im Repository liegen. Versteckte Dateien (`.gitignore`) werden vom Browser-Upload oft nicht mitgenommen. Das ist unkritisch.
-4. Unten „Commit changes“.
-5. „Settings“ → „Pages“ → „Source“: „Deploy from a branch“ → Branch `main`, Ordner `/ (root)` → „Save“.
-6. Nach 1 bis 2 Minuten steht oben auf der Pages-Seite die Adresse: `https://DEINNAME.github.io/movehub/`.
+Die bestehende [MoveHub-PWA](https://m0v3hub-hub.github.io/m0v3hub/) wird über GitHub Pages aus dem Stamm von `main` veröffentlicht. Entwicklungsbranches lokal prüfen. Keine Dateien direkt auf `main` hochladen.
 
 ## Auf dem Handy installieren
 
@@ -21,11 +16,12 @@ Die App läuft danach auch ohne Netz. Nur das Öffnen anderer Apps, ChatGPT und 
 
 ## Aktualisieren
 
-1. Neue Dateien auf GitHub hochladen (gleicher Weg wie oben; bestehende Dateien werden überschrieben).
-2. Beim nächsten Öffnen zeigt MoveHub oben „Neue Version verfügbar“. Auf „Jetzt aktualisieren“ tippen.
-3. Deine Daten bleiben erhalten. Sie liegen nicht in den App-Dateien.
-
-**Für jedes neue Release:** Versionsnummer ausschließlich mit `node tools/release.mjs X.Y.Z` erhöhen (zum Beispiel `node tools/release.mjs 1.2.6`). Das Werkzeug aktualisiert gemeinsam `js/core/version.js`, den Cache-Namen in `sw.js` und die dortige Asset-Dateiliste. Diese Werte nicht von Hand ändern. Anschließend `node tools/check.mjs` ausführen und alle Änderungen committen bzw. nach `main` übernehmen. So erhält der Service Worker einen neuen Cache-Namen und installiert die aktuellen App-Dateien.
+1. Freigabe des Eigentümers für den konkreten Abschlusscommit, Merge und produktive Veröffentlichung prüfen. [Versionsregeln](../AGENTS.md#branch--und-versionskonvention) beachten. Zielversion und freien Tag vorab prüfen.
+2. Vom letzten freigegebenen Entwicklungscommit einen temporären Branch für den Release-PR erstellen, zum Beispiel `movehub/v1.3`. Er enthält nur die abschließende Vorbereitung derselben Zielversion. Der nummerierte Entwicklungsbranch bleibt erhalten.
+3. Dort `node tools/release.mjs 1.3` ausführen. Das entfernt den Entwicklungszusatz aus App-Version und Cache und synchronisiert die Assets. Changelog mit `# 1.3 – …` beginnen und die Entwicklungsstände darunter erhalten. README, Testprotokoll und Codeübersicht prüfen.
+4. `node tools/check.mjs --e2e` ausführen, PR gegen `main` öffnen und CI für den finalen Commit kontrollieren. Den PR nach Freigabe per Squash übernehmen, damit kein Zwischencommit mit Entwicklungszusatz auf der Hauptlinie landet.
+5. Den tatsächlichen freigegebenen Commit auf `main` verifizieren und als Maintainer mit `git tag -a v1.3 <Commit-SHA> -m "MoveHub 1.3"` markieren. Mit `git push origin refs/tags/v1.3` nur diesen Tag übertragen. Zuordnung kontrollieren. Keine vorhandenen Tags ersetzen.
+6. GitHub Pages, Live-Version, Cache, Asset-Liste und Update-Verhalten prüfen. Anschließend beginnt die reguläre Folge mit `movehub/v1.4-dev01` vom veröffentlichten `main`.
 
 **PWA nach einem Update aktualisieren:** Gerät online verbinden und MoveHub öffnen. Sobald „Neue Version verfügbar“ erscheint, „Jetzt aktualisieren“ antippen. MoveHub lädt danach die neue Version und startet neu; persönliche Daten in IndexedDB bleiben erhalten. Erscheint kein Hinweis, zuerst prüfen, ob GitHub Pages die aktuelle `main`-Version bereits veröffentlicht hat, dann MoveHub vollständig schließen und erneut online öffnen. App-Daten nicht löschen.
 

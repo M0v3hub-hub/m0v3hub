@@ -1,3 +1,28 @@
+# 1.3-dev01 – Branch- und Versionskonvention
+
+**Entwicklungsstand auf `movehub/v1.3-dev01`**, abgeleitet vom freigegebenen `main` bei `b1267df`. Die veröffentlichte App bleibt bei `1.2.7`. Nächste Zielversion ist `1.3`.
+
+Die App zeigt in den Einstellungen den Entwicklungsstand. Der Cache hat dieselbe Versionskennung. Das Werkzeug prüft Branch und Versionsfolge, damit abgeschlossene Stände eindeutig zugeordnet werden können. Trainingsfunktionen, Datenmodelle, Nutzerdaten, Import und KI bleiben unverändert.
+
+| Datei | Änderung und Grund |
+|---|---|
+| `AGENTS.md` | Alte Branchvorgaben durch verbindliche Nummerierung, Vorgängerregel, Freigaben und Tagpflicht ersetzen. |
+| `README.md` | Entwicklungsstand und Veröffentlichung unterscheidbar machen. |
+| `docs/BEREITSTELLUNG.md` | Release-PR und Tag auf dem freigegebenen Hauptbranch erklären, um dev-Versionen aus main herauszuhalten. |
+| `docs/CHANGELOG.md` | Erste Überleitung und tatsächlichen Dateiumfang dokumentieren. |
+| `docs/CODEMAP.md` | Generierte Beschreibung von Versionsdatei und Werkzeug aktualisieren. |
+| `docs/ENTSCHEIDUNGEN.md` | Entscheidung und historisches Ausgangsformat festhalten. |
+| `docs/TESTPROTOKOLL.md` | Lokale Tests und Grenzen der Prüfung nachweisen. |
+| `docs/UEBERGABEPROMPT.md` | Für Folgeaufträge die richtige Ausgangsbasis prüfen lassen. |
+| `docs/ZUSAMMENARBEIT.md` | Anlage und Abschluss fortlaufender Entwicklungsstände erläutern. |
+| `js/core/version.js` | App-Version für Anzeige und bestehende Exportmetadaten setzen. |
+| `sw.js` | Cache nach dem Entwicklungsstand benennen, um alte Assets zu trennen. |
+| `tests/consistency.mjs` | Version, Cache, Branch, Changelog und zulässige Übergänge prüfen. |
+| `tests/e2e.py` | Die sichtbare Version in den Einstellungen kontrollieren. |
+| `tools/release.mjs` | Entwicklungs- und Releaseformate zulassen und ungültige Wechsel vor dem Schreiben abweisen. |
+
+Alle fünf lokalen Prüfbereiche und die isolierte Versionsfolge bestanden. Kein CI- oder Android-Nachweis. Abstammung, Freigaben und Tags müssen zusätzlich verifiziert werden. Keine Architekturänderung und keine Veröffentlichung. Details im [Testprotokoll](TESTPROTOKOLL.md).
+
 # Dokumentationspflege zu 1.2.7 – ohne Versionswechsel
 
 Die Anleitung erklärt, wie Feedback vor einem Gerätewechsel separat exportiert wird und welche älteren Planfelder entfallen. Die Übergabe enthält keinen früheren Entwicklungsauftrag mehr. Es gibt keine neuen oder geänderten App-Funktionen. Architektur, Daten, Version und Cache bleiben unverändert.
