@@ -1,53 +1,67 @@
-# AGENTS.md – Einstieg für alle Coding-Agents
+# MoveHub – verbindliche Regeln für das gesamte Repository
 
-MoveHub („Fitness & Health Hub“, Motto „Everything connected. One intelligent hub.“) ist eine lokale PWA: HTML, CSS und JavaScript (ES-Module) ohne Build, Daten in IndexedDB, kein Backend, keine Konten, Hosting als statische Dateien (GitHub Pages). Sie verbindet bestehende Fitness- und Gesundheits-Apps, ersetzt sie aber nicht. Das Repository ist öffentlich: **Nutzerdaten gehören nie hinein.**
+MoveHub ist eine lokale, offlinefähige PWA. Sie verbindet spezialisierte Apps für Fitness, Ernährung, Gesundheit und Motivation. Erhalte bestehende Funktionen und Daten. Löse den Auftrag mit der kleinsten verständlichen, wartbaren und testbaren Änderung.
 
-## 1. Zuerst lesen (in dieser Reihenfolge)
+## Vor jeder Änderung
 
-| Nr. | Datei | Inhalt |
-|---|---|---|
-| 1 | `AGENTS.md` | diese Regeln |
-| 2 | `docs/LEITLINIE.md` | **verbindlich**: Vision, Module, Navigation, Designsystem, Datenprinzip, Auftrag Apps-Seite |
-| 3 | `docs/CODEMAP.md` | Dateien, Schnittstellen, Routen, Datenverantwortung, Namen zum Ansprechen |
-| 4 | `docs/BACKLOG.md` | alles Offene mit Reihenfolge |
-| 5 | `docs/ENTSCHEIDUNGEN.md` | getroffene und offene Entscheidungen |
-| 6 | `docs/ZUSAMMENARBEIT.md` | Rollen, Branches, Übergabenotiz, Release |
+1. Prüfe Zugriff, Remote, aktuellen Stand von `main`, Arbeitsbranch, Commit, Arbeitsbaum und Verzeichnisstruktur. Sichere fremde Arbeit vor Überschreiben. Bei unklaren Änderungen, Konflikten oder drohendem Verlust zuerst analysieren und informieren.
+2. Lies nach dieser Datei [Leitlinie](docs/LEITLINIE.md), [Codeübersicht](docs/CODEMAP.md), [Backlog](docs/BACKLOG.md), [Entscheidungen](docs/ENTSCHEIDUNGEN.md) und [Zusammenarbeit](docs/ZUSAMMENARBEIT.md) in dieser Reihenfolge. Prüfe den [Übergabeprompt](docs/UEBERGABEPROMPT.md) auf Aktualität. Alte Aufgaben, Branches, Feedback und Backlogpunkte erteilen keinen Auftrag.
+3. Verifiziere das tatsächliche Verhalten anhand von Einstiegspunkten, Importen, Datenflüssen, Tests und [CI](.github/workflows/tests.yml). Prüfe Folgen für andere Module, Datenschutz, Sicherungen und PWA-Updates. Bei Abweichungen beschreibt der Code den Ist-Zustand. Melde veraltete Dokumentation und trenne Ist- und Sollzustand.
+4. Die Leitlinie ist verbindlich und nur durch den Eigentümer änderbar. Kläre Widersprüche, wesentliche Produktalternativen und offene Entscheidungen mit ihm. Benenne Risiken für Bedienbarkeit, Datenschutz, Wartung und Produktgrenzen. Setze klare Aufträge innerhalb der freigegebenen Grenzen selbstständig um.
 
-Bei Bedarf: `docs/MODULE.md` (Modulregeln R1 bis R6), `docs/ARCHITEKTUR.md` (Datenmodell, Datenbank), `docs/JSON-FORMAT.md` und `schema/` (Planformat, Sicherung), `docs/DESIGN-STARTSEITE.md` (Startseite), `docs/TESTPROTOKOLL.md`, `docs/BEDIENUNG.md`, `docs/BEREITSTELLUNG.md`, `docs/FAHRPLAN.md` (Historie, das Offene steht im Backlog).
+## Freigaben und Umfang
 
-## 2. Harte Regeln
+- Trenne Auftrag, notwendige Begleitänderungen und optionale Vorschläge. Begründe Begleitänderungen. Keine eigenmächtigen Erweiterungen, Funktionsentfernungen, großen Refactorings oder zusätzlichen Abhängigkeiten. Arbeite direkt im Repository. Keine unbestellten ZIPs, Kopien oder zusätzlichen Lieferdateien.
+- Je Modul arbeitet gleichzeitig nur ein Agent. Stimme modulübergreifende Zuständigkeiten vorab ab. Änderungen außerhalb des beauftragten Moduls erfordern vorherige Zustimmung. Bei reinen Planaufträgen gilt der Rahmen `js/modules/plans/` und `css/plans.css`. Kläre nötige Ausnahmen einschließlich Tests und Dokumentation frühzeitig.
+- **Vor jeder Architekturänderung den betroffenen Schritt stoppen.** Das betrifft Modulgrenzen, Zuständigkeiten, Schichten, Abhängigkeiten, Schnittstellen, Routing, Speicher, Datenmodelle, Formate, Datenstrategie, Dienste, Repositories, Technik, Build, Hosting und Deployment. Erkläre Problem und Istzustand, Vorschlag mit Dateien, Nutzen, Nachteile, Risiken, Auswirkungen auf Module, Daten, Kompatibilität, Tests und Wartung, Migrationsaufwand, kleinste Alternative innerhalb der Architektur und Empfehlung. Frage ausdrücklich nach Zustimmung und warte darauf. Eine Aufgabenfreigabe genügt dafür nicht.
+- Architektur, Versionswechsel, Merge und produktive Veröffentlichung jeweils ausdrücklich für den konkreten Vorgang freigeben lassen. Frühere Freigaben gelten nicht fort. Bei Ablehnung innerhalb der Grenzen lösen oder den offenen Teil begründen.
 
-1. **Die Leitlinie hat Vorrang** vor jedem Einzelauftrag. Widerspruch: nachfragen, nicht selbst entscheiden. Die Leitlinie ändert nur der Eigentümer.
-2. **Nicht neu entwickeln.** Erst den Ist-Zustand prüfen. Keine ungefragten Umbauten. Vorhandene Funktionen und Daten bleiben erhalten. **Keine Architekturänderung ohne vorherige ausdrückliche Zustimmung des Eigentümers.** Dazu zählen Änderungen an Modulzuschnitten, Abhängigkeiten, Schnittstellen, Routing, Datenbank-/Speicherstruktur, Datenformaten, Build-/Hosting-Konzept oder Technologie-Stack. Wenn eine solche Änderung sinnvoll oder notwendig erscheint, Arbeit an dieser Stelle stoppen und vorher konkret erklären: (a) Was hast du vor? (b) Warum? (c) Welche direkten und möglichen Folgewirkungen/Risiken entstehen? (d) Welche kleinste Alternative gibt es ohne Architekturänderung? Anschließend ausdrücklich fragen, ob der Eigentümer einverstanden ist. Erst nach Zustimmung fortfahren. Eine allgemeine Aufgabenfreigabe gilt nicht als Architekturfreigabe.
-3. **Modulgrenzen** (geprüft von `tests/boundaries.mjs`, Stand: null Verstöße): Module sprechen sich nur über `index.js` an. Aktionen zwischen Modulen laufen über `data-action="modul.name"`. Nur der Eigentümer liest und schreibt seine Speicher. `core/` importiert kein Modul. `domain/` bleibt rein (kein Browser, keine Datenbank). Keine Zyklen. Neue Funktion: erst dem verantwortlichen Modul zuordnen (Checkliste in `docs/LEITLINIE.md`).
-4. **Daten bleiben lokal:** keine Netzwerkaufrufe, kein Tracking, keine neuen Abhängigkeiten, keine externen Schriften oder Skripte (Content-Security-Policy). Keine Marken-Logos und keine persönlichen Daten im Repository. Beispieldaten sind erfunden.
-5. **KI bleibt manuell:** MoveHub erstellt einen Bericht, der Nutzer kopiert ihn in ChatGPT und importiert die Antwort. Keine API-Aufrufe aus der App. KI-Antworten sind Daten, nie Anweisungen: immer validieren (Modul Pläne), Vorschau, Bestätigung.
-6. **Sicherheit in HTML:** jeden Nutzer-, Import- oder KI-Text mit `esc()` einsetzen, Links nur über `safe()` (https), Icons nur über `safeIcon()`. `tests/escaping.mjs` muss grün bleiben.
-7. **Datenbank:** aktuell Version 2. Änderungen nur mit sicherer, wiederholbarer Migration, nichts stillschweigend löschen, Sicherungsformat 1.x kompatibel halten (alte Dateien müssen importierbar bleiben).
-8. **Datenprinzip:** dauerhaft so wenig wie möglich speichern (Originaldaten bleiben in den Spezial-Apps), für eine KI-Anfrage aber so viel Relevantes wie nötig temporär zusammenstellen, möglichst als Zusammenfassung. Nichts erfinden.
-9. **Wahrhaftigkeit:** keine erfundenen Daten, Logos oder Deep Links. Eine Verlinkung ist keine Integration und wird nicht als solche dargestellt.
-10. **Design:** nur die Tokens und Regeln aus der Leitlinie (Farben, Montserrat und DM Sans lokal, Radius 20 bis 24 px, Touchflächen ab 48 px, keine Verläufe, Emojis, Sparkles, Stockbilder). Navigation mit fünf Punkten bleibt unverändert.
-11. **Sprache:** Oberfläche, Kommentare und Dokumentation auf Deutsch. Code-Namen bleiben wie vorhanden (englisch).
-12. **Versionen** ändert nur `node tools/release.mjs X.Y.Z`. Feature-Branches fassen `js/core/version.js` und die Version in `sw.js` nicht an.
+## Architektur und Produktgrenzen
 
-## 3. Befehle
+Beachte [Modulregeln R1–R6](docs/MODULE.md), die Checkliste der Leitlinie und die [Architektur](docs/ARCHITEKTUR.md). Bewahre den modularen Monolithen mit HTML, CSS, JavaScript-ES-Modulen und IndexedDB ohne Build, Backend oder Konten.
 
-| Befehl | Zweck |
-|---|---|
-| `node tools/check.mjs` | alle automatischen Prüfungen (Logik, Modulgrenzen, Konsistenz, Escaping) |
-| `node tools/check.mjs --e2e` | zusätzlich Browser-Tests (braucht Python, Playwright, Chromium). Bei jeder Oberflächenänderung ausführen |
-| `node tools/codemap.mjs` | docs/CODEMAP.md aktualisieren (nach Änderungen an Dateien, Exporten, Routen, Speichern) |
-| `node tools/sync-sw.mjs` | Dateiliste in `sw.js` erzeugen (nach neuen oder verschobenen Dateien) |
-| `node tools/release.mjs 1.3.0` | Version setzen (nur Maintainer) |
-| `python3 -m http.server 8000` | lokal ansehen (`http://localhost:8000`) |
+- **Start** (`js/app.js`) verdrahtet Module und übergibt benötigte Funktionen. **Basis** (`js/core/`) importiert keine Fachmodule. Gemeinsame Hilfen wiederverwenden. Domänenlogik in `domain/` bleibt frei von Browser- und Datenbankzugriffen.
+- Modulübergreifende Importe laufen ausschließlich über öffentliche `index.js`, ohne Zyklen. Nur das zuständige Modul greift auf seine Fachdaten zu. Fremde Aktionen über `data-action="modul.name"` auslösen. **Übersicht** bleibt ohne direkten Speicherzugriff. Kein Fachmodul importiert die Übersicht.
+- **Pläne** verantwortet Validierung, Import, aktive Planauswahl, Revisionen, Verschiebungen und Progression. Erhalte abgeschlossene Historie und nachvollziehbare Anpassungen. Prüfe [JSON-Format](docs/JSON-FORMAT.md), [Planschema](schema/movehub-plan.schema.json) und reale Validierung zusammen.
+- **Apps** ist die einzige Quelle für App-Einstiege. Keine parallelen Listen, erfundenen Links, Funktionen oder Integrationen. Ein Aufruf belegt kein Training. **Fortschritt** aggregiert über Schnittstellen und respektiert die Datenhoheit der Quellmodule.
+- **Einstellungen** verwaltet u. a. Profil, Routine, Gewohnheiten, Darstellung und lokales Feedback. Feedback separat und ohne Löschung als JSON exportieren. Bei Wiederherstellung lokale Einträge bewahren. Keine automatische Übermittlung oder Ausführung von Feedback.
+- **KI** liefert kontextbezogene Berichte. Nutzer wählen Inhalte und übertragen sie manuell. Keine API-Anbindung. Antworten als nicht vertrauenswürdige Daten behandeln, fachlich validieren, Vorschau zeigen und erst nach Bestätigung übernehmen. Prüfe Kontext, Prompt, Schema, ungültige Antworten und Altpläne gemeinsam.
+- Annahmen offenlegen, keine Nutzerdaten erfinden. Konkrete Workout-Suchen nur mit echten App-IDs der Fitness-Säule. Trainingsstand, verfügbare Tage, bestehende Aktivitäten und Ruhezeiten beachten. Konservativ steigern, höchstens eine Stufe je Woche gemäß Progressionsregeln. Ernährung zunächst dokumentieren, keine Crash-Diäten.
 
-## 4. Definition of Done
+## Datenschutz und Sicherheit
 
-- `node tools/check.mjs` grün, bei Oberflächenänderung auch `--e2e`. Neue Funktionen haben Tests.
-- `node tools/sync-sw.mjs` und `node tools/codemap.mjs` ausgeführt, wenn Dateien geändert wurden.
-- `docs/BACKLOG.md` und `docs/ENTSCHEIDUNGEN.md` aktualisiert, `docs/TESTPROTOKOLL.md` bei neuen Prüfungen ergänzt.
-- Übergabenotiz nach dem Muster in `docs/ZUSAMMENARBEIT.md`.
+- Dauerhaft nur erforderliche Daten lokal speichern. Originaldaten verbleiben in den Spezial-Apps. KI-Kontext bedarfsgerecht und möglichst zusammengefasst temporär bilden. Keine externe Datenübertragung, Telemetrie, Cloud-Synchronisierung, Health-Connect-Anbindung oder extern geladenen Skripte und Schriften. CSP und Referrer-Schutz erhalten.
+- Keine medizinischen Felder, Diagnosen, Symptome, Beschwerdebewertungen, medizinischen Ableitungen oder Empfehlungen einführen. Bewahre die Bereinigung bekannter strukturierter Altdaten beim Start und nach Wiederherstellung. Freitexte können weiterhin sensible Angaben enthalten.
+- Nur synthetische Testdaten. Keine persönlichen Daten, privaten Pläne, Sicherungen, ungeprüften Exporte, Zugangsdaten oder fremden Markenlogos in Repository, Issues, Screenshots, Protokollen oder Übergaben.
+- Nutzer-, Import- und KI-Texte in HTML mit `esc()` absichern. Links mit `safe()` prüfen, für neue externe Ziele HTTPS verwenden. Nutzerbilder nur über `safeIcon()`. Eingaben vor dem Schreiben validieren.
+- Datenänderungen nur nach Freigabe mit sicherer, wiederholbarer Migration. Plan- und [Sicherungsformate](schema/movehub-backup.schema.json) rückwärtskompatibel halten, auch Sicherungen 1.0 und 1.1 prüfen. Fehlerfälle, Wiederherstellung und Datenbestand testen. Keine stillen Löschungen oder Updates, die das Löschen lokaler Daten voraussetzen.
 
-## 5. Dateien mit Konfliktrisiko (vor Änderung neuesten Stand holen, kleine Commits)
+## Oberfläche und Sprache
 
-`js/core/*`, `js/app.js`, `css/style.css` (eine gemeinsame Datei), `index.html`, `docs/BACKLOG.md`, `docs/ENTSCHEIDUNGEN.md`. Generiert, nie von Hand: `sw.js` (Dateiliste), der markierte Teil von `docs/CODEMAP.md`.
+Deutsch für Austausch, Oberfläche, Kommentare und Dokumentation. Englische Codebezeichner beibehalten. Navigation unverändert mit Übersicht, Pläne, Apps, Fortschritt und Einstellungen. KI bleibt kontextbezogen ohne eigenen Menüpunkt oder Dashboard-Kachel.
+
+Nutze die Tokens der Leitlinie und das [Startseitendesign](docs/DESIGN-STARTSEITE.md). Mobile-first, responsive, System/Hell/Dunkel, lokale Montserrat und DM Sans, Kartenradius 20–24 px, Touchflächen mindestens 48 px. Keine Verläufe, Emojis, Sparkles, Stockbilder oder unnötigen Animationen.
+
+## Git und Prüfungen
+
+1. Pro Aufgabe einen aktuellen isolierten Branch verwenden, bevorzugt `agent/<modul>-<thema>`, alternativ Feature-, Fix- oder zugewiesener Codex-Branch. Nie direkt auf `main` arbeiten. Kein eigenmächtiger Force-Push, Hard Reset, Umschreiben der Historie, Löschen von Branches oder Verwerfen fremder Änderungen.
+2. Kleine zusammenhängende Commits mit aussagekräftigem Betreff. Vor Änderungen an gemeinsam genutzten Dateien den neuesten Stand prüfen, besonders bei Start, Basis, CSS, HTML, Backlog und Entscheidungen.
+3. Nach relevanten Datei-, Export-, Routen- oder Speicheränderungen `node tools/codemap.mjs` ausführen. Bei hinzugefügten, verschobenen oder entfernten App-Assets `node tools/sync-sw.mjs` ausführen. Generierte Bereiche nie manuell bearbeiten. Mit `node tools/codemap.mjs --check` und `node tools/sync-sw.mjs --check` kontrollieren.
+4. Bestehende Tests erhalten. Neue Funktionen testen, Fehler möglichst mit Regressionstests absichern. Schnittstellen und betroffene Nutzerabläufe prüfen. Bei jeder Änderung `node tools/check.mjs` für Logik, Modulgrenzen, Konsistenz und Escaping ausführen. Gesamtsuite soweit möglich, bei UI-Änderungen zwingend `node tools/check.mjs --e2e` mit Python, Playwright und Chromium.
+5. Mobile und Desktop, Navigation, Bedienbarkeit, Scrollen, Textüberlauf, Erscheinungsmodi, Formulare, Speichern und Wiederherstellen prüfen. Reale Interaktionen wie den Dateiauswahldialog nutzen. Bei PWA-Änderungen Installation, Offlinebetrieb, Cache-Wechsel und Datenerhalt prüfen.
+6. Im PR Ziel, Umsetzung, Module, technische und datenschutzbezogene Folgen, Tests, offene Punkte und gegebenenfalls UI-Bilder angeben. Vor dem freigegebenen Merge Basis aktualisieren, Diff und Tests erneut prüfen und CI für den konkreten Commit kontrollieren. Fehlende Prüfungen offen ausweisen. Ein Push löst nicht auf jedem Branch CI aus.
+
+## Dokumentation und Übergabe
+
+Dokumentiere relevante Änderungen im selben Arbeitsgang. Halte die fachlichen Details in den zuständigen Dokumenten und prüfe Aussagen am abschließenden Git-Diff.
+
+- [Changelog](docs/CHANGELOG.md) je relevanter Änderung mit Zweck und Nutzen, neuen, geänderten und unveränderten Funktionen, Tests, CI, Einschränkungen, Risiken und offenen Punkten. Für **jede** tatsächlich geänderte Datei vollständigen relativen Pfad, konkrete Änderung und Grund angeben.
+- [Testprotokoll](docs/TESTPROTOKOLL.md) mit Befehlen, Ergebnissen, Fehlern, Korrekturen, CI-Läufen und offenen manuellen Prüfungen pflegen. Erfolg, Fehlschlag, ausgelassen, technisch blockiert und ausstehende CI unterscheiden. Browserautomatisierung belegt keinen Android-Gerätetest.
+- Backlog und [Bedienung](docs/BEDIENUNG.md) bei Funktionsänderungen, Entscheidungen bei neuen Beschlüssen, Codeübersicht bei geänderten Zuständigkeiten und Schnittstellen aktualisieren. [README](README.md) bei Änderungen an Stand, Version, Funktionen, Voraussetzungen oder Start und den Übergabeprompt bei wesentlichen Änderungen nachführen.
+- Abschluss nach dem Muster in [Zusammenarbeit](docs/ZUSAMMENARBEIT.md) mit Aufgabe, Rolle, Begründung, Modulen, tatsächlichen Dateien, neuen und unveränderten Funktionen, Architektur- und Datenfolgen, Migration, Tests samt Lücken, Dokumentation, Risiken, offenen Fragen, Branch, Commit, PR und ausstehenden Freigaben.
+
+## Releases
+
+GitHub Pages kann bei Änderungen an `main` produktiv veröffentlichen. Vor einem solchen Merge die Veröffentlichungsfreigabe klären. Nur der Maintainer setzt die freigegebene Zielversion mit `node tools/release.mjs X.Y.Z`. Feature-Branches ändern weder `js/core/version.js` noch die Cache-Version in `sw.js`. Update-Strategie vor Cache-Änderungen prüfen.
+
+Vor und nach der [Bereitstellung](docs/BEREITSTELLUNG.md) App-Version, Cache-Kennung, Assets und Tests abgleichen. Nach Veröffentlichung CI, Pages-Deployment, produktive URL und Update-Verhalten prüfen. Offene reale Gerätetests festhalten.

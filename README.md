@@ -18,17 +18,17 @@ Release vom 22.12.2026: Fortschrittsübersicht mit vier Bereichen und historisch
 
 ## Für Entwickler und Coding-Agents
 
-Einstieg: [AGENTS.md](AGENTS.md). Danach `docs/LEITLINIE.md`, `docs/CODEMAP.md`, `docs/BACKLOG.md`, `docs/ENTSCHEIDUNGEN.md`, `docs/ZUSAMMENARBEIT.md`. Alle Prüfungen: `node tools/check.mjs`. Übergabeprompt zum Kopieren: `docs/UEBERGABEPROMPT.md`.
+Einstieg: [AGENTS.md](AGENTS.md). Danach `docs/LEITLINIE.md`, `docs/CODEMAP.md`, `docs/BACKLOG.md`, `docs/ENTSCHEIDUNGEN.md`, `docs/ZUSAMMENARBEIT.md`. Basisprüfungen mit `node tools/check.mjs`, vollständige Suite mit `node tools/check.mjs --e2e`. Übergabeprompt zum Kopieren: `docs/UEBERGABEPROMPT.md`.
 
 ## Inhalt
 
 | Ordner / Datei | Zweck |
 |---|---|
 | `index.html`, `manifest.webmanifest`, `sw.js` | App, Installierbarkeit, Offlinebetrieb |
-| `js/` | Programmcode (`domain/` Logik ohne Browserbezug, `data/` Speicher, Rest Oberfläche) |
+| `js/` | `app.js` verbindet `core/`, `home/` und `modules/`. IndexedDB und Sicherung liegen in `core/data/`, reine Fachlogik in den jeweiligen `domain/`-Ordnern |
 | `css/`, `icons/` | Aussehen |
 | `schema/`, `examples/` | JSON-Formate und ein erfundener Beispielplan |
-| `tests/` | Automatische Tests (`node tests/run.mjs`, optional `python3 tests/e2e.py`) |
+| `tests/` | Logik, Modulgrenzen, Konsistenz, Escaping und Browserabläufe (Python, Playwright, Chromium) |
 | `docs/` | Bedienung, Bereitstellung, Architektur, JSON-Format, Testprotokoll |
 
 ## Schnellstart
@@ -36,6 +36,8 @@ Einstieg: [AGENTS.md](AGENTS.md). Danach `docs/LEITLINIE.md`, `docs/CODEMAP.md`,
 1. Bereitstellen: `docs/BEREITSTELLUNG.md` (GitHub Pages, ca. 10 Minuten).
 2. Auf dem Handy in Chrome öffnen und „App installieren“ wählen.
 3. Bedienen: `docs/BEDIENUNG.md`.
+
+Für den lokalen Start im Projektordner `python3 -m http.server 8000` ausführen und [localhost](http://localhost:8000) öffnen. Für Browserprüfungen siehe [Zusammenarbeit](docs/ZUSAMMENARBEIT.md).
 
 ## Datenschutz
 

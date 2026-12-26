@@ -1,6 +1,15 @@
 # MoveHub – JSON-Format für Trainingspläne (Schema 1.0)
 
-Dieses Format wird für den Import von ChatGPT und für den Export von Plänen verwendet. Maßgeblich ist `schema/movehub-plan.schema.json`. Ein vollständiges, gültiges Beispiel steht in `examples/beispielplan-einstieg.json`.
+Das [Planschema](../schema/movehub-plan.schema.json) beschreibt das Austauschformat. Für die tatsächliche Übernahme gelten zusätzlich [Importbereinigung](../js/modules/plans/training.js) und [Validator](../js/modules/plans/domain/validate.js). Auch ältere Beispiele können Felder enthalten, die heute entfallen.
+
+## Kompatibilität in 1.2.7
+
+Beim Import bereinigt `cleanPlan()` den Plan vor der Validierung. Die folgenden älteren Schemaelemente sind keine Aufträge für neue KI-Pläne.
+
+- `profile` wird auf `{}` gesetzt. `safety`, sämtliche Phasenfelder `gate` und `workouts[].safetyNote` entfallen.
+- Aus `hold` werden `onPain` und `onIllness` entfernt. Ein danach leeres `hold` entfällt.
+- Anpassungsregeln mit medizinischen Ereignissen wie `illness_reported` oder `pain_reported` sowie Treffer des Gesundheitsfilters in Nachricht oder Beschreibung entfallen.
+- Die Bereinigung lokaler Trainingsprotokolle entfernt bekannte Felder wie `pain` und `illness`. Freitexte vor jeder Weitergabe prüfen. Eine vollständige Erkennung sensibler Inhalte ist nicht gewährleistet.
 
 ## Grundregeln
 
@@ -23,14 +32,14 @@ Dieses Format wird für den Import von ChatGPT und für den Export von Plänen v
 | `createdAt`, `updatedAt` | ja | Zeitstempel |
 | `startDate` | ja | Woche 1 ist die Kalenderwoche (Montag bis Sonntag) dieses Datums |
 | `source` | nein | `author` (`chatgpt`, `manual`, `other`) und Notiz |
-| `profile` | ja | Ausgangslage zum Zeitpunkt der Planerstellung; alle Unterfelder optional |
+| `profile` | ja | Leeres Objekt `{}`. Das persönliche Profil bleibt separat. |
 | `goals` | ja | Liste mit `id`, `title`, optional `category`, `description`, `target` |
-| `phases` | ja | Phasen in Reihenfolge, je `id`, `name`, `durationWeeks`, optional `goalIds`, `gate` |
+| `phases` | ja | Phasen in Reihenfolge, je `id`, `name`, `durationWeeks`, optional `goalIds` |
 | `schedule` | ja | Wochenmuster je Phase |
 | `workouts` | ja | Alle Einheiten |
 | `progressionRules` | ja | Reihen (`tracks`), Regeln (`rules`), Grenzen (`limits`) |
 | `adaptationRules` | ja | Ereignisbezogene Anpassungen |
-| `safety` | nein | Haftungshinweis, medizinischer Hinweis, Stoppzeichen |
+| `safety` | nein | Altbestand, entfällt beim Import |
 | `history` | nein | Protokoll, Gewicht, Anpassungen (für den Export an ChatGPT) |
 | `changeLog` | nein | Bei Überarbeitungen: Liste `{revision, date, summary}`, was sich geändert hat und warum. MoveHub zeigt sie in der Importvorschau |
 | `extensions` | nein | Freier Platz |
@@ -44,8 +53,6 @@ Jede Phase braucht genau einen Eintrag in `schedule`. Dessen `days` enthalten pr
 - `optional`: `true` für freiwillige Einheiten (zählen nicht als verpasst).
 - `alternativeWeekdays`: Ausweichtage, die MoveHub bei Terminproblemen anbietet.
 
-`gate` an einer Phase (`medical_clearance` oder `self_check`, mit `message`) wird vor Beginn dieser Phase angezeigt und bewusst bestätigt.
-
 ## Workouts
 
 | Feld | Bedeutung |
@@ -55,7 +62,7 @@ Jede Phase braucht genau einen Eintrag in `schedule`. Dessen `days` enthalten pr
 | `intensity` | Zielbelastung (Skala oben) |
 | `app` | `appId` (z. B. `nrc`, `ntc`, `none`), optional `workoutName` und `note` |
 | `blocks` | Ablauf der Einheit |
-| `safetyNote` | Kurzer Hinweis, der bei der Einheit erscheint |
+| `safetyNote` | Altbestand, entfällt beim Import |
 
 `app.workoutName` ist nur ein Name zum Suchen und Kopieren, nie ein Link. Steht dort `null`, gibt es keinen vorgegebenen Namen in der App.
 
@@ -78,7 +85,6 @@ Die Summe der Blockzeiten soll zu `durationMin` passen. MoveHub zeigt eine Abwei
 - `advance`: Aufholen nach `minSessionsInRow` guten Einheiten (Status `completed`, Belastung aus `allowedEfforts`).
 - `repeat`: Stufe wiederholen bei den genannten Belastungen oder Status.
 - `regress`: Reduzieren um `stepsBack` nach `problemSessionsInRow` problematischen Einheiten in Folge.
-- `hold`: Keine Steigerung bei Beschwerden (`onPain`) oder Krankheit (`onIllness`).
 
 `limits`: `maxStepsPerTrackPerWeek` (Standard 1) und `minRestDaysBetweenSessionsOfType` (z. B. `{ "run_walk": 1 }`).
 
@@ -86,21 +92,21 @@ Der Plan steigert sich nie von selbst über die geplante Stufe hinaus. Die Engin
 
 ## Anpassungsregeln
 
-`adaptationRules` enthält Einträge mit `trigger.event` (`session_missed`, `session_aborted`, `illness_reported`, `pain_reported`, `tennis_played`, `repeated_hard_sessions`, `long_pause`), `action.type` (`reschedule`, `skip`, `replace_session`, `hold_progression`, `repeat_step`, `reduce_step`, `show_warning`, `suggest_plan_review`) und `message` (Begründung in einfacher Sprache). Mit `requiresConfirmation: true` (Standard) erscheint die Änderung als Vorschlag, den der Nutzer bestätigt.
+`adaptationRules` enthält Einträge mit `trigger.event` (`session_missed`, `session_aborted`, `tennis_played`, `repeated_hard_sessions`, `long_pause`), `action.type` (`reschedule`, `skip`, `replace_session`, `hold_progression`, `repeat_step`, `reduce_step`, `show_warning`, `suggest_plan_review`) und `message` (Begründung in einfacher Sprache). Mit `requiresConfirmation: true` (Standard) erscheint die Änderung als Vorschlag, den der Nutzer bestätigt.
 
 ## Protokoll (`history`, optional)
 
-- `sessionLogs`: `id`, `date`, `workoutId`, `status`, optional `trackId`, `effort`, `plannedDurationMin`, `actualDurationMin`, `pain` (`present`, `location`, `note`), `illness`, `reason`, `comment`.
+- `sessionLogs`: `id`, `date`, `workoutId`, `status`, optional `trackId`, `effort`, `plannedDurationMin`, `actualDurationMin`, `reason`, `comment`.
 - `weightEntries`: `date`, `weightKg`, optional `note`.
 - `adaptationLog`: `id`, `createdAt`, `status` (`proposed`, `accepted`, `rejected`), `reason`, `effects` (z. B. `delay_steps` mit `trackId` und `delta`).
 
-## Hinweise für ChatGPT (Kernaussagen für den späteren Prompt)
+## Hinweise für ChatGPT
 
 1. Antworte ausschließlich mit einem JSON-Objekt, ohne Text davor oder danach und ohne Markdown-Zaun.
 2. Verwende nur die oben definierten Felder und Schlüsselwörter.
 3. Jede in `schedule`, `tracks` und `goalIds` genannte ID muss existieren.
 4. Beginne konservativ, steigere höchstens eine Stufe pro Woche und plane Ruhetage ein.
-5. Erfinde keine Namen von Nike-Workouts. Wenn du keinen sicheren Namen kennst, setze `workoutName` auf `null`.
+5. Verwende für konkrete Workout-Suchen nur vorhandene Fitness-App-IDs. Erfinde keine Workout-Namen.
 6. Bei Überarbeitungen: gleiche `planId`, höhere `revision`, vollständiger Plan.
 
-7. Bei Überarbeitungen `changeLog` um einen verständlichen Eintrag ergänzen. Das `profile` im Plan unverändert übernehmen. Gewohnheiten (Ernährungsdokumentation, Wiegetage) gehören nicht in den Plan.
+7. Bei Überarbeitungen `changeLog` um einen verständlichen Eintrag ergänzen. Setze `profile` auf `{}`. Gewohnheiten (Ernährungsdokumentation, Wiegetage) gehören nicht in den Plan.
