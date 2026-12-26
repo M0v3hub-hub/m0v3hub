@@ -1,3 +1,28 @@
+# 1.3-dev02 – Gemeinsame Wochenplanung
+
+Basis ist 1.3-dev01. Die Woche bündelt Training, Ernährungsdokumentation, Gewicht und konfigurierte Gewohnheiten. Der sportliche Fortschritt, die KI-Übergabe, Datenmodell und Sicherungsformat bleiben erhalten. Die Gewichtsmessung selbst bestätigt die Wiegeaufgabe. Der aktive Plan öffnet sich auf Wunsch. Frühere Solltermine von Gewohnheiten werden nicht rekonstruiert.
+
+| Datei | Änderung und Zweck |
+|---|---|
+| `README.md` | Einstieg und Entwicklungsstand aktualisiert. |
+| `css/plans.css` | Tageskarten, Klappkopf und mobile Wochensteuerung gestaltet. |
+| `docs/BACKLOG.md` | Lieferumfang und spätere KI-Motivation vermerkt. |
+| `docs/BEDIENUNG.md` | Zugänge und datumsbezogene Bedienung beschrieben. |
+| `docs/CHANGELOG.md` | Änderungen gegenüber dev01 dokumentiert. |
+| `docs/CODEMAP.md` | Verdrahtung und Tagesroute zugeordnet. |
+| `docs/ENTSCHEIDUNGEN.md` | Datenverantwortung und Schreibumfang festgehalten. |
+| `docs/TESTPROTOKOLL.md` | Browserprüfungen, Korrekturen und offene Gerätetests festgehalten. |
+| `docs/UEBERGABEPROMPT.md` | Einstieg für spätere Aufträge ergänzt. |
+| `js/app.js` | Lesende Gewohnheitsabfrage an Pläne übergeben. |
+| `js/core/version.js` | Sichtbare Version auf dev02 gesetzt. |
+| `js/home/home.js` | Startkachel, Trainingsstatus und Datumsnavigation angepasst. |
+| `js/modules/plans/training.js` | Gemeinsame Woche, klappbaren Trainingsplan und Tagesdetails bereitgestellt. |
+| `js/modules/settings/habits.js` | Gewohnheitsvorschau und datumsbezogene Erledigungen bereitgestellt. |
+| `sw.js` | App-Cache an den Entwicklungsstand gekoppelt. |
+| `tests/e2e.py` | Woche ohne Plan, Vorschau, Tastaturbedienung und bestehende Nutzerwege geprüft. |
+
+Lokale Prüfergebnisse stehen im [Testprotokoll](TESTPROTOKOLL.md). Die spätere KI-Motivationsplanung und die Abnahme auf einem Android-Gerät sind offen.
+
 # 1.3-dev01 – Branch- und Versionskonvention
 
 **Entwicklungsstand auf `movehub/v1.3-dev01`**, abgeleitet vom freigegebenen `main` bei `b1267df`. Die veröffentlichte App bleibt bei `1.2.7`. Nächste Zielversion ist `1.3`.

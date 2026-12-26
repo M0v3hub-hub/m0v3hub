@@ -507,3 +507,9 @@ Geprüfte Anwendungsbasis `e0c5883`, Arbeitsbranch `agent/docs-entwicklungsregel
 - `node tools/check.mjs --e2e` bestand lokal mit System-Chromium über PLAYWRIGHT_BROWSERS_PATH. Logik, Modulgrenzen, Konsistenz, Escaping und Browserabläufe einschließlich sichtbarer App-Version waren erfolgreich.
 - Übergänge in einer isolierten Git-Testkopie mit dem echten Werkzeug geprüft. Von `1.3-dev01` über `1.3-dev02` und `1.3` nach `1.4-dev01` erfolgreich. Schreiben auf `main` scheiterte erwartungsgemäß ohne Versionsänderung. Keine dieser Folgeversionen wurde auf GitHub angelegt.
 - Keine CI-Ausführung für diesen Stand nachgewiesen. Kein Test auf einem Android-Gerät, kein produktiver Update-Test und kein Release-Tag. Freigabe und tatsächliche Abstammung sind weiterhin vor jedem Release zu prüfen.
+
+## 1.3-dev02 – Wochen- und Tagesplanung
+
+Chromium mit synthetischen Daten. Der erste Lauf meldete zwei Fehler. Die Leeransicht nach dem Zurücksetzen bekam die erwartete Beschriftung zurück. Beim Löschen von Feedback wartet der Test nun auf das Entfernen des Eintrags aus dem DOM. Ein zusätzlicher Test bei 360 Pixeln zeigte einen Überlauf der Wochensteuerung. Nach dem Umbruch bestanden der Rückweg aus den Tagesdetails, die gemeinsame Ernährungsabhakung, die Breitenprüfung und die Ablehnung eines ungültigen Kalenderdatums. Android-Gerät und produktives Update sind offen.
+
+Der Wiederholungslauf mit `node tools/check.mjs --e2e` bestand in allen fünf Prüfbereichen einschließlich der Browser-Regressionen. Die abschließenden lokalen Basisprüfungen bestanden ebenfalls.

@@ -13,3 +13,11 @@
 @media(min-width:640px){.plan-active-card{padding:22px}.plan-week-grid{gap:8px}.plan-day{min-height:94px}.plan-session{padding:16px 4px}.plan-actions{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .plan-day.state-moved .plan-day-mark{color:var(--iris)}
 .plan-delete{margin-top:9px;border-top:1px solid var(--line);padding-top:7px}.plan-delete>summary{font-size:.84rem;color:var(--bad)}.plan-delete .btn{max-width:320px}
+
+.plan-active-card > summary { cursor: pointer; min-height: 48px; align-content: center; font-weight: 700; }
+.plan-week-grid .plan-day { justify-content: flex-start; align-items: stretch; text-align: left; padding: 8px; overflow-wrap: anywhere; text-decoration: none; }
+.week-task { display: block; border-top: 1px solid var(--line); padding-block: 5px; font-size: .85rem; }
+.week-task small { display: block; color: var(--mut); }
+@media (max-width: 760px) { .plan-week-grid { grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); } }
+.plan-week-head { flex-wrap: wrap; gap: 8px; }
+.plan-week-nav button { min-width: 48px; min-height: 48px; }

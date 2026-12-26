@@ -16,6 +16,11 @@ export async function seedHabits() {
 
 // ---------- Heute ----------
 export async function habitsToday(d) {
+  if (d !== today()) {
+    const tasks = await habitsDue(d);
+    return '<h2 class="sec">Gewohnheiten</h2>' + (tasks.map(({ habit, done, url, appName }) =>
+      `<article class="card habit"><h2>${esc(habit.name)}</h2><p>${esc(habit.category)} · ${done ? 'Erledigt' : 'Geplant'}</p>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(appName)} öffnen</a>` : ''}</article>`).join('') || '<p>Keine Gewohnheiten vorgesehen.</p>');
+  }
   const hs = (await db.all('habits')).sort((a, b) => a.order - b.order), comps = (await db.all('habitCompletions')).filter(c => c.date === d);
   const ws = await weightsOn(d), apps = await listApps();
   const link = h => { const a = apps.find(x => x.id === h.linkedAppId), u = a && (safe(a.launchUrl) ? a.launchUrl : safe(a.fallbackUrl) ? a.fallbackUrl : ''); return u ? `<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${esc(a.name)} öffnen</a>` : ''; };
@@ -84,7 +89,7 @@ listen('submit', 'settings', async e => {
 // Öffentliche Funktionen für andere Module
 export async function habitsDue(d) {
   const hs = (await db.all('habits')).sort((a, b) => a.order - b.order), comps = (await db.all('habitCompletions')).filter(c => c.date === d), ws = await weightsOn(d), apps = await listApps();
-  return hs.filter(h => isDue(h, d)).map(h => { const app = apps.find(a => a.id === h.linkedAppId); return { habit: h, done: isDone(h, d, comps, ws), url: appUrl(app), appName: app?.name || '', kg: h.kind === 'weight' ? ws.at(-1)?.weightKg ?? null : null }; });
+  return hs.filter(h => d < today() ? isDone(h, d, comps, ws) : isDue(h, d)).map(h => { const app = apps.find(a => a.id === h.linkedAppId); return { habit: h, done: isDone(h, d, comps, ws), url: appUrl(app), appName: app?.name || '', kg: h.kind === 'weight' ? ws.at(-1)?.weightKg ?? null : null }; });
 }
 export async function habitsPromptLines() {
   const hs = (await db.all('habits')).sort((a, b) => a.order - b.order);

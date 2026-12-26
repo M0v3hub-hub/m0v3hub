@@ -1,5 +1,5 @@
 // Startseite „Übersicht“ (Personal Health Command Center).
-import { today } from '../core/dates.js';
+import { today, addDays } from '../core/dates.js';
 import { statusCard } from './domain/home.js';
 import { todaySummary, dayScreen } from '../modules/plans/index.js';
 import { weightForm, developmentFor } from '../modules/progress/index.js';
@@ -7,7 +7,7 @@ import { habitsDue, habitsToday, backupStatus, getRoutine } from '../modules/set
 import { esc, kg } from '../core/format.js';
 import { listen } from '../core/events.js';
 const I = { plans: 'M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM3 10h18M8 2v4M16 2v4', apps: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z', prog: 'M4 20V10M10 20V4M16 20v-8M22 20H2', set: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 4v6M9 14v6', user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0' };
-const TILES = [['#/plaene', 'Trainingspläne', 'Planen und trainieren', I.plans], ['#/apps', 'Apps', 'Deine Anwendungen', I.apps], ['#/fortschritt', 'Fortschritt', 'Deine Entwicklung', I.prog], ['#/einstellungen', 'Einstellungen', 'Profil und Routinen', I.set]];
+const TILES = [['#/plaene', 'Pläne', 'Deine Woche planen', I.plans], ['#/apps', 'Apps', 'Deine Anwendungen', I.apps], ['#/fortschritt', 'Fortschritt', 'Deine Entwicklung', I.prog], ['#/einstellungen', 'Einstellungen', 'Profil und Routinen', I.set]];
 const COLOR = { Ernährung: 'nut', Gewicht: 'hea', Gesundheit: 'hea', Schlaf: 'hea', Bewegung: 'fit' };
 const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 const task = (c, title, sub, state, act, done) => `<div class="task ${done ? 'done' : ''}"><span class="dot" style="--c:var(--${c})"></span><div class="tt"><b>${done ? '✓ ' : ''}${esc(title)}</b><span>${sub}</span></div>${state ? `<span class="state">${state}</span>` : ''}${act || ''}</div>`;
@@ -22,10 +22,10 @@ export async function homeScreen() {
     else rows.push(task(c, h.name, `${esc(h.description)}${x.url ? ` <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.appName)} öffnen</a>` : ''}`, x.done ? 'Erledigt' : 'Offen', `<button class="a" data-action="${x.done ? 'settings.habitUndo' : 'settings.habitDone'}" data-id="${esc(h.id)}" aria-label="${x.done ? 'Zurücknehmen' : 'Als erledigt markieren'}">${x.done ? '↺' : '✓'}</button>`, x.done));
   }
   if (pc?.state === 'active') {
-    for (const s of pc.sessions) rows.push(task('fit', s.name, `${s.min} Min${s.optional ? ' · optional' : ''}`, s.log ? 'Erledigt' : 'Geplant', '<a class="a" href="#/tag">Ansehen</a>', !!s.log));
+    for (const s of pc.sessions) rows.push(task('fit', s.name, `${s.min} Min${s.optional ? ' · optional' : ''}`, ({ completed: 'Erledigt', partial: 'Teilweise erledigt', aborted: 'Abgebrochen', not_done: 'Nicht erledigt' })[s.log?.status] || 'Geplant', '<a class="a" href="#/tag">Ansehen</a>', s.log?.status === 'completed'));
     if (!pc.sessions.length) rows.push(task('hea', 'Ruhetag', 'Heute ist bewusst frei. Erholung gehört zum Training.', '', '', false));
     const tl = pc.logs.find(l => l.refKey === 'extra:tennis' && l.date === d);
-    rows.push(tl ? task('fit', 'Tennis eingetragen', 'Zählt als Aktivität.', 'Erledigt', '', true) : task('fit', 'Tennis gespielt?', 'Optional eintragen.', '', '<button class="a" data-o="open" data-d="tDlg">Eintragen</button>'));
+    if (tl || !pc.sessions.some(s => s.type === 'tennis')) rows.push(tl ? task('fit', 'Tennis eingetragen', 'Zählt als Aktivität.', 'Erledigt', '', true) : task('fit', 'Tennis gespielt?', 'Optional eintragen.', '', '<button class="a" data-o="open" data-d="tDlg">Eintragen</button>'));
   }
   const b = await backupStatus();
   if (b.due) rows.push(task('mot', 'Datensicherung', `Die letzte ist ${b.days} Tage her.`, '', '<a class="a" href="#/einstellungen">Sichern</a>'));
@@ -46,4 +46,11 @@ listen('click', 'home', e => {
 });
 
 // Detailansicht „Heute im Detail“: setzt Bausteine der Module zusammen.
-export const detailScreen = async () => dayScreen(await habitsToday(today()), await getRoutine());
+export async function detailScreen() {
+  const params = new URLSearchParams(location.hash.split('?')[1]);
+  const date = params.get('date') ?? today();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || addDays(date, 0) !== date) {
+    return '<h1>Ungültiges Datum</h1><a href="#/plaene">Zur Wochenplanung</a>';
+  }
+  return dayScreen(await habitsToday(date), await getRoutine(), date, params.get('from') === 'plaene');
+}

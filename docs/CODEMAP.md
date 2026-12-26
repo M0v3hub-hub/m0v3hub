@@ -171,3 +171,5 @@ Start (app.js)
 | `tools/sync-sw.mjs` | Erzeugt die Dateiliste (ASSETS) in sw.js aus den vorhandenen Dateien. Aufruf: node tools/sync-sw.mjs  (--check prüft nur) |
 
 <!-- GENERIERT:ENDE -->
+
+Die Wochenplanung in `js/modules/plans/training.js` liest Gewohnheiten über den beim Start übergebenen Zugriff `habitsDue`. Der Einstieg `detailScreen` in `js/home/home.js` validiert das lokale Datum für `#/tag?date=JJJJ-MM-TT`. Beide Einstiege verwenden die bestehende Tagesansicht.

@@ -23,3 +23,5 @@ Orientierung zum Stand 1.2.7
 
 Unterscheide bereits umgesetzte Funktionen von offenen Punkten. Setze nur den aktuellen Auftrag um. Frage bei fehlendem Auftrag oder notwendigen Freigaben gezielt nach. Halte die Prüf-, Dokumentations- und Übergabepflichten aus AGENTS.md ein. Berichte den tatsächlichen Git- und Teststand einschließlich offener Geräteprüfungen.
 ```
+
+Ab 1.3-dev02 führt die Wochenplanung Training und Gewohnheiten zusammen. Die datumsbezogene Ansicht ist über #/tag erreichbar. KI-generierte Motivationsaufgaben sind für eine spätere Erweiterung vorgesehen.

@@ -45,3 +45,7 @@ Status: **bestätigt** (ausdrücklich vom Eigentümer), **angewendet** (Empfehlu
 |---|---|---|
 | Y1 | Phase K (KI-Kontext) vor oder nach der Apps-Seite | umgesetzt nach Apps-Seite |
 | Y2 | Abgeleitete Dunkelmodus-Farben (siehe Leitlinie, mit * markiert) bestätigen | offen |
+
+## Planungszentrale in 1.3-dev02
+
+Start reicht den lesenden Zugriff auf fällige Gewohnheiten an Pläne weiter. Jede Quelle bleibt für ihre Einträge zuständig. Für heutige Gewohnheiten sind die vorhandenen Schreibaktionen erreichbar. An anderen Tagen zeigt die Tagesansicht den Verlauf beziehungsweise die Vorschau. Die Datumsnavigation nutzt den bestehenden Hash-Pfad.

@@ -2,7 +2,7 @@
 
 ## Die fünf Bereiche der Navigation
 
-**Übersicht (Startseite):** Oben vier Kacheln (Trainingspläne, Apps, Fortschritt, Einstellungen), darunter die Statuskarte mit dem Wichtigsten für jetzt, dann „Dein Tag“ mit kompakten Aufgaben (Haken zum Erledigen, Gewicht und Tennis über kleine Dialoge) und „Deine Entwicklung“. Für Ablauf einer Einheit, Rückmeldung und Vorschläge tippst du auf „Ansehen“ oder „Heute im Detail“.
+**Übersicht (Startseite):** Oben vier Kacheln (Pläne, Apps, Fortschritt, Einstellungen), darunter die Statuskarte mit dem Wichtigsten für jetzt, dann „Dein Tag“ mit kompakten Aufgaben (Haken zum Erledigen, Gewicht und Tennis über kleine Dialoge) und „Deine Entwicklung“. Für Ablauf einer Einheit, Rückmeldung und Vorschläge tippst du auf „Ansehen“ oder „Heute im Detail“.
 
 **Heute im Detail:** Zwei getrennte Bereiche.
 - *Gewohnheiten:* Aufgaben, die unabhängig vom Plan gelten, z. B. „Ernährung dokumentieren“ (mit Link zu FDDB, du bestätigst selbst). Am Wiegetag erscheint „Heute ist dein Wiegetag – Gewicht eintragen.“ Gewicht kannst du jederzeit über „Gewicht manuell eintragen“ erfassen, auch an anderen Tagen. Mehrere Einträge pro Tag sind möglich.
@@ -15,9 +15,9 @@
 - Gewicht eintragen und „Ernährung heute dokumentiert“ abhaken.
 
 **Pläne:**
-- Der aktive Trainingsplan steht oben mit Status, Planwoche, Laufzeit und Fortschritt.
+- Öffne „Mein aktiver Trainingsplan“ für Beschreibung, Fortschritt, Phasen und Verwaltung. Beim Einstieg ist der Abschnitt geschlossen.
 - Die Wochenübersicht zeigt sieben Tage. Mit den Pfeilen wechselst du die Kalenderwoche; „Heute“ springt zurück. Kalenderwoche und Planwoche werden getrennt angezeigt.
-- Tippe einen Tag an, um darunter die geplanten Einheiten, App-Einstiege und Rückmeldungen zu sehen. Ruhetage werden ausdrücklich als solche angezeigt.
+- Tippe einen Tag an, um seine Aufgaben zu öffnen. Auch ohne Trainingsplan zeigt die Woche fällige Gewohnheiten, Ernährungsdokumentation und Wiegetage. Heute kannst du Gewohnheiten abhaken oder eine Messung erfassen. Der App-Link öffnet die konfigurierte App. An anderen Tagen siehst du die Vorschau oder dokumentierte Gewohnheiten. Trainingsrückmeldungen sind dem ausgewählten Tag zugeordnet.
 - Einheiten lassen sich als erledigt oder ausgefallen markieren und auf einen späteren Tag verschieben. Ein App-Aufruf gilt nicht automatisch als erledigt.
 - Unter „Plan verwalten“ kannst du den aktiven Plan bearbeiten, pausieren, abschließen, abbrechen oder exportieren.
 - Weitere Pläne haben eigene Status (Entwurf, geplant, aktiv, pausiert, abgeschlossen, abgebrochen, archiviert). Es kann immer nur einen aktiven Plan geben.
