@@ -1,20 +1,16 @@
 # MoveHub – Zusammenarbeit mehrerer Agents
 
-Gilt für beliebige Coding-Agents (verschiedene Anbieter und Werkzeuge). Es gibt bewusst **keine automatische Pipeline**. Die Prüfung läuft lokal beim jeweiligen Agent, das Ergebnis steht in der Übergabenotiz.
+Für alle Coding-Agents gelten die [Projektregeln](../AGENTS.md). Lokale Prüfungen und GitHub Actions ergänzen einander.
 
-## Architekturänderungen – vorherige Freigabe ist Pflicht
+## Automatische Prüfungen
 
-Kein Coding-Agent darf Architekturänderungen eigenständig durchführen oder als stillschweigende Voraussetzung einer Aufgabe behandeln. Das gilt auch dann, wenn die Änderung technisch einfacher, sauberer oder zukunftssicherer erscheint.
+[MoveHub Tests](../.github/workflows/tests.yml) startet bei Pull Requests gegen `main`, manuell über `workflow_dispatch` und bei Pushes auf `agent/settings-ai-ui`. Ein gewöhnlicher Push auf andere Arbeitsbranches startet diesen Workflow allein nicht.
 
-Vor einer möglichen Architekturänderung muss der Agent die Umsetzung an dieser Stelle stoppen und dem Eigentümer konkret mitteilen:
+Für lokale Browserprüfungen in einer Python-Umgebung `python3 -m pip install -r tests/requirements-ci.txt` und `python3 -m playwright install chromium` ausführen. Im Projektstamm prüft `node tools/check.mjs --e2e` dieselben fünf Bereiche wie die CI. Der Workflow sichert bei Fehlern verfügbare Diagnosedateien sieben Tage. Lokales Ergebnis, CI für den konkreten Commit und Android-Abnahme getrennt belegen.
 
-1. **Was hast du vor?** Die geplante Änderung und betroffene Dateien/Module/Schnittstellen konkret benennen.
-2. **Warum?** Das konkrete Problem erklären, das damit gelöst werden soll.
-3. **Welche Auswirkungen hat das?** Betroffene Funktionen, Daten, Kompatibilität, Tests, Wartung und mögliche Risiken benennen.
-4. **Welche Alternative gibt es?** Die kleinstmögliche Lösung ohne Architekturänderung nennen, sofern vorhanden.
-5. **Freigabe:** Explizit fragen, ob der Eigentümer einverstanden ist. Bis zur Zustimmung keine Architekturänderung durchführen.
+## Freigaben
 
-Eine allgemeine Aufgabenfreigabe gilt nicht als Freigabe für eine Architekturänderung. Bei Ablehnung bleibt die bestehende Architektur verbindlich; die Aufgabe wird innerhalb dieser Grenzen gelöst oder mit einer klaren Begründung zurückgestellt.
+Für Architektur, Versionswechsel, Merge und Veröffentlichung gilt der Freigabeprozess in [AGENTS.md](../AGENTS.md).
 
 ## Rollen
 
@@ -23,12 +19,12 @@ Eine allgemeine Aufgabenfreigabe gilt nicht als Freigabe für eine Architekturä
 | Development | Struktur, Technik, Migrationen, Sicherheit, Tests. Hält die Modulgrenzen ein |
 | Funktion/Produkt | neue Funktionen im richtigen Modul, klare Zuständigkeit, keine doppelte Logik, Produktphilosophie schützen |
 | UX/UI | Gestaltung nach Designsystem, Konsistenz zwischen Modulen, Navigation unverändert |
-| Maintainer (Eigentümer oder von ihm bestimmter Agent) | führt zusammen, setzt Versionen, pflegt die Leitlinie |
+| Maintainer (Eigentümer oder von ihm bestimmter Agent) | führt nach Freigabe zusammen und setzt freigegebene Versionen. Nur der Eigentümer ändert die Leitlinie |
 
 ## Regeln für paralleles Arbeiten
 
 1. **Ein Agent je Modul gleichzeitig.** Modulübergreifende Aufgaben vorher mit dem Eigentümer abstimmen und die Zuständigkeit festlegen.
-2. **Ein Branch je Aufgabe:** `agent/<modul>-<thema>`, z. B. `agent/apps-seite-a1`. Nie direkt auf `main`.
+2. **Ein Branch je Aufgabe.** Benennung und zulässige Arbeitsbranches siehe [Projektregeln](../AGENTS.md). Nie direkt auf `main`.
 3. **Vor dem Start** den neuesten Stand holen und die Dokumente lesen (Reihenfolge in `AGENTS.md`). **Vor dem Zusammenführen** erneut den Stand holen und neu prüfen.
 4. **Dateien mit Konfliktrisiko** nur mit kleinen, gezielten Änderungen anfassen: `js/core/*`, `js/app.js`, `css/style.css`, `index.html`, `docs/BACKLOG.md`, `docs/ENTSCHEIDUNGEN.md`. `sw.js` und der markierte Teil von `docs/CODEMAP.md` werden nie von Hand bearbeitet, sondern mit den Werkzeugen erzeugt (Konflikte dort: Werkzeug neu ausführen).
 5. **Neue Datei:** in ein Modul oder in `core/` (Ordner entscheidet die Zuordnung), dann `node tools/sync-sw.mjs` und `node tools/codemap.mjs`.
@@ -39,7 +35,7 @@ Eine allgemeine Aufgabenfreigabe gilt nicht als Freigabe für eine Architekturä
 
 ## Definition of Done
 
-`node tools/check.mjs` grün (bei Oberflächenänderung `--e2e` dazu), neue Funktionen mit Tests, Werkzeuge ausgeführt, Backlog und Entscheidungen aktualisiert, Testprotokoll ergänzt, Übergabenotiz geschrieben.
+Die [Abschlusskriterien](../AGENTS.md) gelten für Tests, generierte Dateien, Dokumentation und Übergabe. Dokumentiere offene Prüfungen ausdrücklich.
 
 ## Übergabenotiz (in die Beschreibung des Branches oder als Antwort)
 
@@ -56,4 +52,4 @@ Fragen / Konflikte: <an den Eigentümer, besonders zur Leitlinie>
 
 ## Hinweise für Agents ohne Git-Zugriff
 
-Liefere einen Patch oder eine ZIP mit nur den geänderten Dateien plus Übergabenotiz. Der Maintainer führt zusammen und führt `node tools/check.mjs` aus.
+Melde den fehlenden Zugriff und stimme die Übergabe ab. Dateien oder ZIP nur auf ausdrücklichen Wunsch. Der Maintainer führt zusammen und führt `node tools/check.mjs` aus.

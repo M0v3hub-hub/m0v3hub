@@ -1,3 +1,22 @@
+# Dokumentationspflege zu 1.2.7 – ohne Versionswechsel
+
+Die Anleitung erklärt, wie Feedback vor einem Gerätewechsel separat exportiert wird und welche älteren Planfelder entfallen. Die Übergabe enthält keinen früheren Entwicklungsauftrag mehr. Es gibt keine neuen oder geänderten App-Funktionen. Architektur, Daten, Version und Cache bleiben unverändert.
+
+| Datei | Änderung und Grund |
+|---|---|
+| `AGENTS.md` | Freigaben, Modulgrenzen und Nachweispflichten bündeln, damit Folgeaufträge kontrolliert bleiben. |
+| `README.md` | Einstieg, Verzeichnisstruktur und Testbefehle an die vorhandenen Werkzeuge anpassen. |
+| `docs/ARCHITEKTUR.md` | Datenbankversion 2, Migration, Bereinigung und Sicherungsumfang statt veralteter Entwurfsannahmen beschreiben. |
+| `docs/BACKLOG.md` | Erledigte Arbeiten und überholte Gesundheitsoptionen kennzeichnen, um Doppelarbeit zu vermeiden. |
+| `docs/BEDIENUNG.md` | Fortschritt, Darstellung und Feedback erklären und auf Grenzen der Sicherung hinweisen. |
+| `docs/JSON-FORMAT.md` | Ältere Schemafelder von tatsächlich übernommenen Inhalten unterscheiden. |
+| `docs/UEBERGABEPROMPT.md` | Wiederverwendbare Auftragsvorlage mit Verweis auf die zentralen Regeln einführen. |
+| `docs/ZUSAMMENARBEIT.md` | Lokale Tests, CI-Auslöser und Freigaben aufeinander abstimmen. |
+| `docs/TESTPROTOKOLL.md` | Lokale Ergebnisse von ausstehenden Geräte- und CI-Nachweisen trennen. |
+| `docs/CHANGELOG.md` | Umfang des Dokumentationsabgleichs für die Freigabe festhalten. |
+
+Alle fünf lokalen Prüfbereiche einschließlich Chromium bestanden. Für diesen Stand liegen keine CI- oder Android-Ergebnisse vor. Alte Schemafelder bleiben aus Kompatibilitätsgründen dokumentiert. Freitexte können sensible Angaben enthalten. Siehe [Testprotokoll](TESTPROTOKOLL.md).
+
 # Release 1.2.7 – 22.12.2026
 
 **Status:** Release-Paket 1.2.7; die Veröffentlichung erfolgt über den aktualisierten Hauptbranch und GitHub Pages.

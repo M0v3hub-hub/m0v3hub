@@ -1,6 +1,6 @@
 # MoveHub bedienen
 
-## Die fünf Bereiche (untere Leiste)
+## Die fünf Bereiche der Navigation
 
 **Übersicht (Startseite):** Oben vier Kacheln (Trainingspläne, Apps, Fortschritt, Einstellungen), darunter die Statuskarte mit dem Wichtigsten für jetzt, dann „Dein Tag“ mit kompakten Aufgaben (Haken zum Erledigen, Gewicht und Tennis über kleine Dialoge) und „Deine Entwicklung“. Für Ablauf einer Einheit, Rückmeldung und Vorschläge tippst du auf „Ansehen“ oder „Heute im Detail“.
 
@@ -8,9 +8,9 @@
 - *Gewohnheiten:* Aufgaben, die unabhängig vom Plan gelten, z. B. „Ernährung dokumentieren“ (mit Link zu FDDB, du bestätigst selbst). Am Wiegetag erscheint „Heute ist dein Wiegetag – Gewicht eintragen.“ Gewicht kannst du jederzeit über „Gewicht manuell eintragen“ erfassen, auch an anderen Tagen. Mehrere Einträge pro Tag sind möglich.
 - *Training:* Deine Aufgabe für heute aus dem aktiven Plan (ohne Plan entfällt dieser Bereich).
 - Einheit mit Ablauf, benötigter App und Button zum Öffnen. Steht ein Workout-Name da (z. B. für Nike), suchst du ihn dort selbst und kannst ihn mit einem Tipp kopieren.
-- Rückmeldung: Ein Tipp auf „Erledigt, leicht/mittel/anstrengend“ genügt. Unter „Ausführliche Rückmeldung“ gibst du Status, Belastung, Minuten, Beschwerden, Krankheit und Anmerkung an. Mit „Rückmeldung ändern“ korrigierst du.
+- Bei der ausführlichen Rückmeldung kannst du Status, Belastung, Dauer und eine optionale Trainingsnotiz erfassen. Lass medizinische Angaben aus Freitexten heraus.
 - Vorschläge zur Planänderung erscheinen mit Begründung. Du entscheidest: Annehmen oder Ablehnen. Ohne dein Ja ändert sich nichts.
-- Hat eine Phase einen Hinweis (z. B. ärztliche Abklärung vor Laufintervallen), erscheint er vor dem Start der Phase. MoveHub prüft das nicht, du bestätigst bewusst.
+
 - Tennis gespielt? Unten auf „Heute“ eintragen. Eine Laufeinheit am selben oder nächsten Tag kann dann entfallen (als Vorschlag).
 - Gewicht eintragen und „Ernährung heute dokumentiert“ abhaken.
 
@@ -25,14 +25,26 @@
 - „Plan importieren“: JSON-Datei wählen oder Text einfügen, „Prüfen“, Vorschau ansehen und speichern. Fehler werden verständlich gemeldet.
 - „Mit ChatGPT erstellen oder anpassen“: siehe unten.
 
-**Apps:** Kacheln nach Kategorien. Antippen öffnet die App oder deren Store-Seite. „Bearbeiten“ erlaubt Apps und Kategorien anzulegen, zu ändern, zu verschieben und zu löschen. Links müssen mit `https://` beginnen. Eigene Icons sind möglich.
+**Apps** bündelt deine Spezial-Apps nach Fitness, Ernährung, Gesundheit und Motivation. Ein Aufruf zählt nicht als erledigtes Training.
 
-**Fortschritt:** Minuten pro Woche, Gewichtsverlauf, Meilensteine, Trainingsverlauf und alle Planänderungen. Es werden nur eingetragene Werte gezeigt.
+**Fortschritt** zeigt vier Bereiche.
+
+- **Fitness** zeigt den aktiven Plan, abgeschlossene Einheiten, Trainingsminuten je Woche und die letzten Planänderungen.
+- **Health** zeigt den Gewichtsverlauf. Hier kannst du Messungen ergänzen und ältere Einträge bereinigen.
+- **Nutrition** zeigt dokumentierte Gewohnheiten im Zeitverlauf. Die Anzeige beruht auf deinen Abhakungen.
+- **Motivation** zeigt Ziele, abgeschlossene Pläne, Meilensteine und Zusammenhänge.
 
 **Einstellungen:** Profil, Alltagsroutine (optional, eingeklappt), Gewohnheiten, Datensicherung, Sicherungserinnerung, Speicherschutz, Zurücksetzen.
 - *Wiegetage:* Bei „Gewicht erfassen“ tippst du die Wochentage an (Mo bis So). Beliebig viele, jederzeit änderbar, „Alle Tage abwählen“ möglich.
 - *Gewohnheiten:* mit dem Schalter „Aktiv/Aus“ ein- oder ausschalten, unter „Bearbeiten“ Rhythmus, Erinnerungszeit und App anpassen. Eigene Gewohnheiten und Vorlagen lassen sich hinzufügen. Die Erinnerungszeit wird nur angezeigt, es gibt keine Handy-Benachrichtigung.
 - *Alltagsroutine:* Pro Wochentag optional Arbeitszeiten, Termine und Trainingsfenster. Ohne Angaben funktioniert alles weiter. Die Angaben gehen in den ChatGPT-Bericht.
+- *Darstellung* am Ende des Einstellungsformulars auf System, Hell oder Dunkel setzen.
+
+## Feedback festhalten
+
+Öffne unter Einstellungen „Feedback & Weiterentwicklung“. Wähle die Art, gib Titel und Beschreibung ein, setze den Status und tippe auf „Eintrag speichern“. Du kannst Einträge bearbeiten oder löschen.
+
+„Feedback als JSON exportieren“ lädt eine separate Datei herunter. Die Einträge bleiben auf dem Gerät. MoveHub sendet sie nicht automatisch an GitHub. Prüfe den Inhalt vor einer Weitergabe.
 
 ## Mit ChatGPT einen Plan erstellen oder anpassen
 
@@ -43,16 +55,16 @@
 5. Meldet MoveHub Fehler, gib sie ChatGPT zurück mit der Bitte um eine korrigierte Fassung. Hinweise (gelb) sind keine Fehler, sie weisen z. B. auf sehr lange Einheiten oder Läufe an aufeinanderfolgenden Tagen hin.
 6. Ersetzt du einen Plan durch eine neue Revision, bleibt die alte Fassung als archivierter Plan erhalten.
 
-Der Dialog zeigt, ob der Bericht Gesundheitsangaben enthält. Du gibst ihn selbst in ChatGPT ein, MoveHub überträgt nichts. Prüfe die Datenschutzeinstellungen deines ChatGPT-Kontos.
+Die App überträgt den Bericht nicht automatisch. Kontrolliere die Vorschau vor dem Kopieren, insbesondere eigene Notizen und Freitexte. Strukturierte Beschwerdefelder sind entfallen. Prüfe die Datenschutzeinstellungen deines ChatGPT-Kontos.
 
 ChatGPT sieht nur den Bericht, den du einfügst. MoveHub kann deinen ChatGPT-Verlauf nicht lesen.
 
 ## Datensicherung
 
-- Einstellungen → „Alle Daten sichern (Datei)“. Alle 14 Tage erinnert dich „Heute“ (einstellbar).
-- Wiederherstellen: „Sicherung wiederherstellen“, Datei wählen, Bestätigen. Auf Wunsch wird der aktuelle Stand vorher gesichert. Bei einer defekten Datei bleibt alles unverändert.
+- Wähle unter Einstellungen „Alle Daten sichern (Datei)“. Bewahre die Datei privat auf. **Feedback ist ausgenommen.** Exportiere es vor einem Gerätewechsel oder Zurücksetzen separat. Du kannst diese Datei lesen, aber nicht wieder in MoveHub importieren.
+- Wähle „Sicherung wiederherstellen“, prüfe Datei und Vorschau und bestätige das Ersetzen der Daten. Sichere den aktuellen Stand zuvor über die angebotene Option. Vorhandenes Feedback auf diesem Gerät bleibt bei der Wiederherstellung erhalten.
 - Der Browser kann Daten bei Speichermangel löschen. „Speicher schützen“ in den Einstellungen verringert das Risiko, ersetzt aber keine Sicherung.
 
 ## Sicherheit
 
-Bei Brustschmerz, Schwindel, ungewöhnlicher Atemnot oder plötzlichem stechendem Schmerz: Training abbrechen und ärztlich abklären lassen. Bei gemeldeten Beschwerden steigert MoveHub nicht, stellt aber keine Diagnose.
+MoveHub gibt keine medizinische Einschätzung ab und erkennt keine Beschwerden. Bei Brustschmerz, Schwindel, ungewöhnlicher Atemnot oder plötzlichem stechendem Schmerz das Training abbrechen und ärztliche Hilfe suchen.

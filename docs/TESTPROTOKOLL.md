@@ -492,3 +492,11 @@ Nach dem erfolgreichen Lauf wurde nur die Dokumentation um diese Ergebnisse erg�
 - Versions- und Cacheänderung auf 1.2.7 sowie synchronisierte Asset-Liste sind im Release-PR enthalten.
 - Release-PR #7: CI-Lauf #76, Run-ID 50922590686, getesteter Commit 8a83b91545c2eef489ddf761a9056cce60cf4e44: success. Die vollständige Prüfsuite einschließlich Browser-E2E bestanden.
 - Android-/PWA-Sichtprüfung nach Veröffentlichung: offen.
+
+## Dokumentationsabgleich zu 1.2.7
+
+Geprüfte Anwendungsbasis `e0c5883`, Arbeitsbranch `agent/docs-entwicklungsregeln`. Keine Änderung an ausführbaren Dateien.
+
+- `PLAYWRIGHT_BROWSERS_PATH=/tmp/movehub-browser node tools/check.mjs --e2e` bestand lokal mit System-Chromium. Logik, Modulgrenzen, Konsistenz, Escaping und Browserabläufe waren erfolgreich. Der Browserpfad war eine lokale Testeinrichtung.
+- Manueller Quellcodeabgleich zu IndexedDB, Planbereinigung, Feedbackexport und Wiederherstellung sowie den Auslösern von GitHub Actions. Keine Tests mit echten Nutzerdaten.
+- Kein CI-Ergebnis für diesen Dokumentationsstand. Der Branch-Push allein startet den Testworkflow nicht. Android-Gerät, Installation, Offline-Update und produktive Bereitstellung wurden nicht geprüft.

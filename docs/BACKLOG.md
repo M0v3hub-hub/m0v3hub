@@ -1,6 +1,6 @@
 # MoveHub – Backlog (Quelle der Wahrheit für Offenes)
 
-Stand: Version 1.2.5 (Arbeitskopie aus dem Projektarchiv, aktualisiert am 21.12.2026). Erledigte Punkte sind als **umgesetzt** markiert, wenn Code und passende Logiktests vorhanden sind. `node tools/check.mjs` wurde für diesen Stand erfolgreich ausgeführt; Browser-/Geräteabnahme ist separat ausgewiesen. Entscheidungen stehen in `docs/ENTSCHEIDUNGEN.md`.
+Abgleich mit Version 1.2.7. Umsetzungsstand, automatisierte Prüfungen und Abnahme auf realen Geräten getrennt betrachten. Siehe [Testprotokoll](TESTPROTOKOLL.md) und [Entscheidungen](ENTSCHEIDUNGEN.md).
 
 ## 1. Apps-Seite (Auftrag in `docs/LEITLINIE.md`, Abschnitt 7)
 
@@ -23,8 +23,9 @@ Stand: Version 1.2.5 (Arbeitskopie aus dem Projektarchiv, aktualisiert am 21.12.
 
 | ID | Aufgabe | Status / Hinweise |
 |---|---|---|
-| S4 | Einstellungen responsiv neu strukturieren und optional maximale gewünschte Trainingsdauer ergänzen | implementiert auf Branch `agent/settings-ai-ui`; Routinenfeld rückwärtskompatibel, UI ohne Änderung der Modulgrenzen; Browser-/Lokaltests noch offen |
-| K5 | KI-Kontext in Stammdaten, aktuellen Kontext und Gewohnheiten gliedern; Workout-Abgleich mit Fitness-Apps und zweistufiger Annahme/Ablehnung | implementiert auf Branch `agent/settings-ai-ui`; Apps bleiben dynamische Quelle, keine Änderung an Apps- oder Pläne-Modul; automatisierte Prüfungen noch offen |
+| S4 | Responsive Einstellungen und optionale maximale Trainingsdauer | **umgesetzt**. Darstellung am Formularende, System/Hell/Dunkel. |
+| K5 | KI-Kontext und Abgleich mit Fitness-Apps | **umgesetzt**. Siehe `js/modules/ai/domain/report.js` und `js/modules/ai/chatgpt.js`. |
+| S5 | Lokale Feedbackverwaltung | **umgesetzt**. Bearbeiten, Status, Löschen und separater JSON-Export. Kein Feedback-Import. |
 
 ## 4. Zurückgestellt
 
@@ -47,33 +48,32 @@ Stand: Version 1.2.5 (Arbeitskopie aus dem Projektarchiv, aktualisiert am 21.12.
 
 | ID | Lücke | Status / Hinweise |
 |---|---|---|
-| F1 | Trainingspläne in der App bearbeiten (heute nur Import, Ersetzen, Export) | **umgesetzt** (`editPlanView` in `training.js`: validiert über `validatePlan`, erhöht Revision, ergänzt `changeLog`, archiviert Vorversion) |
+| F1 | Trainingspläne bearbeiten | **umgesetzt**. Validierung, Revision, Änderungsverlauf und Archivierung der Vorversion. |
 | F2 | Einheiten auf andere Tage verschieben, Terminvorschläge mit der Alltagsroutine | **umgesetzt und geprüft** (`move_session` & `suggestDays` in `calendar.js`; der Test verwendete zunächst eine falsche Workout-Referenz statt der tatsächlichen Track-Referenz `track:t-strength`; Test korrigiert und Mehrfachverschiebung ergänzt) |
 | F3 | Erinnerungen: eine PWA kann keine zuverlässigen Benachrichtigungen. Die Uhrzeit wird nur angezeigt | **umgesetzt (Hinweis präzisiert)** in `settings/personal.js` |
-| F4 | Fortschritt: Zusammenhänge der vier Säulen, Erkenntnisse und Empfehlungen, Entwicklung der Ziele | **umgesetzt** (`goalProgress`, `insights` in `progress/domain/facts.js`, Anzeige in `history.js`; Hinweis zu Gewohnheiten in Einstellungen) |
+| F4 | Fortschritt | **umgesetzt**. Fitness, Health, Nutrition und Motivation mit aktiver Planung, abgeschlossenen Plänen, Trainingsverlauf, Gewicht und historischen Gewohnheiten. |
 | F5 | Einstellungen: Datenübersicht und Bereinigung, einzelne Protokolleinträge löschen | **umgesetzt** (Datenübersicht in `settings.js`, Einzellöschen über `data-action="plans.delLog"` in `history.js`) |
 | F6 | Health Connect aus einer PWA wahrscheinlich nicht lesbar, Alternative prüfen (nur nach Freigabe) | **offen (Freigabe/Machbarkeit)** |
 
-## 6. Optionale Verbesserungen aus dem Review
+## 7. Optionale Verbesserungen aus dem Review
 
 | ID | Aufgabe | Status / Hinweise |
 |---|---|---|
 | D1 | Verschlüsselte Sicherung (Passphrase) | **offen (Rückfrage: ändert Sicherungsformat)** |
-| D2 | Einzelne Gesundheitsfelder im Bericht abwählbar | **umgesetzt** (`profileHealth`, `logsPain` in `report.js`/`chatgpt.js`) |
+| D2 | Gesundheitsfelder im Bericht abwählen | **überholt**. Strukturierte Gesundheitsangaben aus Erfassung und Bericht entfernt. Bekannte Altbestände werden bereinigt. Freitexte separat prüfen. |
 | D3 | Aufbewahrungsgrenze oder Bereinigung nach Zeitraum | **umgesetzt** (6 / 12 / 24 Monate je Eigentümer: Protokolle in `plans`, Gewicht in `progress`, Abhakungen in `settings`) |
 | R14 | Host mit echten HTTP-Headern (vollständige CSP, `frame-ancestors`) | **offen (Hosting-Entscheidung)** |
 
-## 7. Technische Schulden
+## 8. Technische Schulden
 
-| ID | Thema |
-|---|---|
+| ID | Thema | Stand |
+|---|---|---|
 | T1 | `css/style.css` ist eine gemeinsame Datei (Konfliktrisiko bei mehreren Agents), ggf. nach Modulen teilen | **umgesetzt** (`css/{base,components,home,apps,plans,progress,settings,ai}.css` + `@import`-Einstieg `css/style.css`; `tools/sync-sw.mjs` liest jetzt alle `css/*.css`) |
-| T2 | Keine automatische Pipeline (bewusst). Prüfungen laufen lokal mit `node tools/check.mjs` | bewusst offen |
+| T2 | Automatische Prüfungen | **umgesetzt**. Auslöser siehe [Zusammenarbeit](ZUSAMMENARBEIT.md). |
 | T3 | `settings/personal.js` enthält Routine und Gewohnheiten, bei Wachstum aufteilen | **umgesetzt** (`routine.js` + `habits.js` + schlanke Fassade `personal.js`) |
-| T4 | Browser-Tests nur lokal (Python, Playwright) | bewusst offen |
+| T4 | Browserprüfungen | **umgesetzt**. Lokal und in GitHub Actions mit Playwright und Chromium. Geräteabnahme siehe O5. |
 
-
-## 8. Pläne-Seite (UX-/Funktionsausbau)
+## 9. Pläne-Seite (UX-/Funktionsausbau)
 
 | ID | Aufgabe | Status / Hinweise |
 |---|---|---|
