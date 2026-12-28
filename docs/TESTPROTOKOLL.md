@@ -543,3 +543,7 @@ Der vollständige Browser-Regressionstest wurde auf Wunsch abgebrochen.
 ## 1.3-dev09 – App-Katalog im KI-Bericht
 
 `node tools/check.mjs` bestand in allen vier Bereichen. In Chromium wurden vier synthetische Apps über die Apps-Seite mit Status „Manuell zugeordnet“ gespeichert. Die Berichtsvorschau enthielt alle vier Namen und IDs, obwohl „Verwendete Fitness-Apps“ leer war. Die im Profil eingetragenen Trainingsmittel waren enthalten. Das Abwählen des App-Katalogs entfernte dessen Einträge aus der Vorschau. Die vollständige Browserregression und Geräteabnahme bleiben offen.
+
+## 1.3-dev10 – Audioangebote im KI-Prompt
+
+`node tools/check.mjs` bestand in allen vier Bereichen. Die Prompt-Tests prüfen verifizierten Inhalt mit direktem Link, das Weglassen ohne Mehrwert, die Abgrenzung zu vorhandenen Audioangeboten und die vorhandenen JSON-Felder. Eine Live-Antwort und der vollständige Browserlauf wurden nicht geprüft.

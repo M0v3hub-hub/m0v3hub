@@ -1,3 +1,20 @@
+# 1.3-dev10 – Konkrete Audioangebote im KI-Prompt
+
+KI-Prompt 2.5 verlangt bei Audioangeboten einen verifizierten Inhalt mit exaktem Titel, App und direktem Inhaltslink. Ohne geeigneten und belegten Mehrwert entfällt der Vorschlag. Das JSON-Format bleibt erhalten. Der Inhaltslink steht im bestehenden Textfeld. Der App-Button nutzt wie bisher die Apps-Seite.
+
+| Datei | Änderung und Zweck |
+|---|---|
+| `README.md` | Entwicklungsstand aktualisiert. |
+| `docs/CHANGELOG.md` | Regeln und Änderungsliste dokumentiert. |
+| `docs/TESTPROTOKOLL.md` | Prüfungen und offene Abnahme festgehalten. |
+| `js/core/version.js` | Entwicklungsstand gesetzt. |
+| `js/modules/ai/domain/report.js` | Verifizierte Audioangebote und Weglassregeln im KI-Prompt festgelegt. |
+| `sw.js` | Cache-Version synchronisiert. |
+| `tests/e2e.py` | Erwartete Promptversion angepasst. |
+| `tests/run.mjs` | Muss- und Weglassregeln im generierten Prompt geprüft. |
+
+Alle Basisprüfungen bestanden. Eine Live-Antwort und die vollständige Browserregression bleiben offen.
+
 # 1.3-dev09 – App-Katalog eindeutig in den KI-Bericht übernehmen
 
 Der KI-Bericht weist Apps nach MoveHub-Bereichen mit Kennung und hinterlegtem Status aus. Der lokale Profilfreitext über verwendete Fitness-Apps bleibt gespeichert, dient aber nicht mehr als zweite Quelle für den App-Katalog. Trainingsmittel und weitere Profilangaben bleiben im wählbaren Bericht. Grundlage ist 1.3-dev08.
