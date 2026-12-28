@@ -2,7 +2,7 @@
 import * as db from '../../core/data/db.js';
 import { download } from '../../core/data/backup.js';
 import { today, addDays, monday, fmt, diffDays } from '../../core/dates.js';
-import { sessionsOn, weekNo, phaseAt, totalWeeks, delays, effStep, suggestDays, logId, phaseDates, planNowText } from './domain/calendar.js';
+import { sessionsOn, weekNo, phaseAt, totalWeeks, delays, effStep, suggestDays, logId, phaseDates, planNowText, MOVED } from './domain/calendar.js';
 import { validatePlan } from './domain/validate.js';
 import { evaluate } from './domain/progression.js';
 import { listApps, appUrl } from '../apps/index.js';
@@ -88,30 +88,73 @@ const isoWeek = date => {
   return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
 };
 const planProgress = (plan, date) => Math.max(0, Math.min(100, Math.round(weekNo(plan, date) / Math.max(1, totalWeeks(plan)) * 100)));
+
+const areasByName = { fitness: 'Fitness', nutrition: 'Ernährung', health: 'Gesundheit', motivation: 'Motivation' };
+const area = category => ({ Fitness: 'fitness', Bewegung: 'fitness', Ernährung: 'nutrition', Gewicht: 'health', Gesundheit: 'health', Schlaf: 'health', Motivation: 'motivation' })[category] || 'other';
+
+async function dayOverview(plan, date, logs, dl) {
+  const habits = await ctx.habitsDue(date);
+  const sessions = plan ? sessionsOn(plan, date, dl) : [];
+  const apps = await listApps();
+  const tasks = sessions.map(session => {
+    const done = status(plan, session, logs)?.status;
+    const workout = session.workout;
+    return { title: workout.name, area: 'fitness', done: done === 'completed', counted: !session.optional || done === 'completed',
+      state: ST[done] || 'Geplant', info: [workout.durationMin + ' Min', session.optional && 'Optional', session.movedFrom && 'Verschoben vom ' + fmt(session.movedFrom), apps.find(app => app.id === workout.app?.appId)?.name].filter(Boolean).join(' · ') };
+  });
+  for (const log of logs.filter(item => item.date === date && item.refKey?.startsWith('extra:'))) {
+    tasks.push({ title: log.workoutId === 'tennis' ? 'Tennis' : log.name || 'Freie Aktivität', area: 'fitness', done: log.status === 'completed', counted: log.status === 'completed', state: ST[log.status] || 'Erfasst', info: 'Zusätzlich erfasst' });
+  }
+  for (const { habit, done, appName } of habits) {
+    tasks.push({ title: habit.name, area: area(habit.category), done, counted: true, state: done ? 'Erledigt' : 'Offen', info: [habit.description, appName].filter(Boolean).join(' · ') });
+  }
+  return { tasks, resting: !sessions.length };
+}
+function progressMarkup(tasks) {
+  const total = tasks.filter(task => task.counted).length;
+  const done = tasks.filter(task => task.counted && task.done).length;
+  return total ? '<div class="day-progress"><p>' + done + ' von ' + total + ' erledigt</p><progress value="' + done + '" max="' + total + '" aria-label="Erledigte Tagesaufgaben"></progress></div>' : '';
+}
+async function selectedSummary(plan, date, logs, dl) {
+  const { tasks, resting } = await dayOverview(plan, date, logs, dl);
+  const week = plan ? weekNo(plan, date) : 0;
+  const phase = plan && phaseAt(plan, week);
+  const meta = esc(fmt(date)) + ' · KW ' + isoWeek(date) + (phase ? ' · Planwoche ' + week + ' · ' + esc(phase.phase.name) : '');
+  const rows = tasks.map(task => '<div class="day-task area-' + task.area + '"><div class="h"><h3>' + esc(task.title) + '</h3><span>' + esc(task.state) + '</span></div><p class="mut">' + esc(task.info) + '</p></div>').join('');
+  return '<section class="card selected-day" aria-label="Ausgewählter Tag"><p class="mut">' + meta + '</p><h2>' + (date === today() ? 'Heute' : esc(fmt(date))) + '</h2>' + progressMarkup(tasks)
+    + (resting ? '<p class="mut"><b>Ruhetag</b> · Keine Trainingseinheit geplant.</p>' : '') + rows
+    + '<a class="btn day-details-link" href="#/tag?date=' + date + '&amp;from=plaene">Tagesdetails öffnen <span aria-hidden="true">→</span></a></section>';
+}
+const dateStatus = (sessions, plan, logs, date, dl) => {
+  if (!sessions.length) return dl[MOVED]?.some(m => m.fromDate === date) ? 'moved' : logs.some(l => l.date === date && l.refKey?.startsWith('extra:')) ? 'completed' : 'rest';
+  const states = sessions.map(s => status(plan, s, logs)?.status || 'open');
+  if (states.every(x => x === 'completed')) return 'completed';
+  if (states.every(x => x === 'not_done' || x === 'aborted')) return 'missed';
+  if (sessions.some(s => s.movedFrom)) return 'moved';
+  if (states.some(x => x !== 'open')) return 'partial';
+  return 'planned';
+};
+const dayStatusText = { rest: 'Ruhetag', planned: 'Geplant', completed: 'Erledigt', missed: 'Ausgefallen', partial: 'Teilweise erledigt', moved: 'Verschoben' };
+const statusMark = { rest: '–', planned: '○', completed: '✓', missed: '!', partial: '◐', moved: '↗' };
 const actionButton = (action, id, label, cls = '') => `<button class="btn ${cls}" data-t="${action}" data-id="${esc(id)}">${label}</button>`;
 
 async function renderWeek(plan, date, weekStart, logs, dl) {
   const days = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
-  const rows = await Promise.all(days.map(async day => {
-    const habits = await ctx.habitsDue(day);
-    const sessions = plan ? sessionsOn(plan, day, dl) : [];
-    const tasks = sessions.map(session => {
-      const log = status(plan, session, logs);
-      return { name: session.workout.name + (session.optional ? ' (optional)' : '') + (session.movedFrom ? ' (verschoben)' : ''), category: 'Fitness', state: log ? ST[log.status] : 'Geplant' };
-    });
-    for (const extra of logs.filter(log => log.date === day && log.refKey?.startsWith('extra:'))) {
-      tasks.push({ name: extra.workoutId === 'tennis' ? 'Tennis' : extra.name || 'Freie Aktivität', category: 'Fitness', state: 'Erledigt' });
-    }
-    for (const { habit, done } of habits) {
-      tasks.push({ name: habit.name, category: habit.category, state: done ? 'Erledigt' : 'Offen' });
-    }
-    const names = tasks.map(task => `<span class="week-task"><small>${esc(({ Gewicht: 'Gesundheit', Schlaf: 'Gesundheit', Bewegung: 'Fitness' })[task.category] || task.category)}</small>${esc(task.name)} · ${esc(task.state)}</span>`).join('');
-    return `<a href="#/tag?date=${day}&amp;from=plaene" data-t="select-day" data-date="${day}" class="plan-day ${day === date ? 'selected' : ''}"><b>${esc(fmt(day))}</b>${names || '<small>Keine Aufgaben geplant</small>'}</a>`;
-  }));
-  const planWeek = plan ? ` · Planwoche ${weekNo(plan, date) < 1 ? 'vor Start' : Math.min(weekNo(plan, date), totalWeeks(plan))} von ${totalWeeks(plan)}` : '';
-  return `<section class="plan-week" aria-label="Wochenübersicht"><div class="plan-week-head"><div><h2>Wochenübersicht</h2><p class="mut">Kalenderwoche ${isoWeek(weekStart)}${planWeek}</p></div>
-    <div class="plan-week-nav"><button class="mini" data-t="week-prev" aria-label="Vorherige Woche">‹</button><button class="mini wide" data-t="week-today">Heute</button><button class="mini" data-t="week-next" aria-label="Nächste Woche">›</button></div></div>
-    <div class="plan-week-grid">${rows.join('')}</div></section>`;
+  const habits = await Promise.all(days.map(d => ctx.habitsDue(d)));
+  return `<section class="plan-week" aria-label="Wochenübersicht">
+    <div class="plan-week-head"><div><h2>Wochenübersicht</h2><p class="mut">Kalenderwoche ${String(isoWeek(weekStart)).padStart(2, '0')}${plan ? ` · Planwoche ${weekNo(plan, date) < 1 ? 'vor Start' : Math.min(weekNo(plan, date), totalWeeks(plan))} von ${totalWeeks(plan)}` : ''}</p></div>
+      <div class="plan-week-nav"><button class="mini" data-t="week-prev" aria-label="Vorherige Woche">‹</button><button class="mini wide" data-t="week-today">Heute</button><button class="mini" data-t="week-next" aria-label="Nächste Woche">›</button></div></div>
+    <div class="plan-week-grid">${days.map((d, index) => {
+      const ss = plan ? sessionsOn(plan, d, dl) : [], state = dateStatus(ss, plan, logs, d, dl), selected = d === date, isToday = d === today();
+      const label = parseInt(d.slice(-2), 10), short = new Date(`${d}T12:00:00`).toLocaleDateString('de-DE', { weekday: 'short' });
+      const areas = new Set(habits[index].map(task => area(task.habit.category)));
+      if (ss.length || logs.some(log => log.date === d && log.refKey?.startsWith('extra:'))) areas.add('fitness');
+      const dots = Object.entries(areasByName).filter(([key]) => areas.has(key)).map(([key, name]) => '<i class="area-dot area-' + key + '" role="img" aria-label="' + name + '"></i>').join('');
+      return `<button type="button" class="plan-day ${selected ? 'selected' : ''} ${isToday ? 'today' : ''} state-${state}" data-t="select-day" data-date="${d}" aria-pressed="${selected}"><span class="plan-day-name">${short}</span><b>${label}</b><span class="plan-day-mark" aria-label="${dayStatusText[state]}">${statusMark[state]}</span><span class="area-dots">${dots}</span></button>`;
+    }).join('')}</div>
+    <div class="plan-legend"><span>○ Geplant</span><span>✓ Erledigt</span><span>! Ausgefallen</span><span>↗ Verschoben</span><span>– Ruhetag</span></div>
+    <div class="plan-legend">${Object.entries(areasByName).map(([key, name]) => '<span><i class="area-dot area-' + key + '" aria-hidden="true"></i> ' + name + '</span>').join('')}</div>
+  </section>`;
 }
 
 async function renderSelectedDay(plan, date, logs, dl) {
@@ -122,9 +165,9 @@ async function renderSelectedDay(plan, date, logs, dl) {
   const items = sessions.map(s => {
     const w = s.workout, log = status(plan, s, logs), app = apps.find(a => a.id === w.app?.appId), url = appUrl(app);
     const state = log ? ST[log.status] || 'Rückmeldung' : 'Geplant';
-    return `<article class="plan-session"><div class="plan-session-top"><div><h3>${esc(w.name)}</h3><p class="mut">${w.durationMin} Min · ${esc(w.summary || '')}${s.optional ? ' · optional' : ''}${s.movedFrom ? ` · verschoben vom ${fmt(s.movedFrom)}` : ''}</p></div><span class="plan-session-status ${log?.status === 'completed' ? 'is-done' : ''}">${esc(state)}</span></div>
+    return `<article class="plan-session workout-group"><div class="plan-session-top"><div><h3>${esc(w.name)}</h3><p class="mut">${w.durationMin} Min · ${esc(w.summary || '')}${s.optional ? ' · optional' : ''}${s.movedFrom ? ` · verschoben vom ${fmt(s.movedFrom)}` : ''}</p></div><span class="plan-session-status ${log?.status === 'completed' ? 'is-done' : ''}">${esc(state)}</span></div>
       ${w.app?.appId && w.app.appId !== 'none' ? `<div class="plan-session-app"><span>Durchführung: <b>${esc(app?.name || w.app.appId)}</b>${w.app.workoutName ? ` · ${esc(w.app.workoutName)}` : ''}</span>${url ? `<a class="btn" href="${esc(url)}" target="_blank" rel="noopener">App öffnen</a>` : ''}</div>` : ''}
-      <details><summary>Ablauf</summary><ul>${w.blocks.map(b => `<li>${esc(blockTxt(b))}</li>`).join('')}</ul></details>
+      <details><summary>Ablauf</summary><ol class="workout-steps">${w.blocks.map(b => `<li>${esc(blockTxt(b))}</li>`).join('')}</ol></details>
       <div class="plan-session-actions">${log ? `<span class="mut">${esc(ST[log.status] || 'Rückmeldung')} gespeichert</span><button class="mini" data-t="day-undo" data-date="${date}" data-key="${esc(s.refKey)}">Rückmeldung ändern</button>` : `<button class="mini" data-t="day-done" data-date="${date}" data-key="${esc(s.refKey)}">✓ Erledigt</button><button class="mini" data-t="day-miss" data-date="${date}" data-key="${esc(s.refKey)}">Ausgefallen</button>`}
       ${!log ? `<details class="plan-move"><summary>Einheit verschieben</summary><form data-t-form="move" data-date="${date}" data-key="${esc(s.refKey)}" data-w="${esc(w.id)}" data-opt="${s.optional ? '1' : '0'}"><label>Neuer Tag<input type="date" name="toDate" min="${addDays(date, 1)}" value="${addDays(date, 1)}" required></label><button class="btn" type="submit">Verschieben</button></form></details>` : ''}</div>
       </article>`;
@@ -169,15 +212,22 @@ export async function plansScreen() {
     if (selected < st.weekStart || selected > addDays(st.weekStart, 6)) st.weekStart = monday(selected);
     const wk = weekNo(p, today()), ph = wk >= 1 ? phaseAt(p, wk) : null, progress = planProgress(p, today());
     const progressText = wk < 1 ? 'Startet demnächst' : !ph ? 'Planzeitraum abgeschlossen' : `Planwoche ${wk} von ${totalWeeks(p)}`;
-    main += `<details class="card plan-active-card"><summary>Mein aktiver Trainingsplan</summary><div class="plan-active-top"><span class="plan-eyebrow">DEIN AKTIVER TRAININGSPLAN</span><span class="plan-status status-active">Aktiv</span></div><h2>${esc(p.planName)}</h2><p class="mut">${esc(p.description || 'Dein aktueller Trainingsrhythmus.')}</p><div class="plan-active-meta"><div><b>${progressText}</b><span>${totalWeeks(p)} Wochen Gesamtdauer</span></div><strong>${progress}%</strong></div><div class="plan-progress-track"><span style="width:${progress}%"></span></div>
+    main += `<details class="card plan-active-card"><summary>${esc(p.planName)}</summary><div class="plan-active-top"><span class="plan-eyebrow">DEIN AKTIVER TRAININGSPLAN</span><span class="plan-status status-active">Aktiv</span></div><p class="mut">${esc(p.description || 'Dein aktueller Trainingsrhythmus.')}</p><div class="plan-active-meta"><div><b>${progressText}</b><span>${totalWeeks(p)} Wochen Gesamtdauer</span></div><strong>${progress}%</strong></div><div class="plan-progress-track"><span style="width:${progress}%"></span></div>
       <div class="plan-actions"><button class="btn" data-g="open">Mit ChatGPT planen</button></div>
       <details class="plan-manage"><summary>Plan verwalten</summary><div class="plan-actions">${actionButton('editp', act.planId, 'Plan bearbeiten')}${actionButton('pause', act.planId, 'Pausieren')}${actionButton('complete', act.planId, 'Abschließen')}${actionButton('cancel', act.planId, 'Abbrechen')}${actionButton('exp', act.planId, 'Exportieren')}</div>${revisionRecords.filter(h => belongsToRevision(h, act.planId)).length ? `<div class="plan-history"><b>Frühere Revisionen</b>${revisionRecords.filter(h => belongsToRevision(h, act.planId)).sort((a, b) => (b.revisionNumber || 0) - (a.revisionNumber || 0)).map(h => `<div class="plan-history-row"><span><b>Revision ${h.revisionNumber || h.plan?.revision || 1}</b><small>${h.updatedAt ? fmt(h.updatedAt.slice(0, 10)) : 'Zeitpunkt unbekannt'} · Archivierte Fassung</small></span><button class="mini" data-t="exp" data-id="${esc(h.planId)}">Export</button></div>`).join('')}</div>` : ''}</details>`;
 
-    const phases = p.phases.map((phx, i, a) => { const start = 1 + a.slice(0, i).reduce((sum, x) => sum + x.durationWeeks, 0), [f, t] = phaseDates(p, start, phx.durationWeeks); return `<div class="plan-phase-row"><b>${esc(phx.name)}</b><span>${phx.durationWeeks} Wochen · ${fmt(f)} bis ${fmt(t)}</span><small>${esc(phx.description || '')}</small></div>`; }).join('');
-    main += `<details class="card plan-phases"><summary>Gesamten Trainingsplan ansehen</summary>${phases}</details></details>`;
+    main += '</details>';
     main += await renderWeek(p, selected, st.weekStart, logs, dl);
+    main += await selectedSummary(p, selected, logs, dl);
+    const phases = p.phases.map((phx, i, a) => { const start = 1 + a.slice(0, i).reduce((sum, x) => sum + x.durationWeeks, 0), [f, t] = phaseDates(p, start, phx.durationWeeks); return `<div class="plan-phase-row"><b>${esc(phx.name)}</b><span>${phx.durationWeeks} Wochen · ${fmt(f)} bis ${fmt(t)}</span><small>${esc(phx.description || '')}</small></div>`; }).join('');
+    const weeks = Array.from({ length: totalWeeks(p) }, (_, index) => {
+      const start = addDays(monday(p.startDate), index * 7);
+      return `<details class="plan-full-week"><summary>Planwoche ${index + 1} · ${fmt(start)} bis ${fmt(addDays(start, 6))}</summary>${preview(p, start, 7, logs, dl)}</details>`;
+    }).join('');
+    main += `<details class="card plan-phases"><summary>Gesamten Trainingsplan ansehen</summary>${phases}${weeks}</details>`;
   } else {
     main += await renderWeek(null, st.selectedDate || today(), st.weekStart || monday(today()), [], {});
+    main += await selectedSummary(null, st.selectedDate || today(), [], {});
     main += `<section class="card plan-empty"><span class="plan-eyebrow">DEIN TRAININGSBEREICH</span><h2>Noch kein aktiver Trainingsplan</h2><p class="mut">Importiere einen vorhandenen Plan oder erstelle mit ChatGPT einen passenden Trainingsplan. Gespeicherte Pläne bleiben darunter verfügbar.</p><div class="plan-actions">${actionButton('imp-new', '', 'Plan importieren', 'p')}<button class="btn" data-g="open">Mit ChatGPT erstellen</button></div></section>`;
   }
   const others = visibleRows.filter(r => r.planId !== act?.planId);
@@ -254,9 +304,11 @@ export async function dayScreen(hab = '', routine = null, date = today(), fromPl
   const reminder = '';
   const rec = (await db.all('plans')).find(r => r.status === 'active');
   const heading = date === today() ? 'Heute im Detail' : 'Tagesdetails';
-  let head = `<p>${back}</p><h1>${heading}</h1><p class="mut">${fmt(date)}</p>${hab}<h2 class="sec">Training</h2>`;
+  const dayData = rec ? await load(rec.planId) : { logs: [], dl: {} };
+  const { tasks } = await dayOverview(rec?.plan, date, dayData.logs, dayData.dl);
+  let head = `<p>${back}</p><h1>${heading}</h1><p class="mut">${fmt(date)}</p>${progressMarkup(tasks)}${hab}<h2 class="sec">Training</h2>`;
   if (!rec) return head + '<div class="card">Noch kein aktiver Plan. <a href="#/plaene">Zu den Plänen</a></div>';
-  const plan = rec.plan, d = date, wk = weekNo(plan, d), { logs, dl } = await load(plan.planId), apps = await listApps(), ph = wk >= 1 && phaseAt(plan, wk);
+  const plan = rec.plan, d = date, wk = weekNo(plan, d), { logs, dl } = dayData, apps = await listApps(), ph = wk >= 1 && phaseAt(plan, wk);
   if (date !== today()) return head + await renderSelectedDay(plan, date, logs, dl);
   head += `<p class="mut">${esc(plan.planName)}</p>`;
   if (wk < 1) head += `<div class="card"><h2>Dein Plan startet am ${fmt(plan.startDate)}</h2></div>`;
@@ -281,9 +333,9 @@ export async function dayScreen(hab = '', routine = null, date = today(), fromPl
     const moveBox = l ? '' : `<details><summary>Auf anderen Tag verschieben</summary>
       ${routine ? `<div class="info-box"><b>Vorschläge aus deiner Alltagsroutine</b>${suggestions.slice(0, 3).map(x => `<br><button class="linkbtn" type="button" data-t="move-quick" data-key="${esc(s.refKey)}" data-w="${esc(w.id)}" data-opt="${s.optional ? '1' : ''}" data-to="${x.date}">${fmt(x.date)} (${esc(x.reason)})</button>`).join('')}</div>` : '<p class="mut">Tipp: Hinterlege in den Einstellungen deine Alltagsroutine für passende Terminvorschläge.</p>'}
       <form data-t-form="move" data-key="${esc(s.refKey)}" data-w="${esc(w.id)}" data-opt="${s.optional ? '1' : ''}"><label>Neues Datum<input name="toDate" type="date" min="${addDays(d, 1)}" value="${bestDay}"></label><button class="btn" type="submit">Einheit verschieben</button></form></details>`;
-    return `<div class="card"><div class="h"><h2>${esc(w.name)}</h2><span class="mut">${w.durationMin} Min</span></div><p class="mut">${esc(w.summary || '')}${s.optional ? ' (optional)' : ''}${s.movedFrom ? ` · verschoben vom ${fmt(s.movedFrom)}` : ''}</p>
+    return `<div class="card workout-group"><div class="h"><h2>${esc(w.name)}</h2><span class="mut">${w.durationMin} Min</span></div><p class="mut">${esc(w.summary || '')}${s.optional ? ' (optional)' : ''}${s.movedFrom ? ` · verschoben vom ${fmt(s.movedFrom)}` : ''}</p>
       ${w.app?.appId && w.app.appId !== 'none' ? `<p>App: <b>${esc(app?.name || w.app.appId)}</b>${w.app.workoutName ? `<br>Suche dort nach: <b>${esc(w.app.workoutName)}</b></p><button class="btn" data-t="copy" data-v="${esc(w.app.workoutName)}">Workout-Namen kopieren</button>` : `${w.app.note ? `<br><span class="mut">${esc(w.app.note)}</span>` : ''}</p>`}${url ? `<a class="btn" href="${esc(url)}" target="_blank" rel="noopener">${esc(app.name)} öffnen</a>` : ''}` : ''}
-      <details><summary><b>Ablauf</b></summary><ul>${w.blocks.map(b => `<li>${esc(blockTxt(b))}</li>`).join('')}</ul></details>
+      <details><summary><b>Ablauf</b></summary><ol class="workout-steps">${w.blocks.map(b => `<li>${esc(blockTxt(b))}</li>`).join('')}</ol></details>
       ${l ? `<p><b>${ST[l.status]}</b>${l.effort ? ' · ' + EF[l.effort] : ''}${l.comment ? '<br>' + esc(l.comment) : ''}</p><button class="btn" data-t="undo" data-key="${esc(s.refKey)}">Rückmeldung ändern</button>`
         : `<div class="bar">${['light', 'medium', 'hard'].map(e => `<button class="btn" data-t="quick" data-key="${esc(s.refKey)}" data-e="${e}">Erledigt, ${EF[e]}</button>`).join('')}</div><details><summary>Ausführliche Rückmeldung</summary>${f}</details>${moveBox}`}</div>`;
   };
@@ -303,7 +355,7 @@ listen('click', 'plans', async e => {
     const plans = await db.all('plans'), rec = plans.find(r => r.planId === id);
     if (a === 'imp-new') st.imp = { text: '' };
     else if (a === 'imp-cancel') st.imp = null;
-    else if (a === 'select-day') { st.selectedDate = el.dataset.date; st.weekStart = monday(st.selectedDate); return; }
+    else if (a === 'select-day') { st.selectedDate = el.dataset.date; st.weekStart = monday(st.selectedDate); }
     else if (a === 'week-prev' || a === 'week-next') { const base = st.weekStart || monday(today()); st.weekStart = addDays(base, a === 'week-prev' ? -7 : 7); st.selectedDate = st.weekStart; }
     else if (a === 'week-today') { st.selectedDate = today(); st.weekStart = monday(today()); }
     else if (a === 'editp') st.edit = { planId: id, plan: JSON.parse(JSON.stringify(rec.plan)), errors: [], summary: '' };

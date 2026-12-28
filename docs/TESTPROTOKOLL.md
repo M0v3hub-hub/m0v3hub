@@ -513,3 +513,9 @@ Geprüfte Anwendungsbasis `e0c5883`, Arbeitsbranch `agent/docs-entwicklungsregel
 Chromium mit synthetischen Daten. Der erste Lauf meldete zwei Fehler. Die Leeransicht nach dem Zurücksetzen bekam die erwartete Beschriftung zurück. Beim Löschen von Feedback wartet der Test nun auf das Entfernen des Eintrags aus dem DOM. Ein zusätzlicher Test bei 360 Pixeln zeigte einen Überlauf der Wochensteuerung. Nach dem Umbruch bestanden der Rückweg aus den Tagesdetails, die gemeinsame Ernährungsabhakung, die Breitenprüfung und die Ablehnung eines ungültigen Kalenderdatums. Android-Gerät und produktives Update sind offen.
 
 Der Wiederholungslauf mit `node tools/check.mjs --e2e` bestand in allen fünf Prüfbereichen einschließlich der Browser-Regressionen. Die abschließenden lokalen Basisprüfungen bestanden ebenfalls.
+
+## 1.3-dev03 – Pläne und Tagesdetails
+
+Die Basisprüfungen für Logik, Modulgrenzen, Konsistenz und Escaping bestanden. Der erste Browserlauf zeigte eine fehlende Indexübergabe beim Rendern der Woche. Nach der Korrektur funktionierten sieben Wochentage ohne horizontalen Überlauf, Tagesfortschritt und Rücknavigation im Chromium bei 360 Pixeln im Hellmodus und 1280 Pixeln im Dunkelmodus. Die Prüfung auf einem echten Android-Gerät bleibt offen.
+
+Der vollständige Browser-Regressionstest wurde auf Wunsch abgebrochen.

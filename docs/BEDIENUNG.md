@@ -15,9 +15,9 @@
 - Gewicht eintragen und „Ernährung heute dokumentiert“ abhaken.
 
 **Pläne:**
-- Öffne „Mein aktiver Trainingsplan“ für Beschreibung, Fortschritt, Phasen und Verwaltung. Beim Einstieg ist der Abschnitt geschlossen.
+- Tippe auf den Namen des aktiven Trainingsplans für Beschreibung, Fortschritt, Phasen und Verwaltung. Beim Einstieg ist der Abschnitt geschlossen.
 - Die Wochenübersicht zeigt sieben Tage. Mit den Pfeilen wechselst du die Kalenderwoche; „Heute“ springt zurück. Kalenderwoche und Planwoche werden getrennt angezeigt.
-- Tippe einen Tag an, um seine Aufgaben zu öffnen. Auch ohne Trainingsplan zeigt die Woche fällige Gewohnheiten, Ernährungsdokumentation und Wiegetage. Heute kannst du Gewohnheiten abhaken oder eine Messung erfassen. Der App-Link öffnet die konfigurierte App. An anderen Tagen siehst du die Vorschau oder dokumentierte Gewohnheiten. Trainingsrückmeldungen sind dem ausgewählten Tag zugeordnet.
+- Wähle einen Tag. Die Karte darunter zeigt seine Aufgaben und den Tagesfortschritt. „Tagesdetails öffnen“ führt zur Durchführung. Die Punkte in der Woche stehen für vorhandene Aufgabenbereiche. Offene optionale Trainings gehen erst nach bestätigter Durchführung in den Tagesfortschritt ein. Auch ohne Trainingsplan zeigt die Woche fällige Gewohnheiten, Ernährungsdokumentation und Wiegetage. Heute kannst du Gewohnheiten abhaken oder eine Messung erfassen. Der App-Link öffnet die konfigurierte App. An anderen Tagen siehst du die Vorschau oder dokumentierte Gewohnheiten. Trainingsrückmeldungen sind dem ausgewählten Tag zugeordnet.
 - Einheiten lassen sich als erledigt oder ausgefallen markieren und auf einen späteren Tag verschieben. Ein App-Aufruf gilt nicht automatisch als erledigt.
 - Unter „Plan verwalten“ kannst du den aktiven Plan bearbeiten, pausieren, abschließen, abbrechen oder exportieren.
 - Weitere Pläne haben eigene Status (Entwurf, geplant, aktiv, pausiert, abgeschlossen, abgebrochen, archiviert). Es kann immer nur einen aktiven Plan geben.

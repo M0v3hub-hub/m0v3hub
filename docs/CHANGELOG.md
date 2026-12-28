@@ -1,3 +1,21 @@
+# 1.3-dev03 – Kompakte Wochenplanung
+
+Die Woche zeigt Trainingsstatus und Bereichspunkte. Die ausgewählte Tageskarte und die Tagesdetails verwenden denselben Fortschritt. Der Plankopf zeigt eingeklappt den Plannamen. Trainingsschritte bleiben in ihrer Einheit und ihrer Reihenfolge.
+
+| Datei | Änderung und Zweck |
+|---|---|
+| `README.md` | Entwicklungsstand aktualisiert. |
+| `css/plans.css` | Kompakte Kalenderkarten, Aufgabenakzente und Fortschrittsanzeige gestaltet. |
+| `docs/BEDIENUNG.md` | Tagesauswahl, Fortschritt und Einstieg beschrieben. |
+| `docs/CHANGELOG.md` | Umfang des Entwicklungsstands dokumentiert. |
+| `docs/TESTPROTOKOLL.md` | Tests und offene Geräteabnahme dokumentiert. |
+| `js/core/version.js` | App-Version mit dem Release-Werkzeug gesetzt. |
+| `js/modules/plans/training.js` | Kalender, Tageskarte, Trainingsablauf und Wochenzusammenfassungen ergänzt. |
+| `sw.js` | Cache mit der App-Version synchronisiert. |
+| `tests/e2e.py` | Tagesauswahl, Einstieg, Rückkehr und Breite geprüft. |
+
+Der Stand basiert auf 1.3-dev02. Trainingsaktionen, Datenmodell und Auswertungen bleiben erhalten. Ergebnisse stehen im [Testprotokoll](TESTPROTOKOLL.md).
+
 # 1.3-dev02 – Gemeinsame Wochenplanung
 
 Basis ist 1.3-dev01. Die Woche bündelt Training, Ernährungsdokumentation, Gewicht und konfigurierte Gewohnheiten. Der sportliche Fortschritt, die KI-Übergabe, Datenmodell und Sicherungsformat bleiben erhalten. Die Gewichtsmessung selbst bestätigt die Wiegeaufgabe. Der aktive Plan öffnet sich auf Wunsch. Frühere Solltermine von Gewohnheiten werden nicht rekonstruiert.
