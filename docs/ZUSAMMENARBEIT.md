@@ -74,4 +74,4 @@ Fragen / Konflikte: <an den Eigentümer, besonders zur Leitlinie>
 
 ## Hinweise für Agents ohne Git-Zugriff
 
-Melde den fehlenden Zugriff und stimme die Übergabe ab. Dateien oder ZIP nur auf ausdrücklichen Wunsch. Der Maintainer führt zusammen und führt `node tools/check.mjs` aus.
+Melde den fehlenden Zugriff und stimme die Übergabe ab. Dateien oder ZIP nur auf ausdrücklichen Wunsch. Vor einem freigegebenen Merge prüft der Maintainer den Stand gemäß Release-Modus in AGENTS.md.

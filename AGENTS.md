@@ -2,12 +2,17 @@
 
 MoveHub ist eine lokale, offlinefähige PWA. Sie verbindet spezialisierte Apps für Fitness, Ernährung, Gesundheit und Motivation. Erhalte bestehende Funktionen und Daten. Löse den Auftrag mit der kleinsten verständlichen, wartbaren und testbaren Änderung.
 
-## Vor jeder Änderung
+## Einstieg und Arbeitsumfang
 
-1. Prüfe Zugriff, Remote, aktuellen Stand von `main`, Arbeitsbranch, Commit, Arbeitsbaum und Verzeichnisstruktur. Sichere fremde Arbeit vor Überschreiben. Bei unklaren Änderungen, Konflikten oder drohendem Verlust zuerst analysieren und informieren.
-2. Lies nach dieser Datei [Leitlinie](docs/LEITLINIE.md), [Codeübersicht](docs/CODEMAP.md), [Backlog](docs/BACKLOG.md), [Entscheidungen](docs/ENTSCHEIDUNGEN.md) und [Zusammenarbeit](docs/ZUSAMMENARBEIT.md) in dieser Reihenfolge. Prüfe den [Übergabeprompt](docs/UEBERGABEPROMPT.md) auf Aktualität. Alte Aufgaben, Branches, Feedback und Backlogpunkte erteilen keinen Auftrag.
-3. Verifiziere das tatsächliche Verhalten anhand von Einstiegspunkten, Importen, Datenflüssen, Tests und [CI](.github/workflows/tests.yml). Prüfe Folgen für andere Module, Datenschutz, Sicherungen und PWA-Updates. Bei Abweichungen beschreibt der Code den Ist-Zustand. Melde veraltete Dokumentation und trenne Ist- und Sollzustand.
-4. Die Leitlinie ist verbindlich und nur durch den Eigentümer änderbar. Kläre Widersprüche, wesentliche Produktalternativen und offene Entscheidungen mit ihm. Benenne Risiken für Bedienbarkeit, Datenschutz, Wartung und Produktgrenzen. Setze klare Aufträge innerhalb der freigegebenen Grenzen selbstständig um.
+- Prüfe Git-Stand, Auftrag und direkt betroffene Module, Dateien und Abhängigkeiten. Der tatsächliche Code ist maßgeblich. Eine lokale Änderung erfordert keine vollständige Repository-Analyse. Vertiefe die Prüfung bei konkreten Auswirkungen, Fehlern oder unklaren Schnittstellen. Bereits geklärte Punkte nur bei neuen Hinweisen erneut prüfen.
+- Die [Leitlinie](docs/LEITLINIE.md) bleibt verbindlich. Lade [Codeübersicht](docs/CODEMAP.md), [Entscheidungen](docs/ENTSCHEIDUNGEN.md), [Backlog](docs/BACKLOG.md), [Zusammenarbeit](docs/ZUSAMMENARBEIT.md) und weitere Dokumente nach Bedarf. Melde Widersprüche und trenne Ist- und Sollzustand.
+- Setze nur beauftragte Änderungen um. Verwende vorhandene Komponenten und Schnittstellen. Halte den Eingriff lokal und übernimm bereits freigegebene Anforderungen. Frage vor nötigen Umfangserweiterungen oder Architekturänderungen nach.
+
+## Entwicklungsmodus und Release-Modus
+
+- **Entwicklungsmodus gilt standardmäßig.** Prüfe die Änderung, ihre direkten Abhängigkeiten und erkennbare Folgen mit gezielten Tests und erforderlichen Regressionstests. Bei UI-Änderungen die betroffenen Nutzerwege im Browser prüfen. Entwicklungsbranch und detaillierten Changelog nach den Regeln unten führen.
+- **Release-Modus gilt bei ausdrücklich beauftragter Veröffentlichung.** Führe vollständige projektweite Regressionstests spätestens vor Release oder Merge nach `main` aus, einschließlich `node tools/check.mjs --e2e`. Prüfe Konsistenz, Version, Dokumentation und CI am vorgesehenen Commit. Für Merge und Veröffentlichung gelten die ausdrücklichen Freigaben und die [Bereitstellungsanleitung](docs/BEREITSTELLUNG.md).
+- Bei wiederholten Fehlschlägen ohne Erkenntnisgewinn den Lauf unterbrechen, Ursache oder offenen Befund dokumentieren und Rückmeldung geben. Erneut testen, wenn eine Korrektur oder eine konkrete Diagnose den Versuch begründet.
 
 ## Freigaben und Umfang
 
@@ -47,18 +52,18 @@ Nutze die Tokens der Leitlinie und das [Startseitendesign](docs/DESIGN-STARTSEIT
 1. Vor Arbeitsbeginn alle Remote-Branches und Tags prüfen. Den jüngsten abgeschlossenen Entwicklungsstand der Zielversion ermitteln und die [Branch- und Versionskonvention](#branch--und-versionskonvention) anwenden. Nie direkt auf `main` arbeiten. Kein eigenmächtiger Force-Push, Hard Reset, Umschreiben der Historie, Löschen von Branches oder Verwerfen fremder Änderungen.
 2. Kleine zusammenhängende Commits mit aussagekräftigem Betreff. Vor Änderungen an gemeinsam genutzten Dateien den neuesten Stand prüfen, besonders bei Start, Basis, CSS, HTML, Backlog und Entscheidungen.
 3. Nach relevanten Datei-, Export-, Routen- oder Speicheränderungen `node tools/codemap.mjs` ausführen. Bei hinzugefügten, verschobenen oder entfernten App-Assets `node tools/sync-sw.mjs` ausführen. Generierte Bereiche nie manuell bearbeiten. Mit `node tools/codemap.mjs --check` und `node tools/sync-sw.mjs --check` kontrollieren.
-4. Bestehende Tests erhalten. Neue Funktionen testen, Fehler möglichst mit Regressionstests absichern. Schnittstellen und betroffene Nutzerabläufe prüfen. Bei jeder Änderung `node tools/check.mjs` für Logik, Modulgrenzen, Konsistenz und Escaping ausführen. Gesamtsuite soweit möglich, bei UI-Änderungen zwingend `node tools/check.mjs --e2e` mit Python, Playwright und Chromium.
+4. Bestehende Tests erhalten. Neue Funktionen testen und Fehler möglichst mit Regressionstests absichern. Testumfang nach Arbeitsmodus und Auswirkungen wählen.
 5. Mobile und Desktop, Navigation, Bedienbarkeit, Scrollen, Textüberlauf, Erscheinungsmodi, Formulare, Speichern und Wiederherstellen prüfen. Reale Interaktionen wie den Dateiauswahldialog nutzen. Bei PWA-Änderungen Installation, Offlinebetrieb, Cache-Wechsel und Datenerhalt prüfen.
 6. Im PR Ziel, Umsetzung, Module, technische und datenschutzbezogene Folgen, Tests, offene Punkte und gegebenenfalls UI-Bilder angeben. Vor dem freigegebenen Merge Basis aktualisieren, Diff und Tests erneut prüfen und CI für den konkreten Commit kontrollieren. Fehlende Prüfungen offen ausweisen. Ein Push löst nicht auf jedem Branch CI aus.
 
 ## Dokumentation und Übergabe
 
-Dokumentiere relevante Änderungen im selben Arbeitsgang. Halte die fachlichen Details in den zuständigen Dokumenten und prüfe Aussagen am abschließenden Git-Diff.
+Aktualisiere nur tatsächlich betroffene Dokumentation. Dokumentiere relevante Änderungen im selben Arbeitsgang. Halte die fachlichen Details in den zuständigen Dokumenten und prüfe Aussagen am abschließenden Git-Diff.
 
 - [Changelog](docs/CHANGELOG.md) je relevanter Änderung mit Zweck und Nutzen, neuen, geänderten und unveränderten Funktionen, Tests, CI, Einschränkungen, Risiken und offenen Punkten. Für **jede** tatsächlich geänderte Datei vollständigen relativen Pfad, konkrete Änderung und Grund angeben.
 - [Testprotokoll](docs/TESTPROTOKOLL.md) mit Befehlen, Ergebnissen, Fehlern, Korrekturen, CI-Läufen und offenen manuellen Prüfungen pflegen. Erfolg, Fehlschlag, ausgelassen, technisch blockiert und ausstehende CI unterscheiden. Browserautomatisierung belegt keinen Android-Gerätetest.
 - Backlog und [Bedienung](docs/BEDIENUNG.md) bei Funktionsänderungen, Entscheidungen bei neuen Beschlüssen, Codeübersicht bei geänderten Zuständigkeiten und Schnittstellen aktualisieren. [README](README.md) bei Änderungen an Stand, Version, Funktionen, Voraussetzungen oder Start und den Übergabeprompt bei wesentlichen Änderungen nachführen.
-- Abschluss nach dem Muster in [Zusammenarbeit](docs/ZUSAMMENARBEIT.md) mit Aufgabe, Rolle, Begründung, Modulen, tatsächlichen Dateien, neuen und unveränderten Funktionen, Architektur- und Datenfolgen, Migration, Tests samt Lücken, Dokumentation, Risiken, offenen Fragen, Branch, Commit, PR und ausstehenden Freigaben.
+- Zwischenmeldungen und Abschluss kompakt halten. Abschluss nach dem Muster in [Zusammenarbeit](docs/ZUSAMMENARBEIT.md) mit Aufgabe, Rolle, Begründung, Modulen, tatsächlichen Dateien, neuen und unveränderten Funktionen, Architektur- und Datenfolgen, Migration, Tests samt Lücken, Dokumentation, Risiken, offenen Fragen, Branch, Commit, PR und ausstehenden Freigaben.
 
 ## Branch- und Versionskonvention
 

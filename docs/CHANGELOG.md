@@ -16,6 +16,19 @@ Die Woche zeigt Trainingsstatus und Bereichspunkte. Die ausgewählte Tageskarte 
 
 Der Stand basiert auf 1.3-dev02. Trainingsaktionen, Datenmodell und Auswertungen bleiben erhalten. Ergebnisse stehen im [Testprotokoll](TESTPROTOKOLL.md).
 
+## Ergänzung zur Entwicklungsdokumentation
+
+Die Arbeitsregeln begrenzen Analyse und Tests während der Entwicklung auf die Auswirkungen des Auftrags. Die vollständige Regression bleibt vor Release oder Merge nach main verpflichtend. Dieser Dokumentationszweig basiert auf 1.3-dev03. App-Version und Cache bleiben bei 1.3-dev03.
+
+| Datei | Änderung und Zweck |
+|---|---|
+| `AGENTS.md` | Kontext bedarfsgerecht laden, Entwicklungs- und Release-Modus festlegen und Wiederholungsschleifen begrenzen. |
+| `docs/UEBERGABEPROMPT.md` | Sechs auftragsspezifische Felder und Verweis auf die zentralen Regeln aufnehmen. |
+| `docs/ZUSAMMENARBEIT.md` | Prüfpflicht bei Übergaben ohne Git-Zugriff an den Release-Modus angleichen. |
+| `docs/CHANGELOG.md` | Umfang und Prüfung der Dokumentationsänderung festhalten. |
+
+Dokumentationsabgleich und Git-Diff geprüft. Die Änderung betrifft ausschließlich Markdown. App- und Browser-Tests wurden für diesen Auftrag ausgelassen.
+
 # 1.3-dev02 – Gemeinsame Wochenplanung
 
 Basis ist 1.3-dev01. Die Woche bündelt Training, Ernährungsdokumentation, Gewicht und konfigurierte Gewohnheiten. Der sportliche Fortschritt, die KI-Übergabe, Datenmodell und Sicherungsformat bleiben erhalten. Die Gewichtsmessung selbst bestätigt die Wiegeaufgabe. Der aktive Plan öffnet sich auf Wunsch. Frühere Solltermine von Gewohnheiten werden nicht rekonstruiert.
