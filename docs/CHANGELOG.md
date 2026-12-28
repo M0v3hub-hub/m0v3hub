@@ -1,3 +1,20 @@
+# 1.3-dev11 – Tagesaufgaben kompakt aufklappen
+
+Aufgaben der ausgewählten Tageskarte bleiben standardmäßig geschlossen. Der Pfeil öffnet die Kurzinfo. Ziel und ausführliche Durchführung bleiben in den Tagesdetails. Der gesamte Trainingsplan zeigt die Phasen ohne einzelne Wochenblöcke.
+
+| Datei | Änderung und Zweck |
+|---|---|
+| `README.md` | Entwicklungsstand aktualisiert. |
+| `css/plans.css` | Aufklapppfeil, Status und Tastaturfokus gestaltet. |
+| `docs/BEDIENUNG.md` | Bedienung der Kurzinfo beschrieben. |
+| `docs/CHANGELOG.md` | Umfang und Prüfung dokumentiert. |
+| `docs/TESTPROTOKOLL.md` | Basis- und Browserergebnisse festgehalten. |
+| `js/core/version.js` | Entwicklungsstand gesetzt. |
+| `js/modules/plans/training.js` | Kurzinfos aufklappbar gemacht und Wochenblöcke entfernt. |
+| `sw.js` | Cache mit der App-Version synchronisiert. |
+
+Basisprüfungen und gezielte Chromium-Tests bestanden. Planimport und Tagesfortschritt bleiben erhalten.
+
 # 1.3-dev10 – Konkrete Audioangebote im KI-Prompt
 
 KI-Prompt 2.5 verlangt bei Audioangeboten einen verifizierten Inhalt mit exaktem Titel, App und direktem Inhaltslink. Ohne geeigneten und belegten Mehrwert entfällt der Vorschlag. Das JSON-Format bleibt erhalten. Der Inhaltslink steht im bestehenden Textfeld. Der App-Button nutzt wie bisher die Apps-Seite.

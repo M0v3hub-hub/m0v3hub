@@ -547,3 +547,7 @@ Der vollständige Browser-Regressionstest wurde auf Wunsch abgebrochen.
 ## 1.3-dev10 – Audioangebote im KI-Prompt
 
 `node tools/check.mjs` bestand in allen vier Bereichen. Die Prompt-Tests prüfen verifizierten Inhalt mit direktem Link, das Weglassen ohne Mehrwert, die Abgrenzung zu vorhandenen Audioangeboten und die vorhandenen JSON-Felder. Eine Live-Antwort und der vollständige Browserlauf wurden nicht geprüft.
+
+## 1.3-dev11 – Tageskarte und Trainingsplan
+
+`node tools/check.mjs` bestand in allen vier Bereichen. Chromium bei 360 Pixeln im Hellmodus und 1280 Pixeln im Dunkelmodus bestätigte die geschlossene Kurzinfo, Öffnen per Tastatur, Schließen per Klick, erhaltene Phasen, entfernte Wochenblöcke und weiterhin erreichbare Ziele in den Tagesdetails. Die vollständige Browserregression und Android-Abnahme wurden nicht durchgeführt.

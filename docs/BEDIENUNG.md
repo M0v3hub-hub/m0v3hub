@@ -76,3 +76,5 @@ Im aufgeklappten aktiven Plan stehen Gesamtziel, Strategie und vorhandene Phasen
 „Aktuellen Plan überprüfen“ öffnet auf der ChatGPT-Unterseite denselben manuellen Ablauf aus Vorschau, Kopieren und gegebenenfalls Import. Geplante Meilensteine stehen mit ihrem Kriterium im aktiven Plan. Nachweisbare Trainingsmeilensteine erscheinen weiterhin im Fortschritt.
 
 Der Abschnitt „App-Katalog für Planung und Workout-Abgleich“ übernimmt die Apps aller vier Bereiche aus der Apps-Seite einschließlich Kennung und hinterlegtem Status. Er kann für einen Bericht abgewählt werden. Das Profilfeld „Verwendete Fitness-Apps“ wird dafür nicht benötigt. Trainingsmittel und Trainingsmöglichkeiten bleiben Teil der Stammdaten, wenn sie für den Bericht ausgewählt sind.
+
+In der Wochenplanung zeigt die Tageskarte zunächst Aufgabenname und Status. Tippe auf den Pfeil für die Kurzinfo. Ziele und ausführliche Durchführung findest du in den Tagesdetails. „Gesamten Trainingsplan ansehen“ zeigt die Phasen mit Zeitraum.

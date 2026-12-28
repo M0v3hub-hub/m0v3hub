@@ -32,8 +32,16 @@
 [data-theme="dark"] .day-details-link { background:#1F2C3A; color:#F0F4F8; }
 .workout-steps li { padding-block: 6px; }
 @media (max-width: 400px) { .plan-week-grid { gap:2px; } .plan-day { padding-inline:0; } }
-.plan-full-week { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 8px; }
-.plan-full-week > summary { min-height: 48px; align-content: center; }
-.plan-full-week .h { flex-wrap: wrap; gap: 5px 12px; padding-block: 6px; }
 .plan-companion { border-inline-start: 3px solid #E9762B; padding: 6px 12px; margin-block: 10px; }
 .plan-phase-strategy > summary { min-height: 48px; align-content: center; overflow-wrap: anywhere; }
+
+.selected-day .day-task { padding-block: 0; margin-block: 8px; }
+.day-task-toggle { display: flex; align-items: center; gap: 8px; min-height: 48px; cursor: pointer; list-style: none; }
+.day-task-toggle::-webkit-details-marker { display: none; }
+.day-task-toggle::after { content: ''; inline-size: 7px; block-size: 7px; border: solid var(--mut); border-width: 0 2px 2px 0; transform: rotate(45deg); flex: none; margin-inline-end: 4px; }
+.day-task[open] > .day-task-toggle::after { transform: rotate(225deg); }
+.day-task-title { flex: 1; min-inline-size: 0; font-weight: 700; overflow-wrap: anywhere; }
+.day-task-state { font-size: .82rem; color: var(--mut); max-inline-size: 40%; overflow-wrap: anywhere; }
+.day-task-summary { padding-block-end: 10px; }
+.day-task-summary p + p { margin-block-start: 4px; }
+.day-task-toggle:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }

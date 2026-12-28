@@ -148,7 +148,7 @@ async function dayOverview(plan, date, logs, dl) {
     const done = status(plan, session, logs)?.status;
     const workout = session.workout;
     return { title: workout.name, area: 'fitness', done: done === 'completed', counted: !session.optional || done === 'completed',
-      state: ST[done] || 'Geplant', info: [workout.durationMin + ' Min', session.optional && 'Optional', session.movedFrom && 'Verschoben vom ' + fmt(session.movedFrom), apps.find(app => app.id === workout.app?.appId)?.name].filter(Boolean).join(' · ') };
+      state: ST[done] || 'Geplant', summary: workout.summary, info: [workout.durationMin + ' Min', session.optional && 'Optional', session.movedFrom && 'Verschoben vom ' + fmt(session.movedFrom), apps.find(app => app.id === workout.app?.appId)?.name].filter(Boolean).join(' · ') };
   });
   for (const log of logs.filter(item => item.date === date && item.refKey?.startsWith('extra:'))) {
     tasks.push({ title: log.workoutId === 'tennis' ? 'Tennis' : log.name || 'Freie Aktivität', area: 'fitness', done: log.status === 'completed', counted: log.status === 'completed', state: ST[log.status] || 'Erfasst', info: 'Zusätzlich erfasst' });
@@ -173,7 +173,13 @@ async function selectedSummary(plan, date, logs, dl) {
   const week = plan ? weekNo(plan, date) : 0;
   const phase = plan && phaseAt(plan, week);
   const meta = esc(fmt(date)) + ' · KW ' + isoWeek(date) + (phase ? ' · Planwoche ' + week + ' · ' + esc(phase.phase.name) : '');
-  const rows = tasks.map(task => '<div class="day-task area-' + task.area + '"><div class="h"><h3>' + esc(task.title) + '</h3><span>' + esc(task.state) + '</span></div><p class="mut">' + esc(task.info) + '</p></div>').join('');
+  const rows = tasks.map(task => `<details class="day-task area-${esc(task.area)}">
+    <summary class="day-task-toggle"><span class="day-task-title">${esc(task.title)}</span><span class="day-task-state">${esc(task.state)}</span></summary>
+    <div class="day-task-summary">
+      ${task.summary ? `<p>${esc(task.summary)}</p>` : ''}
+      ${task.info || !task.summary ? `<p class="mut">${esc(task.info || 'Keine Kurzbeschreibung vorhanden.')}</p>` : ''}
+    </div>
+  </details>`).join('');
   return '<section class="card selected-day" aria-label="Ausgewählter Tag"><p class="mut">' + meta + '</p><h2>' + (date === today() ? 'Heute' : esc(fmt(date))) + '</h2>' + progressMarkup(tasks)
     + (resting ? '<p class="mut"><b>Ruhetag</b> · Keine Trainingseinheit geplant.</p>' : '') + rows
     + '<a class="btn day-details-link" href="#/tag?date=' + date + '&amp;from=plaene">Tagesdetails öffnen <span aria-hidden="true">→</span></a></section>';
@@ -273,11 +279,7 @@ export async function plansScreen() {
     main += await renderWeek(p, selected, st.weekStart, logs, dl);
     main += await selectedSummary(p, selected, logs, dl);
     const phases = p.phases.map((phx, i, a) => { const start = 1 + a.slice(0, i).reduce((sum, x) => sum + x.durationWeeks, 0), [f, t] = phaseDates(p, start, phx.durationWeeks); return `<div class="plan-phase-row"><b>${esc(phx.name)}</b><span>${phx.durationWeeks} Wochen · ${fmt(f)} bis ${fmt(t)}</span><small>${esc(phx.description || '')}</small></div>`; }).join('');
-    const weeks = Array.from({ length: totalWeeks(p) }, (_, index) => {
-      const start = addDays(monday(p.startDate), index * 7);
-      return `<details class="plan-full-week"><summary>Planwoche ${index + 1} · ${fmt(start)} bis ${fmt(addDays(start, 6))}</summary>${preview(p, start, 7, logs, dl)}</details>`;
-    }).join('');
-    main += `<details class="card plan-phases"><summary>Gesamten Trainingsplan ansehen</summary>${phases}${weeks}</details>`;
+    main += `<details class="card plan-phases"><summary>Gesamten Trainingsplan ansehen</summary>${phases}</details>`;
   } else {
     main += await renderWeek(null, st.selectedDate || today(), st.weekStart || monday(today()), [], {});
     main += await selectedSummary(null, st.selectedDate || today(), [], {});
