@@ -6,7 +6,7 @@ Persönlicher Fitness- und Gesundheits-Hub als Progressive Web App (PWA): Traini
 
 ## Versionsstand
 
-Entwicklung auf diesem Branch **1.3-dev05**, zuletzt veröffentlicht **1.2.7**. Für den nächsten Stand gelten die [Versionsregeln](AGENTS.md#branch--und-versionskonvention) und die [Branchfolge](docs/ZUSAMMENARBEIT.md).
+Entwicklung auf diesem Branch **1.3-dev06**, zuletzt veröffentlicht **1.2.7**. Für den nächsten Stand gelten die [Versionsregeln](AGENTS.md#branch--und-versionskonvention) und die [Branchfolge](docs/ZUSAMMENARBEIT.md).
 
 Die Wochenplanung verbindet Training, Wiegetage und Gewohnheiten. Beide Einstiege öffnen dieselben Tagesaufgaben.
 

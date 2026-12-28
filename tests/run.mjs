@@ -257,4 +257,10 @@ t('Rückwirkend ergänzte Aufgabe wird erkannt', !preservesPlanHistory(plan, per
 revision.startDate = addDays(plan.startDate, 1);
 t('Revision mit verschobenem Start wird abgewiesen', !preservesPlanHistory(plan, revision, [], [], addDays(plan.startDate, 7)));
 
+const outsidePlan = structuredClone(personal);
+outsidePlan.extensions.personalPlanning.tasks[0].date = addDays(plan.startDate, -1);
+outsidePlan.extensions.personalPlanning.impulses = [{ date: addDays(plan.startDate, 500), text: 'Zu spät' }];
+t('Persönliche Aufgaben und Impulse müssen im Planzeitraum liegen',
+  validatePlan(outsidePlan).errors.filter(error => error.includes('außerhalb des Plans')).length === 2);
+
 console.log(fails ? `\n${fails} Test(s) fehlgeschlagen` : '\nAlle Tests bestanden'); process.exit(fails ? 1 : 0);

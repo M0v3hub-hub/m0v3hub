@@ -1,3 +1,20 @@
+# 1.3-dev06 – Planungsdaten absichern
+
+Der Import weist datierte Aufgaben und Impulse außerhalb des Plans ab. Das Sicherungsschema beschreibt erledigte Planungsaufgaben mit ihrer vorhandenen Aufgabenreferenz. Version des Sicherungsformats und Datenbankstruktur bleiben erhalten.
+
+| Datei | Änderung und Zweck |
+|---|---|
+| `README.md` | Entwicklungsstand aktualisiert. |
+| `docs/CHANGELOG.md` | Korrekturen und Prüfumfang dokumentiert. |
+| `docs/TESTPROTOKOLL.md` | Basisprüfungen, Sicherungsprüfung und Abnahmelücken erfasst. |
+| `js/core/version.js` | Sichtbaren Entwicklungsstand gesetzt. |
+| `js/modules/plans/domain/validate.js` | Termine auf den Planzeitraum begrenzt. |
+| `schema/movehub-backup.schema.json` | Planungsaufgaben und sportliche Protokolle im Export beschrieben. |
+| `sw.js` | Cache mit der App-Version synchronisiert. |
+| `tests/run.mjs` | Zu frühe Aufgaben und zu späte Impulse geprüft. |
+
+Basisprüfungen, gezielte Schemaprüfung und Chromium-Sicherungsrundlauf bestanden. Die vollständige Browserregression und die Geräteabnahme bleiben offen.
+
 # 1.3-dev05 – Intelligente Plansteuerung in Pläne und Tagesdetails
 
 Der aufgeklappte Plan zeigt Gesamtziel, Strategie und Phaseninformationen. Tagesdetails ergänzen Ziele, Durchführung und Begleitung. Eigenständige Aufgaben lassen sich ab dem vorgesehenen Tag bestätigen. Der bestehende Fortschrittsbereich bleibt für belegte Trainingsmeilensteine zuständig. Geplante Kriterien stehen im aktiven Plan.

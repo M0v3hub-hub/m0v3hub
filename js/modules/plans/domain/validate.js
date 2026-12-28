@@ -1,4 +1,6 @@
 // Planprüfung (rein): Pflichtfelder, Verweise, Plausibilitätshinweise. Meldungen sind für Nutzer gedacht.
+import { addDays, monday } from '../../../core/dates.js';
+
 const ID = /^[a-z0-9][a-z0-9_-]{1,63}$/, DATE = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
 const TYPES = ['walk', 'run_walk', 'run', 'strength', 'mobility', 'tennis', 'other'];
 const TIMED = ['warmup', 'walk', 'jog', 'run', 'recovery', 'cooldown', 'rest'];
@@ -113,7 +115,19 @@ export function validatePlan(p) {
     });
   }
   if (object(p.extensions) && Object.hasOwn(p.extensions, 'personalPlanning')) {
-    validatePersonalPlanning(p.extensions.personalPlanning, phases, works, bad);
+    const details = p.extensions.personalPlanning;
+    validatePersonalPlanning(details, phases, works, bad);
+    if (!E.length) {
+      const first = monday(p.startDate);
+      const end = addDays(first, p.phases.reduce((days, phase) => days + phase.durationWeeks * 7, 0));
+      for (const key of ['tasks', 'impulses']) {
+        for (const item of details[key] || []) {
+          if (item.date < p.startDate || item.date >= end) {
+            bad('extensions.personalPlanning.' + key, 'Datum liegt außerhalb des Plans: ' + item.date);
+          }
+        }
+      }
+    }
   }
   Object.keys(p).filter(k => !TOP.includes(k)).forEach(k => W.push(`Unbekanntes Feld "${k}" wird ignoriert`));
   return { errors: E, warnings: W };
