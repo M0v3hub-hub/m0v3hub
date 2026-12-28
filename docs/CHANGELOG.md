@@ -1,3 +1,21 @@
+# 1.3-dev07 – Doppelte Routinen beim Planimport erkennen
+
+Der Import weist eindeutig benannte Kopien einer fälligen Ernährungs- oder Wiegeroutine bei Vorschau und Bestätigung ab. Dabei zählen aktuelle Namen und wenige feste Standardbezeichnungen. Ähnliche Freitextaufgaben bleiben zulässig. Grundlage ist 1.3-dev06.
+
+| Datei | Änderung und Zweck |
+|---|---|
+| `README.md` | Entwicklungsstand aktualisiert. |
+| `docs/CHANGELOG.md` | Umfang und Prüfung beschrieben. |
+| `docs/CODEMAP.md` | Export der Duplikatprüfung dokumentiert. |
+| `docs/TESTPROTOKOLL.md` | Basis- und Browserergebnisse dokumentiert. |
+| `js/core/version.js` | Entwicklungsstand gesetzt. |
+| `js/modules/plans/domain/validate.js` | Eindeutige Übereinstimmung mit fälligen Standardroutinen prüfen. |
+| `js/modules/plans/training.js` | Konflikte beim Prüfen und vor dem Speichern anzeigen. |
+| `sw.js` | Cache mit der App-Version synchronisiert. |
+| `tests/run.mjs` | Positive und negative Fälle der Duplikaterkennung geprüft. |
+
+Die Basisprüfungen und der gezielte Chromium-Importtest bestanden. Keine Migration und keine Änderung bestehender Routinen.
+
 # 1.3-dev06 – Planungsdaten absichern
 
 Der Import weist datierte Aufgaben und Impulse außerhalb des Plans ab. Das Sicherungsschema beschreibt erledigte Planungsaufgaben mit ihrer vorhandenen Aufgabenreferenz. Version des Sicherungsformats und Datenbankstruktur bleiben erhalten.

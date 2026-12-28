@@ -1,6 +1,6 @@
 // Tests der domain-Schicht: node tests/run.mjs
 import { readFileSync } from 'node:fs';
-import { validatePlan } from '../js/modules/plans/domain/validate.js';
+import { validatePlan, matchingRoutine } from '../js/modules/plans/domain/validate.js';
 import { sessionsOn, weekNo, delays, planNowText, preservesPlanHistory } from '../js/modules/plans/domain/calendar.js';
 import { addDays, weekday, monday } from '../js/core/dates.js';
 const plan = JSON.parse(readFileSync(new URL('../examples/beispielplan-einstieg.json', import.meta.url)));
@@ -263,4 +263,12 @@ outsidePlan.extensions.personalPlanning.impulses = [{ date: addDays(plan.startDa
 t('Persönliche Aufgaben und Impulse müssen im Planzeitraum liegen',
   validatePlan(outsidePlan).errors.filter(error => error.includes('außerhalb des Plans')).length === 2);
 
+const dueRoutines = [{ habit: { id: 'nutrition', name: 'Essensprotokoll' }, done: true },
+  { habit: { id: 'weight', kind: 'weight', name: 'Gewicht erfassen' }, done: false }];
+t('Erledigte Ernährungsroutine und fälliger Wiegetag werden erkannt',
+  matchingRoutine({ title: '  ERNÄHRUNG dokumentieren ', area: 'nutrition' }, dueRoutines)?.id === 'nutrition' &&
+  matchingRoutine({ title: 'Wiegen', area: 'health' }, dueRoutines)?.id === 'weight');
+t('Ähnliche Aufgaben und Tage ohne passende Routine bleiben erlaubt',
+  !matchingRoutine({ title: 'Gewichtstrend besprechen', area: 'health' }, dueRoutines) &&
+  !matchingRoutine({ title: 'Ernährung dokumentieren', area: 'nutrition' }, []));
 console.log(fails ? `\n${fails} Test(s) fehlgeschlagen` : '\nAlle Tests bestanden'); process.exit(fails ? 1 : 0);

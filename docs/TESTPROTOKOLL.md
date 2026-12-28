@@ -531,3 +531,7 @@ Der vollständige Browser-Regressionstest wurde auf Wunsch abgebrochen.
 ## 1.3-dev06 – Planzeitraum und Sicherung
 
 `node tools/check.mjs` bestand in allen vier Bereichen. Mit dem JSON-Schema-Validator wurden herkömmliche Trainingsprotokolle, erledigte Planungsaufgaben und ungültige Einträge geprüft. Chromium bei 360 Pixeln im Hellmodus exportierte einen Plan mit erledigter Aufgabe und stellte ihn über den Dateiauswahldialog in einem frischen Browserkontext wieder her. Der Status war vorhanden und ließ sich zurücknehmen. Vollständige Browserregression und reales Android-Gerät bleiben offen.
+
+## 1.3-dev07 – Doppelte Routinen
+
+`node tools/check.mjs` bestand in allen vier Bereichen. Der gezielte Chromium-Test blockierte eine zusätzliche Ernährungsdokumentation am fälligen Tag und speicherte denselben Plan mit eigenständiger Ernährungsreflexion. Die Logiktests decken auch Wiegetage, erledigte Routinen und Tage ohne passende Routine ab. Projektweite Browserregression und Geräteabnahme bleiben offen.

@@ -3,7 +3,7 @@ import * as db from '../../core/data/db.js';
 import { download } from '../../core/data/backup.js';
 import { today, addDays, monday, fmt, diffDays } from '../../core/dates.js';
 import { sessionsOn, weekNo, phaseAt, totalWeeks, delays, effStep, suggestDays, logId, phaseDates, planNowText, MOVED, preservesPlanHistory } from './domain/calendar.js';
-import { validatePlan } from './domain/validate.js';
+import { validatePlan, matchingRoutine } from './domain/validate.js';
 import { evaluate } from './domain/progression.js';
 import { listApps, appUrl } from '../apps/index.js';
 import { gptOpen, gptScreen } from '../ai/index.js';
@@ -342,10 +342,21 @@ async function canReplace(previous, next) {
   const logs = (await db.all('sessionLogs')).filter(log => log.planId === previous.planId);
   return preservesPlanHistory(previous, next, logs, await db.all('adaptationLog'), today());
 }
+async function routineConflicts(plan) {
+  const byDate = new Map(), errors = [];
+  for (const task of personal(plan)?.tasks || []) {
+    if (!['nutrition', 'health'].includes(task.area)) continue;
+    if (!byDate.has(task.date)) byDate.set(task.date, await ctx.habitsDue(task.date));
+    const routine = matchingRoutine(task, byDate.get(task.date));
+    if (routine) errors.push(`„${task.title}“ am ${fmt(task.date)} ist bereits als Routine „${routine.name}“ vorgesehen. Entferne die doppelte Aufgabe aus dem Plan-JSON.`);
+  }
+  return errors;
+}
 async function check(text) {
   let plan, errors;
   text = text.replace(/^\s*```(?:json)?\s*/i, '').replace(/\s*```\s*$/, '');
   try { plan = cleanPlan(JSON.parse(text)); ({ errors, warnings: st.warn } = validatePlan(plan)); } catch (e) { errors = [`Das ist kein gültiges JSON (${e.message}).`]; st.warn = []; }
+  if (!errors.length) errors = await routineConflicts(plan);
   st.imp = { text, plan, errors, warnings: st.warn };
 }
 
@@ -444,6 +455,12 @@ listen('click', 'plans', async e => {
         return;
       }
       if (m === 'replace' && !confirm(`Plan „${old.plan.planName}“ (Revision ${old.plan.revision || 1}) durch Revision ${p.revision || 1} ersetzen?\n\nDein Profil, deine Alltagsroutine, Gewohnheiten, Wiegetage und dein Trainingsprotokoll bleiben unverändert.`)) return;
+      const conflicts = await routineConflicts(p);
+      if (conflicts.length) {
+        st.imp.errors = conflicts;
+        await ctx.render();
+        return;
+      }
       if (m === 'add') { p.planId = `${p.planId.slice(0, 50)}-${Date.now().toString(36)}`; p.revision = 1; }
       p.profile = {}; // Körperdaten verwaltet das Profil in den Einstellungen, nicht der Plan
       if (m === 'replace') { const o = old.plan, aid = `${o.planId.slice(0, 48)}-r${o.revision || 1}`; if (!plans.some(r => r.planId === aid)) await db.put('plans', { planId: aid, revisionOf: old.planId, revisionNumber: o.revision || 1, status: 'archived', updatedAt: o.updatedAt, plan: { ...o, planId: aid, profile: {}, planName: `${o.planName} (Revision ${o.revision || 1})` } }); }

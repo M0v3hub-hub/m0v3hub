@@ -132,3 +132,19 @@ export function validatePlan(p) {
   Object.keys(p).filter(k => !TOP.includes(k)).forEach(k => W.push(`Unbekanntes Feld "${k}" wird ignoriert`));
   return { errors: E, warnings: W };
 }
+
+// Nur identische Bezeichnungen oder fest definierte Namen der beiden Standardroutinen.
+const routineTitle = value => String(value || '').normalize('NFC').trim().toLowerCase().replace(/\s+/g, ' ');
+export function matchingRoutine(task, dueHabits) {
+  const title = routineTitle(task.title);
+  if (!title) return undefined;
+  return dueHabits.find(({ habit }) => {
+    if (task.area === 'nutrition' && habit.id === 'nutrition') {
+      return [habit.name, 'Ernährung dokumentieren', 'Ernährung erfassen'].some(name => routineTitle(name) === title);
+    }
+    if (task.area === 'health' && habit.kind === 'weight') {
+      return [habit.name, 'Gewicht erfassen', 'Gewicht eintragen', 'Wiegen'].some(name => routineTitle(name) === title);
+    }
+    return false;
+  })?.habit;
+}
