@@ -110,3 +110,9 @@ Der Plan steigert sich nie von selbst über die geplante Stufe hinaus. Die Engin
 6. Bei Überarbeitungen: gleiche `planId`, höhere `revision`, vollständiger Plan.
 
 7. Bei Überarbeitungen `changeLog` um einen verständlichen Eintrag ergänzen. Setze `profile` auf `{}`. Gewohnheiten (Ernährungsdokumentation, Wiegetage) gehören nicht in den Plan.
+
+## Optionale persönliche Plansteuerung
+
+Ab 1.3-dev04 kann ein Plan unter `extensions.personalPlanning` Gesamtziel und Strategie, Phasen- und Workout-Erläuterungen, datierte eigenständige Aufgaben, Impulse und Meilensteinkriterien speichern. Das Planschema beschreibt die Felder. Der Import prüft Referenzen, doppelte Kennungen und die Typen. Die bestehenden Pflichtfelder gelten weiter. Begleitungen, Strategiehinweise, Impulse und Kriterien erhalten keinen Erledigungsstatus. Die Darstellung und Bearbeitung eigenständiger Aufgaben folgen im nächsten Entwicklungsstand.
+
+Beim Import als Revision prüft MoveHub den aufgelösten bisherigen Kalender. Der Start bleibt erhalten. Änderungen an vergangenen Aufgaben und an Tagen mit gespeicherten Trainingsprotokollen verhindern ein Ersetzen. Ein neuer Plan kann separat gespeichert werden.

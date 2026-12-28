@@ -2,7 +2,7 @@
 import * as db from '../../core/data/db.js';
 import { download } from '../../core/data/backup.js';
 import { today, addDays, monday, fmt, diffDays } from '../../core/dates.js';
-import { sessionsOn, weekNo, phaseAt, totalWeeks, delays, effStep, suggestDays, logId, phaseDates, planNowText, MOVED } from './domain/calendar.js';
+import { sessionsOn, weekNo, phaseAt, totalWeeks, delays, effStep, suggestDays, logId, phaseDates, planNowText, MOVED, preservesPlanHistory } from './domain/calendar.js';
 import { validatePlan } from './domain/validate.js';
 import { evaluate } from './domain/progression.js';
 import { listApps, appUrl } from '../apps/index.js';
@@ -274,15 +274,20 @@ const diffHtml = (a, b) => {
 };
 async function importView() {
   const i = st.imp, ex = i.plan && (await db.all('plans')).find(r => r.planId === i.plan.planId);
+  const historyBlocked = ex && !i.errors?.length && !await canReplace(ex.plan, i.plan);
   let body = '';
   if (i.errors) body = i.errors.length ? `<div class="card"><h2>Der Plan kann nicht importiert werden</h2><ul>${i.errors.map(e => `<li>${esc(e)}</li>`).join('')}</ul><p class="mut">Gib die Meldungen an ChatGPT zurück und bitte um eine korrigierte Fassung.</p></div>`
     : (() => { const p = i.plan, rev = p.revision || 1, newer = ex && rev > (ex.plan.revision || 1);
       return `<div class="card"><h2>${esc(p.planName)}</h2><p class="mut">${esc(p.description || '')}<br>Revision ${rev} · Start ${fmt(p.startDate)} · ${totalWeeks(p)} Wochen · ${p.phases.length} Phasen · ${p.workouts.length} Einheiten${p.profile && Object.keys(p.profile).length ? '<br>Körperdaten im Plan werden nicht gespeichert.' : ''}</p>
       ${i.warnings.length ? `<p class="mut">Hinweise:</p><ul>${i.warnings.map(w => `<li>${esc(w)}</li>`).join('')}</ul>` : ''}${ex ? diffHtml(ex.plan, p) : ''}${p.changeLog?.length ? `<h2>Beschreibung der Änderung</h2>${p.changeLog.slice(-2).map(c => `<p>${esc(c.summary)}</p>`).join('')}` : ''}<h2>Vorschau (erste 7 Tage)</h2>${preview(p, monday(p.startDate), 7, [], {})}</div>
-      ${ex ? `<div class="card"><p>Ein Plan mit dieser ID ist schon gespeichert (Revision ${ex.plan.revision || 1}).</p>${newer ? `<button class="btn p" data-t="imp-go" data-m="replace">Ersetzen (Revision ${ex.plan.revision || 1} → ${rev})</button>` : '<p class="mut">Zum Ersetzen muss die Revision höher sein.</p>'}<button class="btn" data-t="imp-go" data-m="add">Als neuen Plan hinzufügen</button></div>`
+      ${ex ? `<div class="card"><p>Ein Plan mit dieser ID ist schon gespeichert (Revision ${ex.plan.revision || 1}).</p>${historyBlocked ? '<p>Diese Revision würde die bisherige Planung oder protokollierte Einheiten verändern. Überarbeite nur die verbleibenden Maßnahmen.</p>' : newer ? `<button class="btn p" data-t="imp-go" data-m="replace">Ersetzen (Revision ${ex.plan.revision || 1} → ${rev})</button>` : '<p class="mut">Zum Ersetzen muss die Revision höher sein.</p>'}<button class="btn" data-t="imp-go" data-m="add">Als neuen Plan hinzufügen</button></div>`
         : '<button class="btn p" data-t="imp-go" data-m="new">Plan speichern</button>'}`; })();
   return `<h1>Plan importieren</h1><div class="card"><label for="plFile">JSON-Datei wählen</label><input id="plFile" type="file" accept="application/json,.json">
   <label for="plText">oder JSON hier einfügen</label><textarea id="plText" rows="6">${esc(i.text)}</textarea><button class="btn p" data-t="imp-check">Prüfen</button><button class="btn" data-t="imp-cancel">Abbrechen</button></div>${body}`;
+}
+async function canReplace(previous, next) {
+  const logs = (await db.all('sessionLogs')).filter(log => log.planId === previous.planId);
+  return preservesPlanHistory(previous, next, logs, await db.all('adaptationLog'), today());
 }
 async function check(text) {
   let plan, errors;
@@ -376,6 +381,10 @@ listen('click', 'plans', async e => {
     else if (a === 'imp-check') await check(document.getElementById('plText').value.trim());
     else if (a === 'imp-go') {
       const p = JSON.parse(JSON.stringify(st.imp.plan)), m = el.dataset.m, old = plans.find(r => r.planId === p.planId);
+      if (m === 'replace' && (!old || (p.revision || 1) <= (old.plan.revision || 1) || !await canReplace(old.plan, p))) {
+        ctx.toast('Revision kann die bisherige Planung oder das Protokoll nicht unverändert erhalten.');
+        return;
+      }
       if (m === 'replace' && !confirm(`Plan „${old.plan.planName}“ (Revision ${old.plan.revision || 1}) durch Revision ${p.revision || 1} ersetzen?\n\nDein Profil, deine Alltagsroutine, Gewohnheiten, Wiegetage und dein Trainingsprotokoll bleiben unverändert.`)) return;
       if (m === 'add') { p.planId = `${p.planId.slice(0, 50)}-${Date.now().toString(36)}`; p.revision = 1; }
       p.profile = {}; // Körperdaten verwaltet das Profil in den Einstellungen, nicht der Plan

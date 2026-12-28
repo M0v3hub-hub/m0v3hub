@@ -1,3 +1,27 @@
+# 1.3-dev04 – Intelligente Plansteuerung
+
+Der neue KI-Auftrag verbindet die vier Bereiche. Nach der Recherche kann ChatGPT direkt Plan-JSON liefern. „Aktuellen Plan überprüfen“ erlaubt eine reine Empfehlung zur Fortsetzung. Optionale Informationen bleiben im selben Plan. Der Import schützt die aufgelöste Historie beim Ersetzen. Basis ist 1.3-dev03 mit den Regeln des Dokumentationsbranches.
+
+| Datei | Änderung und Zweck |
+|---|---|
+| `README.md` | Aktuellen Entwicklungsstand ausgewiesen. |
+| `docs/CHANGELOG.md` | Änderungen und Prüfergebnis festgehalten. |
+| `docs/CODEMAP.md` | Codeübersicht mit den aktualisierten Exporten erzeugt. |
+| `docs/JSON-FORMAT.md` | Erweiterung und Schutz bisheriger Tage erklärt. |
+| `docs/TESTPROTOKOLL.md` | Ausgeführte Prüfungen dokumentiert. |
+| `js/core/version.js` | Anzeige auf dev04 gesetzt. |
+| `js/modules/ai/chatgpt.js` | Importhinweis für die reine Fortsetzung ergänzt. |
+| `js/modules/ai/domain/report.js` | Auftrag 2.3 mit bereichsübergreifender Planung und optionaler Überprüfung integriert. |
+| `js/modules/plans/domain/calendar.js` | Aufgelöste Tageshistorie vor Revision vergleichen. |
+| `js/modules/plans/domain/validate.js` | Optionale Planinformationen und Referenzen prüfen. |
+| `js/modules/plans/training.js` | Historienprüfung in Vorschau und Bestätigung anwenden. |
+| `schema/movehub-plan.schema.json` | Optionale persönliche Planung definiert. |
+| `sw.js` | PWA-Cache an die App-Version gekoppelt. |
+| `tests/e2e.py` | Erwartete Prompt-Version aktualisiert. |
+| `tests/run.mjs` | Planformat, Prompt und Revisionsschutz geprüft. |
+
+Die Basisprüfungen einschließlich der neuen Fachtests bestanden. Die neue Darstellung und Statusführung eigenständiger Aufgaben folgen im nächsten Stand. Vollständiger Browserlauf und Android-Abnahme stehen aus.
+
 # 1.3-dev03 – Kompakte Wochenplanung
 
 Die Woche zeigt Trainingsstatus und Bereichspunkte. Die ausgewählte Tageskarte und die Tagesdetails verwenden denselben Fortschritt. Der Plankopf zeigt eingeklappt den Plannamen. Trainingsschritte bleiben in ihrer Einheit und ihrer Reihenfolge.

@@ -73,3 +73,21 @@ export function planNowText(plan, today) {
 }
 export const logId = (plan, s) => `${plan.planId}|${s.date}|${s.refKey}`;
 export const phaseDates = (plan, start, weeks) => { const from = addDays(monday(plan.startDate), (start - 1) * 7); return [from, addDays(from, weeks * 7 - 1)]; };
+
+// Vergleicht die fachlich aufgelöste Planung, ohne Protokolle oder Revisionen zu schreiben.
+export function preservesPlanHistory(previous, next, logs, adjustments, today) {
+  if (previous.startDate !== next.startDate) return false;
+  const dl = delays(adjustments, previous.planId);
+  const completedDates = new Set(logs.map(log => log.date));
+  const canonical = value => Array.isArray(value) ? value.map(canonical) :
+    value && typeof value === 'object' ? Object.fromEntries(Object.keys(value).sort().map(key => [key, canonical(value[key])])) : value;
+  const signature = (plan, day) => JSON.stringify(canonical({
+    sessions: sessionsOn(plan, day, dl).map(({ refKey, workout, optional, movedFrom, phase }) =>
+      ({ refKey, workout, optional, movedFrom, phaseId: phase?.id })),
+    tasks: (plan.extensions?.personalPlanning?.tasks || []).filter(task => task.date === day),
+  }));
+  const end = addDays(monday(previous.startDate), Math.max(totalWeeks(previous), totalWeeks(next)) * 7 - 1);
+  const dates = new Set(completedDates);
+  for (let day = monday(previous.startDate); day <= end && day < today; day = addDays(day, 1)) dates.add(day);
+  return [...dates].every(day => signature(previous, day) === signature(next, day));
+}

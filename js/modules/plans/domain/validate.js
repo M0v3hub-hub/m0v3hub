@@ -7,6 +7,45 @@ const TOP = [...REQ, 'revision', 'description', 'source', 'safety', 'history', '
 const secs = b => b.kind === 'group' ? (b.repeat || 0) * (b.steps || []).reduce((s, x) => s + secs(x), 0) : b.durationSec || 0;
 const timedOnly = b => b.kind === 'group' ? b.steps.every(timedOnly) : TIMED.includes(b.kind);
 
+const object = value => value && typeof value === 'object' && !Array.isArray(value);
+const text = value => typeof value === 'string' && value.trim().length > 0 && value.length <= 1000;
+const identifier = value => typeof value === 'string' && ID.test(value);
+const dateValue = value => typeof value === 'string' && DATE.test(value) &&
+  new Date(value + 'T12:00:00Z').toISOString().slice(0, 10) === value;
+const record = (value, fields, required = []) => object(value) &&
+  required.every(key => Object.hasOwn(value, key)) &&
+  Object.entries(value).every(([key, item]) => Object.hasOwn(fields, key) && fields[key](item));
+const list = (value, check) => Array.isArray(value) && value.length <= 500 && value.every(check);
+function validatePersonalPlanning(value, phases, workouts, bad) {
+  const phaseId = item => identifier(item) && phases.has(item);
+  const workoutId = item => identifier(item) && workouts.has(item);
+  const shapes = {
+    goal: text, strategy: text,
+    phases: items => list(items, item => record(item, {
+      phaseId, goal: text, criteria: criteria => list(criteria, text),
+      strategies: strategies => record(strategies, { fitness: text, nutrition: text, health: text, motivation: text }),
+    }, ['phaseId'])),
+    workouts: items => list(items, item => record(item, {
+      workoutId, goal: text, instructions: text, offer: text,
+      companion: companion => record(companion, { text, appId: identifier }, ['text']),
+    }, ['workoutId'])),
+    tasks: items => list(items, item => record(item, {
+      id: identifier, date: dateValue, area: area => ['nutrition', 'health', 'motivation'].includes(area),
+      title: text, goal: text, instructions: text, offer: text, appId: identifier, optional: flag => typeof flag === 'boolean',
+    }, ['id', 'date', 'area', 'title'])),
+    impulses: items => list(items, item => record(item, { date: dateValue, text }, ['date', 'text'])),
+    milestones: items => list(items, item => record(item, { title: text, criterion: text, phaseId }, ['title', 'criterion'])),
+  };
+  if (!object(value)) return bad('extensions.personalPlanning', 'muss ein Objekt sein');
+  for (const [key, item] of Object.entries(value)) {
+    if (!Object.hasOwn(shapes, key) || !shapes[key](item)) bad('extensions.personalPlanning.' + key, 'ungültige Angaben oder Referenzen');
+  }
+  for (const [key, ref] of [['tasks', 'id'], ['phases', 'phaseId'], ['workouts', 'workoutId']]) {
+    const items = value[key];
+    if (Array.isArray(items) && new Set(items.map(item => item?.[ref])).size !== items.length) bad('extensions.personalPlanning.' + key, 'doppelte Kennung');
+  }
+}
+
 // Prüft einen Plan und alle Verweise. Schreibt nichts. Meldungen sind für Nutzer gedacht.
 export function validatePlan(p) {
   const E = [], W = [], bad = (w, m) => E.push(`${w}: ${m}`);
@@ -72,6 +111,9 @@ export function validatePlan(p) {
       if (t.steps.some((x, i) => i && x.plannedWeek < t.steps[i - 1].plannedWeek)) W.push(`Reihe "${t.id}": Stufen nicht in aufsteigender Planwoche`);
       if (t.steps.some((x, i) => i && x.plannedWeek === t.steps[i - 1].plannedWeek)) W.push(`Reihe "${t.id}": mehrere Stufen in derselben Woche (Steigerung über eine Stufe pro Woche)`);
     });
+  }
+  if (object(p.extensions) && Object.hasOwn(p.extensions, 'personalPlanning')) {
+    validatePersonalPlanning(p.extensions.personalPlanning, phases, works, bad);
   }
   Object.keys(p).filter(k => !TOP.includes(k)).forEach(k => W.push(`Unbekanntes Feld "${k}" wird ignoriert`));
   return { errors: E, warnings: W };

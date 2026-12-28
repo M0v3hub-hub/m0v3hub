@@ -519,3 +519,7 @@ Der Wiederholungslauf mit `node tools/check.mjs --e2e` bestand in allen fünf Pr
 Die Basisprüfungen für Logik, Modulgrenzen, Konsistenz und Escaping bestanden. Der erste Browserlauf zeigte eine fehlende Indexübergabe beim Rendern der Woche. Nach der Korrektur funktionierten sieben Wochentage ohne horizontalen Überlauf, Tagesfortschritt und Rücknavigation im Chromium bei 360 Pixeln im Hellmodus und 1280 Pixeln im Dunkelmodus. Die Prüfung auf einem echten Android-Gerät bleibt offen.
 
 Der vollständige Browser-Regressionstest wurde auf Wunsch abgebrochen.
+
+## 1.3-dev04 – Import und KI-Prompt
+
+`node tools/check.mjs` bestand in den Bereichen Logik, Modulgrenzen, Konsistenz und Escaping. Geprüft wurden auch Altplan, optionale Erweiterungen, ungültige Referenz und Kalenderdatum, Erhalt der Tageshistorie sowie direkte JSON-Ausgabe und Textempfehlung bei der Überprüfung. Der vollständige Browsertest und die Geräteabnahme bleiben offen.

@@ -1,7 +1,7 @@
 // Tests der domain-Schicht: node tests/run.mjs
 import { readFileSync } from 'node:fs';
 import { validatePlan } from '../js/modules/plans/domain/validate.js';
-import { sessionsOn, weekNo, delays, planNowText } from '../js/modules/plans/domain/calendar.js';
+import { sessionsOn, weekNo, delays, planNowText, preservesPlanHistory } from '../js/modules/plans/domain/calendar.js';
 import { addDays, weekday, monday } from '../js/core/dates.js';
 const plan = JSON.parse(readFileSync(new URL('../examples/beispielplan-einstieg.json', import.meta.url)));
 let fails = 0;
@@ -64,14 +64,14 @@ import { buildPrompt, SECTIONS, transferOverview, STANDARD_PROMPT_VERSION } from
 const all = Object.fromEntries(SECTIONS.map(s => [s[0], true]));
 const dat = { profile: { ageYears: 30, goals: 'Ausdauer' }, plan, logs: [L('2026-02-04', 't-runwalk', { effort: 'light', workoutId: 'w-rw-2', comment: 'gut' })], weights: [{ date: '2026-02-01', weightKg: 91 }], adapt: [], today: '2026-02-12' };
 const rp = buildPrompt('review', 'Bitte kompakt antworten', all, { ...dat, habitLines: ['- Ernährung dokumentieren'] });
-t('KI 2.2: Bericht trennt Stammdaten, aktuellen Kontext und Gewohnheiten', rp.includes('=== A. STAMMDATEN UND ROUTINE ===') && rp.includes('=== B. AKTUELLER KONTEXT UND FORTSCHRITT') && rp.includes('=== C. GEWOHNHEITEN UND TÄGLICHE AUFGABEN'));
-t('KI 2.2: Workout-Suche ist zweistufig und wartet vor Plan-JSON auf Nutzerentscheidung', rp.includes('ZUERST WORKOUT-ABGLEICH UND ENTSCHEIDUNG') && rp.includes('Kein JSON in dieser Antwort') && rp.includes('manuelle Aufnahme in MoveHub'));
-t('KI 2.2: Nur Fitness-Apps werden als Trainingsquellen übergeben', (() => { const p = buildPrompt('new', '', { ...all }, { ...dat, apps: [{id:'nrc',name:'Nike Run Club',pillar:'fitness'},{id:'fddb',name:'FDDB',pillar:'nutrition'},{id:'spotify',name:'Spotify',pillar:'motivation'}] }); return p.includes('nrc = Nike Run Club') && !p.includes('fddb = FDDB') && !p.includes('spotify = Spotify'); })());
-t('KI 2.2: Fitness-Apps bleiben verfügbar, wenn Stammdaten abgewählt sind', (() => { const p=buildPrompt('new','',{...all,profile:false},{...dat,apps:[{id:'ntc',name:'Nike Training Club',pillar:'fitness'}]}); return p.includes('ntc = Nike Training Club'); })());
-t('KI 2.2: Fitness-App-Abschnitt kann bewusst abgewählt werden', (() => { const p=buildPrompt('new','',{...all,fitnessApps:false},{...dat,apps:[{id:'ntc',name:'Nike Training Club',pillar:'fitness'}]}); return !p.includes('ntc = Nike Training Club'); })());
-t('KI 2.2: Promptversion aktualisiert', STANDARD_PROMPT_VERSION === '2.2');
-t('KI 2.2: Noch kein Plan: erst Aktivitätsentwurf, danach Workout-Abgleich ohne JSON', (() => { const p=buildPrompt('new','',all,{...dat,plan:null}); return p.includes('vorläufigen Aktivitätsentwurf') && p.includes('ohne JSON') && p.includes('Kein JSON in dieser Antwort'); })());
-t('KI 2.2: Leistungsstand und aktuelles Gewicht liegen im Kontext B, nicht bei Stammdaten A', (() => { const p = buildPrompt('new', '', { ...all }, { ...dat, profile: { ageYears: 30, levelAndPbs: '5 km 30 Min', weightKg: 99 }, weights: [{date:'2026-02-10',weightKg:90}] }); const a=p.indexOf('=== A.'), b=p.indexOf('=== B.'); return p.indexOf('5 km 30 Min') > b && p.indexOf('Aktuelles Gewicht (letzter Eintrag): 90 kg') > b && p.indexOf('Alter: 30') > a; })());
+t('KI 2.3: Bericht trennt Stammdaten, aktuellen Kontext und Gewohnheiten', rp.includes('=== A. STAMMDATEN UND ROUTINE ===') && rp.includes('=== B. AKTUELLER KONTEXT UND FORTSCHRITT') && rp.includes('=== C. GEWOHNHEITEN UND TÄGLICHE AUFGABEN'));
+t('Direkter Import nach Recherche', rp.includes('nach der Recherche direkt EIN') && !rp.includes('Kein JSON in dieser Antwort'));
+t('Weitere App-Bereiche werden getrennt von Fitness ausgewiesen', buildPrompt('new','',all,{...dat,apps:[{id:'fddb',name:'FDDB',pillar:'nutrition'}]}).includes('FDDB · nutrition'));
+t('KI 2.3: Fitness-Apps bleiben verfügbar, wenn Stammdaten abgewählt sind', (() => { const p=buildPrompt('new','',{...all,profile:false},{...dat,apps:[{id:'ntc',name:'Nike Training Club',pillar:'fitness'}]}); return p.includes('ntc = Nike Training Club'); })());
+t('KI 2.3: Fitness-App-Abschnitt kann bewusst abgewählt werden', (() => { const p=buildPrompt('new','',{...all,fitnessApps:false},{...dat,apps:[{id:'ntc',name:'Nike Training Club',pillar:'fitness'}]}); return !p.includes('ntc = Nike Training Club'); })());
+t('KI 2.3: Promptversion aktualisiert', STANDARD_PROMPT_VERSION === '2.3');
+t('Überprüfung kann mit einer Textempfehlung enden', buildPrompt('review','',all,{...dat,plan}).includes('nur mit einer Textempfehlung'));
+t('KI 2.3: Leistungsstand und aktuelles Gewicht liegen im Kontext B, nicht bei Stammdaten A', (() => { const p = buildPrompt('new', '', { ...all }, { ...dat, profile: { ageYears: 30, levelAndPbs: '5 km 30 Min', weightKg: 99 }, weights: [{date:'2026-02-10',weightKg:90}] }); const a=p.indexOf('=== A.'), b=p.indexOf('=== B.'); return p.indexOf('5 km 30 Min') > b && p.indexOf('Aktuelles Gewicht (letzter Eintrag): 90 kg') > b && p.indexOf('Alter: 30') > a; })());
 t('Prompt: Überarbeitung behält planId und erhöht Revision', rp.includes('planId "beispiel-einstieg"') && rp.includes('revision 2') && rp.includes('startDate "2026-01-05"'));
 t('Prompt: Protokoll, Gewicht, Profil und Anmerkung enthalten', rp.includes('Gehen und Joggen 2') && rp.includes('91 kg') && rp.includes('Ausdauer') && rp.includes('Bitte kompakt antworten'));
 t('Prompt: abgewählte Abschnitte fehlen', !buildPrompt('review', '', { ...all, logs: false, weight: false }, dat).includes('TRAININGSPROTOKOLL') && !buildPrompt('review', '', { ...all, weight: false }, dat).includes('GEWICHTSVERLAUF'));
@@ -103,7 +103,7 @@ const hab = [nutri, w2], comp = [{ habitId: 'nutrition', date: mo }];
 const appsL = [{ id: 'fddb', name: 'FDDB', pillar: 'nutrition' }, { id: 'nrc', name: 'Nike Run Club', pillar: 'fitness' }], routineObj = { days: { 1: { status: 'no_training', work: '8–16', windows: [] }, 3: { windows: [{ from: '18:00', to: '19:00' }] } }, preferredTimes: 'abends' };
 const full = buildPrompt('new', '', all, { ...dat, habitLines: habitPromptLines(hab, comp, [], appsL, '2026-02-12'), apps: appsL, routineText: routineText({ ...routineObj, maxTrainingDurationMin: 30 }), promptExtra: 'Bitte kurze Sätze.' });
 t('Prompt: fünf Ebenen in fester Reihenfolge', ['=== 1. STANDARD-REGELN', '=== A. STAMMDATEN UND ROUTINE', '=== B. AKTUELLER KONTEXT', '=== C. GEWOHNHEITEN UND TÄGLICHE AUFGABEN', '=== 5. AUFTRAG'].map(x => full.indexOf(x)).every((v, i, a) => v >= 0 && (i === 0 || v > a[i - 1])));
-t('Prompt: Standard-Version, Gewohnheiten getrennt vom Plan, Zusatzregeln', full.includes('Version 2.2') && full.includes('unabhängig vom Trainingsplan') && full.includes('Ernährung dokumentieren') && full.includes('Gewicht erfassen (Gewicht, Mo, Do') && full.includes('Bitte kurze Sätze.'));
+t('Prompt: Standard-Version, Gewohnheiten getrennt vom Plan, Zusatzregeln', full.includes('Version 2.3') && full.includes('unabhängig vom Trainingsplan') && full.includes('Ernährung dokumentieren') && full.includes('Gewicht erfassen (Gewicht, Mo, Do') && full.includes('Bitte kurze Sätze.'));
 t('Prompt: Alltagsroutine und App-Liste enthalten', full.includes('Mo: Training nicht möglich; Arbeit: 8–16') && full.includes('Mi: Trainingsfenster: 18:00–19:00') && full.includes('Bevorzugte Trainingszeiten: abends') && full.includes('Maximal gewünschte Trainingsdauer: 30 Minuten') && full.includes('nrc = Nike Run Club'));
 t('Prompt: ohne Routine und ohne Gewohnheiten fehlen diese Ebenen, nichts erfunden', (() => { const p = buildPrompt('new', '', all, dat); return !p.includes('ALLTAGSROUTINE') && !p.includes('=== C.') && !p.includes('Arbeit:'); })());
 t('Prompt: Gewohnheiten abwählbar', !buildPrompt('new', '', { ...all, habits: false }, { ...dat, habitLines: habitPromptLines(hab, comp, [], appsL, '2026-02-12') }).includes('=== C.') && !buildPrompt('new', '', { ...all, routine: false }, { ...dat, routineText: 'Bevorzugte Trainingszeiten: x' }).includes('ALLTAGSROUTINE'));
@@ -239,5 +239,22 @@ t('F4: Zielentwicklung und Erkenntnisse nutzen nur echte Daten', (() => {
   const ins = insights({ logs: [L('2026-02-04', 't-runwalk', { actualDurationMin: 25 }), L('2026-02-06', 't-runwalk', { actualDurationMin: 30 })], weights: [{ date: '2026-02-01', weightKg: 92 }, { date: '2026-02-10', weightKg: 91 }], today: '2026-02-12' });
   return gp.length === plan.goals.length && ins.some(x => x.pillar === 'Fitness') && ins.some(x => x.pillar === 'Ernährung / Gewicht') && insights({ logs: [], weights: [], today: '2026-02-12' }).length === 0;
 })());
+
+const personal = structuredClone(plan);
+personal.extensions = { personalPlanning: {
+  strategy: 'Belastung langsam steigern', phases: [{ phaseId: plan.phases[0].id, goal: 'Routine aufbauen' }],
+  workouts: [{ workoutId: plan.workouts[0].id, companion: { text: 'Ruhige Musik' } }],
+  tasks: [{ id: 'podcast', date: plan.startDate, area: 'motivation', title: 'Podcast anhören' }],
+} };
+t('Erweiterter Plan mit optionalen Angaben ist gültig', !validatePlan(personal).errors.length);
+const invalidPersonal = structuredClone(personal);
+invalidPersonal.extensions.personalPlanning.phases[0].phaseId = 'unbekannt';
+invalidPersonal.extensions.personalPlanning.tasks[0].date = '2026-02-31';
+t('Ungültige Referenz und ungültiges Kalenderdatum werden abgewiesen', validatePlan(invalidPersonal).errors.length >= 2);
+const revision = { ...structuredClone(plan), revision: 2, description: 'Neue Zusammenfassung' };
+t('Revision mit derselben Tageshistorie bleibt zulässig', preservesPlanHistory(plan, revision, [], [], addDays(plan.startDate, 7)));
+t('Rückwirkend ergänzte Aufgabe wird erkannt', !preservesPlanHistory(plan, personal, [], [], addDays(plan.startDate, 7)));
+revision.startDate = addDays(plan.startDate, 1);
+t('Revision mit verschobenem Start wird abgewiesen', !preservesPlanHistory(plan, revision, [], [], addDays(plan.startDate, 7)));
 
 console.log(fails ? `\n${fails} Test(s) fehlgeschlagen` : '\nAlle Tests bestanden'); process.exit(fails ? 1 : 0);

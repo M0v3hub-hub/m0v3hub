@@ -32,7 +32,7 @@ export async function gptScreen() {
   <div class="card"><h2>Datenschutz</h2><p>Krankheiten, Beschwerden und körperliche Einschränkungen werden in MoveHub nicht erfasst und nicht an ChatGPT übergeben.</p><p class="mut">Du gibst diesen Text selbst in ChatGPT ein, MoveHub überträgt nichts. Prüfe die Datenschutzeinstellungen deines ChatGPT-Kontos (z. B. Chatverlauf, Verwendung für das Training, temporärer Chat). Der Bericht bleibt in der Zwischenablage, bis du etwas anderes kopierst.</p></div>
   <div class="card"><h2>Vorschau</h2><textarea id="gPrompt" rows="12" readonly>${esc(prompt)}</textarea>
   <button class="btn p" data-g="go">Kopieren und ChatGPT öffnen</button><button class="btn" data-g="copy">Nur kopieren</button>
-  <p class="mut">Danach: Antwort von ChatGPT kopieren, in MoveHub unter Pläne auf „Plan importieren“ tippen und einfügen. Ein Planimport ändert nur Pläne, nie dein Profil, deine Routine oder deine Gewohnheiten.</p></div>
+  <p class="mut">Danach: Antwort von ChatGPT kopieren, in MoveHub unter Pläne auf „Plan importieren“ tippen und einfügen. Bei der Empfehlung, den Plan fortzusetzen, ist kein Import nötig. Ein Planimport ändert nur Pläne, nie dein Profil, deine Routine oder deine Gewohnheiten.</p></div>
   <details class="card"><summary><b>Eigene Zusatzregeln für ChatGPT</b></summary><p class="mut">Gelten dauerhaft für jeden Bericht.</p><textarea id="gExtra">${esc(promptExtra)}</textarea><button class="btn" data-g="saveextra">Zusatzregeln speichern</button></details>
   <button class="btn" data-g="close">Zurück</button>`;
 }

@@ -333,11 +333,235 @@
       }
     },
     "extensions": {
-      "description": "Freier Platz für spätere Erweiterungen. Wird gespeichert, aber nicht ausgewertet.",
-      "type": "object"
+      "type": "object",
+      "properties": { "personalPlanning": { "$ref": "#/$defs/personalPlanning" } }
     }
   },
   "$defs": {
+    "personalPlanning": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "goal": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "strategy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "phases": {
+          "type": "array",
+          "maxItems": 500,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "phaseId": {
+                "$ref": "#/$defs/id"
+              },
+              "goal": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              "strategies": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "fitness": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1000
+                  },
+                  "nutrition": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1000
+                  },
+                  "health": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1000
+                  },
+                  "motivation": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1000
+                  }
+                }
+              },
+              "criteria": {
+                "type": "array",
+                "maxItems": 500,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1000
+                }
+              }
+            },
+            "required": [
+              "phaseId"
+            ]
+          }
+        },
+        "workouts": {
+          "type": "array",
+          "maxItems": 500,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "workoutId": {
+                "$ref": "#/$defs/id"
+              },
+              "goal": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              "instructions": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              "offer": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              "companion": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1000
+                  },
+                  "appId": {
+                    "$ref": "#/$defs/id"
+                  }
+                },
+                "required": [
+                  "text"
+                ]
+              }
+            },
+            "required": [
+              "workoutId"
+            ]
+          }
+        },
+        "tasks": {
+          "type": "array",
+          "maxItems": 500,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "date": {
+                "$ref": "#/$defs/isoDate"
+              },
+              "area": {
+                "enum": [
+                  "nutrition",
+                  "health",
+                  "motivation"
+                ]
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              "goal": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              "instructions": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              "offer": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              "appId": {
+                "$ref": "#/$defs/id"
+              },
+              "optional": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "date",
+              "area",
+              "title"
+            ]
+          }
+        },
+        "impulses": {
+          "type": "array",
+          "maxItems": 500,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "date": {
+                "$ref": "#/$defs/isoDate"
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              }
+            },
+            "required": [
+              "date",
+              "text"
+            ]
+          }
+        },
+        "milestones": {
+          "type": "array",
+          "maxItems": 500,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              "criterion": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              "phaseId": {
+                "$ref": "#/$defs/id"
+              }
+            },
+            "required": [
+              "title",
+              "criterion"
+            ]
+          }
+        }
+      }
+    },
     "id": {
       "type": "string",
       "pattern": "^[a-z0-9][a-z0-9_-]{1,63}$"
