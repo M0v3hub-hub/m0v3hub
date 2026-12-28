@@ -1,3 +1,20 @@
+# 1.3-dev09 – App-Katalog eindeutig in den KI-Bericht übernehmen
+
+Der KI-Bericht weist Apps nach MoveHub-Bereichen mit Kennung und hinterlegtem Status aus. Der lokale Profilfreitext über verwendete Fitness-Apps bleibt gespeichert, dient aber nicht mehr als zweite Quelle für den App-Katalog. Trainingsmittel und weitere Profilangaben bleiben im wählbaren Bericht. Grundlage ist 1.3-dev08.
+
+| Datei | Änderung und Zweck |
+|---|---|
+| `README.md` | Entwicklungsstand aktualisiert. |
+| `docs/BEDIENUNG.md` | App-Quelle, Auswahl und Profilangaben erläutert. |
+| `docs/CHANGELOG.md` | Umfang und Prüfung beschrieben. |
+| `docs/TESTPROTOKOLL.md` | Basis- und Browserergebnisse dokumentiert. |
+| `js/core/version.js` | Entwicklungsstand gesetzt. |
+| `js/modules/ai/domain/report.js` | Vorhandenen App-Katalog gruppiert ausgeben und Profilfreitext aus der App-Auswahl entfernen. |
+| `sw.js` | Cache mit der App-Version synchronisiert. |
+| `tests/run.mjs` | App-IDs, manuelle Zuordnung und unabhängige Profildaten geprüft. |
+
+Basisprüfungen und gezielter Chromium-Test bestanden. Das Einstellungsfeld wurde beibehalten.
+
 # 1.3-dev08 – Fachliche Regeln für den KI-Planungsauftrag
 
 Der fachliche KI-Auftrag 2.4 unterscheidet Planungsebenen, beschreibbare Ersatzaktivitäten, Kriterien für Phasenwechsel und die Wahl einer geeigneten Umsetzung mit oder ohne App. Die Anpassungen liegen im bestehenden Regeltext. Importvertrag, Kalenderlogik und Darstellungen bleiben erhalten. Grundlage ist 1.3-dev07.

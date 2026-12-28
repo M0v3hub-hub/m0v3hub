@@ -539,3 +539,7 @@ Der vollständige Browser-Regressionstest wurde auf Wunsch abgebrochen.
 ## 1.3-dev08 – KI-Planungsauftrag 2.4
 
 `node tools/check.mjs` bestand in den Bereichen Logik, Modulgrenzen, Konsistenz und Escaping. Die Prompt-Tests prüfen die drei Planungsebenen, Ersatzaktivitäten, Phasenwechsel und App-Auswahl sowie den bestehenden direkten JSON-Ablauf und die manuelle Planüberprüfung. Die erwartete Prompt-Version im Browsertest wurde angepasst. Die vollständige Browserregression, die Android-Abnahme und ein Live-Test mit einer KI-Antwort wurden nicht durchgeführt.
+
+## 1.3-dev09 – App-Katalog im KI-Bericht
+
+`node tools/check.mjs` bestand in allen vier Bereichen. In Chromium wurden vier synthetische Apps über die Apps-Seite mit Status „Manuell zugeordnet“ gespeichert. Die Berichtsvorschau enthielt alle vier Namen und IDs, obwohl „Verwendete Fitness-Apps“ leer war. Die im Profil eingetragenen Trainingsmittel waren enthalten. Das Abwählen des App-Katalogs entfernte dessen Einträge aus der Vorschau. Die vollständige Browserregression und Geräteabnahme bleiben offen.

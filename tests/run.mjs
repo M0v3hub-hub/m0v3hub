@@ -66,7 +66,21 @@ const dat = { profile: { ageYears: 30, goals: 'Ausdauer' }, plan, logs: [L('2026
 const rp = buildPrompt('review', 'Bitte kompakt antworten', all, { ...dat, habitLines: ['- Ernährung dokumentieren'] });
 t('KI 2.4: Bericht trennt Stammdaten, aktuellen Kontext und Gewohnheiten', rp.includes('=== A. STAMMDATEN UND ROUTINE ===') && rp.includes('=== B. AKTUELLER KONTEXT UND FORTSCHRITT') && rp.includes('=== C. GEWOHNHEITEN UND TÄGLICHE AUFGABEN'));
 t('Direkter Import nach Recherche', rp.includes('nach der Recherche direkt EIN') && !rp.includes('Kein JSON in dieser Antwort'));
-t('Weitere App-Bereiche werden getrennt von Fitness ausgewiesen', buildPrompt('new','',all,{...dat,apps:[{id:'fddb',name:'FDDB',pillar:'nutrition'}]}).includes('FDDB · nutrition'));
+const linkedApps = [
+  { id: 'a-fit', name: 'Training', pillar: 'fitness', integration: 'manual' },
+  { id: 'a-nut', name: 'Küche', pillar: 'nutrition', integration: 'link' },
+  { id: 'a-health', name: 'Erholung', pillar: 'health', integration: 'connected' },
+  { id: 'a-mot', name: 'Musik', pillar: 'motivation', integration: 'manual' },
+];
+const catalogPrompt = buildPrompt('new', '', all, { ...dat, profile: { usedApps: 'Veraltete Profil-App', facilities: 'Kurzhanteln und Park' }, apps: linkedApps });
+t('App-Katalog enthält Kennungen und Zuordnungen aller vier Bereiche',
+  ['FITNESS-APPS', 'ERNÄHRUNGS-APPS', 'GESUNDHEITS-APPS', 'MOTIVATIONS-APPS'].every(label => catalogPrompt.includes(label)) &&
+  linkedApps.every(app => catalogPrompt.includes(app.id + ' = ' + app.name + ' · hinterlegter Status: ' + app.integration)));
+t('Trainingsmittel bleiben verfügbar. Profilfreitext ist keine Quelle für App-IDs.',
+  catalogPrompt.includes('Kurzhanteln und Park') && !catalogPrompt.includes('Veraltete Profil-App'));
+t('Ein leerer Fitness-App-Profileintrag hindert keinen App-Bericht',
+  buildPrompt('new', '', all, { ...dat, profile: {}, apps: linkedApps }).includes('a-mot = Musik'));
+
 t('KI 2.4: Fitness-Apps bleiben verfügbar, wenn Stammdaten abgewählt sind', (() => { const p=buildPrompt('new','',{...all,profile:false},{...dat,apps:[{id:'ntc',name:'Nike Training Club',pillar:'fitness'}]}); return p.includes('ntc = Nike Training Club'); })());
 t('KI 2.4: Fitness-App-Abschnitt kann bewusst abgewählt werden', (() => { const p=buildPrompt('new','',{...all,fitnessApps:false},{...dat,apps:[{id:'ntc',name:'Nike Training Club',pillar:'fitness'}]}); return !p.includes('ntc = Nike Training Club'); })());
 t('KI 2.4: Drei Planungsebenen und spontane Ersatzaktivitäten', rp.includes('operativen Plan') && rp.includes('vergleichbare Radtour') && rp.includes('Belastung, Dauer und Intensität'));

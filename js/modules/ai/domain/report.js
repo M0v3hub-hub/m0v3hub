@@ -130,7 +130,7 @@ export function transferOverview(sec, d) {
   const recentWeights = weights.filter(x => x.date >= addDays(today, -84));
   const decidedAdapt = adapt.filter(x => x.status !== 'proposed').slice(-10);
   const fitnessApps = apps.filter(a => a.pillar === 'fitness');
-  const profileCount = [pr.ageYears, pr.heightCm, pr.sessionsPerWeek, pr.goals, pr.background, pr.experience, pr.otherSports, pr.preferred, pr.facilities, pr.usedApps].filter(Boolean).length;
+  const profileCount = [pr.ageYears, pr.heightCm, pr.sessionsPerWeek, pr.goals, pr.background, pr.experience, pr.otherSports, pr.preferred, pr.facilities].filter(Boolean).length;
   const items = [
     ['profile', 'Stammdaten und Trainingsprofil', `${profileCount} Profilfeld(er)`],
     ['performance', 'Aktueller Leistungsstand und Gewicht', `${pr.levelAndPbs ? 'Leistungsstand hinterlegt' : 'kein Leistungsstand'}; ${weights.at(-1) ? 'aktueller Gewichtseintrag vorhanden' : pr.weightKg ? 'nur Profil-Ausgangsgewicht vorhanden' : 'kein Gewichtseintrag'}`],
@@ -177,17 +177,25 @@ export function buildPrompt(kind, note, sec, d) {
       pr.experience && `Trainingserfahrung: ${pr.experience}`,
       pr.otherSports && `Weitere Sportarten: ${pr.otherSports}`,
       pr.preferred && `Bevorzugte Trainingsarten: ${pr.preferred}`,
-      pr.facilities && `Trainingsmöglichkeiten: ${pr.facilities}`,
-      pr.usedApps && `Verwendete Apps: ${pr.usedApps}`,
+      pr.facilities && `Trainingsmittel und Trainingsmöglichkeiten: ${pr.facilities}`,
     ]);
     P.push(`### PROFIL UND ZIELE\n${t || 'Keine Angaben hinterlegt.'}`);
   }
   if (sec.fitnessApps) {
-    const fitnessApps = apps.filter(a => a.pillar === 'fitness');
-    if (fitnessApps.length) P.push(`### FITNESS-APPS (ausschließlich diese Apps für Workout-Abgleiche verwenden; appId = Name)\n${fitnessApps.map(a => `${a.id} = ${a.name}`).join('\n')}`);
-    const otherApps = apps.filter(a => a.pillar !== 'fitness');
-    if (otherApps.length) P.push(`### WEITERE APPS (keine Trainingsquellen)\n${otherApps.map(a => `${a.id} · ${a.name} · ${a.pillar}`).join('\n')}`);
-    if (!fitnessApps.length) P.push('### FITNESS-APPS\nKeine Fitness-Apps im App-Hub hinterlegt. Vorhandene andere App-Säulen sind keine Trainingsquellen.');
+    const groups = [
+      ['fitness', 'FITNESS-APPS · einzige Apps für Workout-Abgleiche'],
+      ['nutrition', 'ERNÄHRUNGS-APPS'],
+      ['health', 'GESUNDHEITS-APPS'],
+      ['motivation', 'MOTIVATIONS-APPS'],
+      ['', 'NICHT ZUGEORDNETE APPS · ohne fachliche Zuordnung nicht für Angebote einsetzen'],
+    ];
+    const catalog = groups.map(([pillar, label]) => {
+      const entries = apps.filter(app => (app.pillar || '') === pillar);
+      return entries.length ? label + '\n' + entries.map(app => app.id + ' = ' + app.name +
+        (app.integration ? ' · hinterlegter Status: ' + app.integration : '')).join('\n') : '';
+    }).filter(Boolean);
+    P.push('### APP-KATALOG AUS MOVEHUB\nJede Zeile beginnt mit der App-Kennung, danach folgt der Name. Der Status beschreibt nur die in MoveHub hinterlegte Zuordnung. Daraus folgt kein Zugriff auf externe App-Daten.\n' +
+      (catalog.join('\n\n') || 'Keine Apps im Katalog hinterlegt.'));
   }
   const rt = sec.routine && routineTxt; if (rt) P.push(`### ALLTAGSROUTINE UND VERFÜGBARKEIT\n${rt}`);
   if (P.length) L.push(`=== A. STAMMDATEN UND ROUTINE ===\n${P.join('\n\n')}`);
