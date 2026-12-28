@@ -535,3 +535,7 @@ Der vollständige Browser-Regressionstest wurde auf Wunsch abgebrochen.
 ## 1.3-dev07 – Doppelte Routinen
 
 `node tools/check.mjs` bestand in allen vier Bereichen. Der gezielte Chromium-Test blockierte eine zusätzliche Ernährungsdokumentation am fälligen Tag und speicherte denselben Plan mit eigenständiger Ernährungsreflexion. Die Logiktests decken auch Wiegetage, erledigte Routinen und Tage ohne passende Routine ab. Projektweite Browserregression und Geräteabnahme bleiben offen.
+
+## 1.3-dev08 – KI-Planungsauftrag 2.4
+
+`node tools/check.mjs` bestand in den Bereichen Logik, Modulgrenzen, Konsistenz und Escaping. Die Prompt-Tests prüfen die drei Planungsebenen, Ersatzaktivitäten, Phasenwechsel und App-Auswahl sowie den bestehenden direkten JSON-Ablauf und die manuelle Planüberprüfung. Die erwartete Prompt-Version im Browsertest wurde angepasst. Die vollständige Browserregression, die Android-Abnahme und ein Live-Test mit einer KI-Antwort wurden nicht durchgeführt.

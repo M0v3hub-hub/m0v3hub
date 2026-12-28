@@ -1,3 +1,20 @@
+# 1.3-dev08 – Fachliche Regeln für den KI-Planungsauftrag
+
+Der fachliche KI-Auftrag 2.4 unterscheidet Planungsebenen, beschreibbare Ersatzaktivitäten, Kriterien für Phasenwechsel und die Wahl einer geeigneten Umsetzung mit oder ohne App. Die Anpassungen liegen im bestehenden Regeltext. Importvertrag, Kalenderlogik und Darstellungen bleiben erhalten. Grundlage ist 1.3-dev07.
+
+| Datei | Änderung und Zweck |
+|---|---|
+| `README.md` | Aktuellen Entwicklungsstand ausgewiesen. |
+| `docs/CHANGELOG.md` | Umfang und Prüfung dokumentiert. |
+| `docs/TESTPROTOKOLL.md` | Geprüfte Prompt-Regeln und offene Abnahme festgehalten. |
+| `js/core/version.js` | Sichtbaren Entwicklungsstand gesetzt. |
+| `js/modules/ai/domain/report.js` | Freigegebene Regeln im Standardprompt ergänzt und Prompt-Version erhöht. |
+| `sw.js` | Cache mit der App-Version synchronisiert. |
+| `tests/e2e.py` | Versionsprüfung für den sichtbaren Prompt angepasst. |
+| `tests/run.mjs` | Freigegebene Regeln in generierten Prompts geprüft. |
+
+Alle Basisprüfungen bestanden. Vollständige Browserregression und Geräteabnahme bleiben offen.
+
 # 1.3-dev07 – Doppelte Routinen beim Planimport erkennen
 
 Der Import weist eindeutig benannte Kopien einer fälligen Ernährungs- oder Wiegeroutine bei Vorschau und Bestätigung ab. Dabei zählen aktuelle Namen und wenige feste Standardbezeichnungen. Ähnliche Freitextaufgaben bleiben zulässig. Grundlage ist 1.3-dev06.
