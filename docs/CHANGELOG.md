@@ -1,3 +1,26 @@
+# 1.3-dev05 – Intelligente Plansteuerung in Pläne und Tagesdetails
+
+Der aufgeklappte Plan zeigt Gesamtziel, Strategie und Phaseninformationen. Tagesdetails ergänzen Ziele, Durchführung und Begleitung. Eigenständige Aufgaben lassen sich ab dem vorgesehenen Tag bestätigen. Der bestehende Fortschrittsbereich bleibt für belegte Trainingsmeilensteine zuständig. Geplante Kriterien stehen im aktiven Plan.
+
+| Datei | Änderung und Zweck |
+|---|---|
+| `README.md` | Aktuellen Entwicklungsstand ausgewiesen. |
+| `css/plans.css` | Begleitung und Phasenhinweise mit vorhandenen Oberflächen gestaltet. |
+| `docs/BEDIENUNG.md` | Nutzerwege für Strategie, Aufgaben und Überprüfung beschrieben. |
+| `docs/CHANGELOG.md` | Dateiumfang und Prüfergebnisse festgehalten. |
+| `docs/JSON-FORMAT.md` | Speicherschlüssel und Abgrenzung zur Trainingsstatistik erläutert. |
+| `docs/TESTPROTOKOLL.md` | Gezielte Prüfungen und offene Abnahme dokumentiert. |
+| `js/core/version.js` | Sichtbare Version gesetzt. |
+| `js/home/home.js` | Gemeinsame Tagesansicht mit dem bestehenden Routinenrenderer verbunden. |
+| `js/modules/ai/chatgpt.js` | Zwei bewusst wählbare Einstiege ergänzt. |
+| `js/modules/ai/domain/report.js` | Dokumentierte Aufgabenerledigungen bei gewählter Protokollübertragung im Überprüfungsprompt berücksichtigt. |
+| `js/modules/plans/training.js` | Strategien und Tagesaufgaben dargestellt, Erledigungen gespeichert und von Trainingsauswertungen getrennt. |
+| `js/modules/settings/habits.js` | Phasenstrategie innerhalb der bestehenden Ernährungsaufgabe dargestellt. |
+| `js/modules/settings/settings.js` | Anzahl sportlicher Protokolle von allgemeinen Aufgaben getrennt. |
+| `sw.js` | App-Cache an die Version gebunden. |
+
+Basisprüfungen und gezielte Chromium-Prüfungen bestanden. Vollständige Browserregression und Geräteabnahme bleiben offen. Datenbankstruktur, Sicherungsformat und Navigation bleiben erhalten.
+
 # 1.3-dev04 – Intelligente Plansteuerung
 
 Der neue KI-Auftrag verbindet die vier Bereiche. Nach der Recherche kann ChatGPT direkt Plan-JSON liefern. „Aktuellen Plan überprüfen“ erlaubt eine reine Empfehlung zur Fortsetzung. Optionale Informationen bleiben im selben Plan. Der Import schützt die aufgelöste Historie beim Ersetzen. Basis ist 1.3-dev03 mit den Regeln des Dokumentationsbranches.

@@ -15,11 +15,13 @@ export async function seedHabits() {
 }
 
 // ---------- Heute ----------
-export async function habitsToday(d) {
+export async function habitsToday(d, nutrition) {
+  const strategy = habit => habit.id === 'nutrition' && nutrition
+    ? '<p class="mut"><b>Ernährungsstrategie</b> · ' + esc(nutrition) + '</p>' : '';
   if (d !== today()) {
     const tasks = await habitsDue(d);
     return '<h2 class="sec">Gewohnheiten</h2>' + (tasks.map(({ habit, done, url, appName }) =>
-      `<article class="card habit"><h2>${esc(habit.name)}</h2><p>${esc(habit.category)} · ${done ? 'Erledigt' : 'Geplant'}</p>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(appName)} öffnen</a>` : ''}</article>`).join('') || '<p>Keine Gewohnheiten vorgesehen.</p>');
+      `<article class="card habit"><h2>${esc(habit.name)}</h2><p>${esc(habit.category)} · ${done ? 'Erledigt' : 'Geplant'}</p>${strategy(habit)}${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(appName)} öffnen</a>` : ''}</article>`).join('') || '<p>Keine Gewohnheiten vorgesehen.</p>');
   }
   const hs = (await db.all('habits')).sort((a, b) => a.order - b.order), comps = (await db.all('habitCompletions')).filter(c => c.date === d);
   const ws = await weightsOn(d), apps = await listApps();
@@ -28,7 +30,7 @@ export async function habitsToday(d) {
     const done = isDone(h, d, comps, ws);
     if (h.kind === 'weight') return done ? `<div class="card habit done"><h2>✓ Gewicht eingetragen</h2><p class="mut">Heute zuletzt: ${kg(ws.at(-1).weightKg)} kg</p></div>` : `<div class="card habit"><h2>Heute ist dein Wiegetag – Gewicht eintragen.</h2>${weightForm()}</div>`;
     const label = h.id === 'nutrition' ? (done ? 'Ernährung dokumentiert' : 'Ernährung noch nicht dokumentiert') : h.name;
-    return `<div class="card habit ${done ? 'done' : ''}"><div class="h"><h2>${done ? '✓ ' : ''}${esc(label)}</h2><span class="mut">${done ? 'Erledigt' : 'Offen'}</span></div><p class="mut">${esc(h.description)}</p>${h.reminder?.enabled ? `<p class="mut">Erinnerung gedacht für ${esc(h.reminder.time)}</p>` : ''}
+    return `<div class="card habit ${done ? 'done' : ''}"><div class="h"><h2>${done ? '✓ ' : ''}${esc(label)}</h2><span class="mut">${done ? 'Erledigt' : 'Offen'}</span></div><p class="mut">${esc(h.description)}</p>${strategy(h)}${h.reminder?.enabled ? `<p class="mut">Erinnerung gedacht für ${esc(h.reminder.time)}</p>` : ''}
       ${done ? `<button class="btn" data-p="undo" data-id="${esc(h.id)}">Zurücknehmen</button>` : `<button class="btn p" data-p="done" data-id="${esc(h.id)}">${h.id === 'nutrition' ? 'Als dokumentiert markieren' : 'Erledigt'}</button>`}${link(h)}</div>`;
   };
   const due = hs.filter(h => isDue(h, d)), opt = hs.filter(h => h.active && h.schedule?.type === 'optional');

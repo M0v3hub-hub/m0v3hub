@@ -523,3 +523,7 @@ Der vollständige Browser-Regressionstest wurde auf Wunsch abgebrochen.
 ## 1.3-dev04 – Import und KI-Prompt
 
 `node tools/check.mjs` bestand in den Bereichen Logik, Modulgrenzen, Konsistenz und Escaping. Geprüft wurden auch Altplan, optionale Erweiterungen, ungültige Referenz und Kalenderdatum, Erhalt der Tageshistorie sowie direkte JSON-Ausgabe und Textempfehlung bei der Überprüfung. Der vollständige Browsertest und die Geräteabnahme bleiben offen.
+
+## 1.3-dev05 – Planinhalte und Aufgaben
+
+`node tools/check.mjs` bestand in allen vier Bereichen. Eine gezielte Chromium-Prüfung mit synthetischem, über die Oberfläche importiertem Plan bestand bei 360 Pixeln im Hellmodus und 1280 Pixeln im Dunkelmodus. Geprüft wurden eingeklappter Plan, Strategie, Ernährungsroutine, Impuls, Fortschrittszählung, Speichern über Neuladen, Tageszusammenfassung, Überprüfungsprompt und horizontale Breite. Projektweite Browserregression und reales Android-Gerät bleiben offen.

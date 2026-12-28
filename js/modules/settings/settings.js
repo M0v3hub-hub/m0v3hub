@@ -54,7 +54,7 @@ export async function settingsScreen() {
   <input id="file" type="file" accept="application/json,.json" hidden>
   ${appearanceBlock}  <button class="btn" type="submit">Erinnerung speichern</button></form>
   <div class="card settings-card settings-data-overview"><h2>Datenübersicht</h2><p class="mut">Alle Daten liegen ausschließlich lokal auf diesem Gerät.</p>
-  ${kv('Trainingspläne', raw.plans.length)}${kv('Trainingsprotokolle', raw.sessionLogs.length)}${kv('Planänderungen / Verschiebungen', raw.adaptationLog.length)}${kv('Gewichtseinträge', raw.weights.length)}${kv('Apps', raw.apps.length)}${kv('Gewohnheiten', raw.habits.length)}${kv('Gewohnheits-Abhakungen', raw.habitCompletions.length)}
+  ${kv('Trainingspläne', raw.plans.length)}${kv('Trainingsprotokolle', raw.sessionLogs.filter(log => !log.refKey?.startsWith('task:')).length)}${kv('Planänderungen / Verschiebungen', raw.adaptationLog.length)}${kv('Gewichtseinträge', raw.weights.length)}${kv('Apps', raw.apps.length)}${kv('Gewohnheiten', raw.habits.length)}${kv('Gewohnheits-Abhakungen', raw.habitCompletions.length)}
   ${legacyCount ? `<p class="mut">Altbestand aus Version 1 (unverändert aufbewahrt): ${legacyCount} Einträge.</p>` : ''}
   <p class="mut">Einzelne Trainingsprotokolle löschst du unter „Fortschritt“ → Trainingsverlauf, einzelne Gewichtseinträge unter „Fortschritt“ → Gewicht.</p></div>
   <details class="card settings-card settings-maintenance"><summary><b>Alte Gewohnheits-Abhakungen bereinigen</b></summary><p class="mut">Entfernt nur Abhakungen älter als der gewählte Zeitraum. Empfehlung: vorher sichern. Bereinigung für Protokolle findest du unter „Pläne“, für Gewicht unter „Fortschritt“.</p>

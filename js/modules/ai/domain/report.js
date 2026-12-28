@@ -150,7 +150,7 @@ export function transferOverview(sec, d) {
 }
 
 export function buildPrompt(kind, note, sec, d) {
-  const { profile: profileData = {}, routineText: routineTxt = '', habitLines = [], apps = [], plan: rawPlan, planNow = '', trackStates = [], logs: rawLogs = [], weights = [], adapt: rawAdapt = [], promptExtra = '', today } = d;
+  const { profile: profileData = {}, routineText: routineTxt = '', habitLines = [], apps = [], plan: rawPlan, planNow = '', trackStates = [], logs: rawLogs = [], taskLogs = [], weights = [], adapt: rawAdapt = [], promptExtra = '', today } = d;
   const pr = { ...profileData }; delete pr.healthNotes; delete pr.notes;
   const plan = planForPrompt(rawPlan);
   const logs = rawLogs.map(x => {
@@ -209,6 +209,12 @@ export function buildPrompt(kind, note, sec, d) {
       const l = logs.filter(x => x.date >= addDays(today, -56)).sort((a, b) => a.date < b.date ? -1 : 1);
       S.push(`### TRAININGSPROTOKOLL (Einzelzeilen, letzte 8 Wochen)\n${l.length ? l.map(x => [x.date, x.refKey === 'extra:tennis' ? 'Tennis' : names[x.workoutId] || x.workoutId, ST[x.status], x.effort && `Belastung ${EF[x.effort]}`, x.actualDurationMin && `${x.actualDurationMin} Min`, ].filter(Boolean).join(' | ')).join('\n') : 'Noch keine Einheiten dokumentiert.'}`);
     }
+  }
+  if (k === 'review' && sec.logs) {
+    const namedTasks = plan?.extensions?.personalPlanning?.tasks || [];
+    const completed = taskLogs.filter(log => log.status === 'completed' && log.date >= addDays(today, -56) && log.date <= today)
+      .map(log => [log.date, namedTasks.find(task => 'task:' + task.id === log.refKey && task.date === log.date)?.title].filter(Boolean).join(' · '));
+    if (completed.length) S.push('### ERLEDIGTE PLANUNGSAUFGABEN (letzte 8 Wochen)\n' + completed.join('\n'));
   }
   if (sec.weight) {
     S.push(`### GEWICHTSVERLAUF (letzte 12 Wochen, Trend)\n${summarizeWeights(weights, today)}`);

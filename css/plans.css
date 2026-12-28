@@ -35,3 +35,5 @@
 .plan-full-week { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 8px; }
 .plan-full-week > summary { min-height: 48px; align-content: center; }
 .plan-full-week .h { flex-wrap: wrap; gap: 5px 12px; padding-block: 6px; }
+.plan-companion { border-inline-start: 3px solid #E9762B; padding: 6px 12px; margin-block: 10px; }
+.plan-phase-strategy > summary { min-height: 48px; align-content: center; overflow-wrap: anywhere; }

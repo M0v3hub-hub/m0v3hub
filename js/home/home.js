@@ -52,5 +52,5 @@ export async function detailScreen() {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || addDays(date, 0) !== date) {
     return '<h1>Ungültiges Datum</h1><a href="#/plaene">Zur Wochenplanung</a>';
   }
-  return dayScreen(await habitsToday(date), await getRoutine(), date, params.get('from') === 'plaene');
+  return dayScreen(nutrition => habitsToday(date, nutrition), await getRoutine(), date, params.get('from') === 'plaene');
 }

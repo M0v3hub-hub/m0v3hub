@@ -68,3 +68,9 @@ ChatGPT sieht nur den Bericht, den du einfügst. MoveHub kann deinen ChatGPT-Ver
 ## Sicherheit
 
 MoveHub gibt keine medizinische Einschätzung ab und erkennt keine Beschwerden. Bei Brustschmerz, Schwindel, ungewöhnlicher Atemnot oder plötzlichem stechendem Schmerz das Training abbrechen und ärztliche Hilfe suchen.
+
+### Persönliche Plansteuerung
+
+Im aufgeklappten aktiven Plan stehen Gesamtziel, Strategie und vorhandene Phasenhinweise. Die Tagesdetails zeigen Ziele, Durchführung, App-Angebote und optionale Begleitung bei der jeweiligen Aufgabe. Eigenständige Aufgaben lassen sich ab ihrem vorgesehenen Tag erledigen und zurücknehmen. Tipps, Begleitungen und Strategiehinweise zählen nicht als Aufgaben. Vorhandene Ernährungsroutinen können einen Hinweis auf die aktuelle Phasenstrategie anzeigen.
+
+„Aktuellen Plan überprüfen“ öffnet auf der ChatGPT-Unterseite denselben manuellen Ablauf aus Vorschau, Kopieren und gegebenenfalls Import. Geplante Meilensteine stehen mit ihrem Kriterium im aktiven Plan. Nachweisbare Trainingsmeilensteine erscheinen weiterhin im Fortschritt.
