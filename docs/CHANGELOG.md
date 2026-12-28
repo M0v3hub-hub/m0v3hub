@@ -1,3 +1,20 @@
+# 1.3-dev12 – Apps aus der Wochenübersicht öffnen
+
+In der aufgeklappten Kurzinfo öffnen vorhandene App-Links die zugeordnete Trainings-, Routine- oder Planungs-App. Aufgabenstatus und Tagesfortschritt bleiben beim Öffnen unverändert.
+
+| Datei | Änderung und Zweck |
+|---|---|
+| `README.md` | Entwicklungsstand aktualisiert. |
+| `css/plans.css` | App-Link mit ausreichender Touchfläche gestaltet. |
+| `docs/BEDIENUNG.md` | App-Einstieg in der Kurzinfo beschrieben. |
+| `docs/CHANGELOG.md` | Umfang und Prüfung dokumentiert. |
+| `docs/TESTPROTOKOLL.md` | Basis- und Browserergebnisse festgehalten. |
+| `js/core/version.js` | Entwicklungsstand gesetzt. |
+| `js/modules/plans/training.js` | Vorhandene App-Verknüpfungen in den Kurzinfos verwendet. |
+| `sw.js` | Cache mit der App-Version synchronisiert. |
+
+Basisprüfungen und gezielte Chromium-Tests sind bestanden. Ein Test mit installierten Android-Apps steht aus.
+
 # 1.3-dev11 – Tagesaufgaben kompakt aufklappen
 
 Aufgaben der ausgewählten Tageskarte bleiben standardmäßig geschlossen. Der Pfeil öffnet die Kurzinfo. Ziel und ausführliche Durchführung bleiben in den Tagesdetails. Der gesamte Trainingsplan zeigt die Phasen ohne einzelne Wochenblöcke.

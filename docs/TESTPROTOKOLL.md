@@ -551,3 +551,7 @@ Der vollständige Browser-Regressionstest wurde auf Wunsch abgebrochen.
 ## 1.3-dev11 – Tageskarte und Trainingsplan
 
 `node tools/check.mjs` bestand in allen vier Bereichen. Chromium bei 360 Pixeln im Hellmodus und 1280 Pixeln im Dunkelmodus bestätigte die geschlossene Kurzinfo, Öffnen per Tastatur, Schließen per Klick, erhaltene Phasen, entfernte Wochenblöcke und weiterhin erreichbare Ziele in den Tagesdetails. Die vollständige Browserregression und Android-Abnahme wurden nicht durchgeführt.
+
+## 1.3-dev12 – App-Einstiege in der Tageskarte
+
+`node tools/check.mjs` bestand in allen vier Bereichen. Chromium bei 360 Pixeln im Hellmodus und 1280 Pixeln im Dunkelmodus bestätigte verborgene Links im geschlossenen Zustand, FDDB und Spotify nach dem Öffnen, keinen Link ohne App und unveränderten Fortschritt nach einem Klick. Der neue Tab wurde mit einer synthetischen Antwort geprüft. Das Öffnen einer installierten Android-App wurde nicht getestet.

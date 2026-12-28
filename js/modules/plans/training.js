@@ -147,21 +147,21 @@ async function dayOverview(plan, date, logs, dl) {
   const tasks = sessions.map(session => {
     const done = status(plan, session, logs)?.status;
     const workout = session.workout;
-    return { title: workout.name, area: 'fitness', done: done === 'completed', counted: !session.optional || done === 'completed',
+    return { title: workout.name, appId: workout.app?.appId, area: 'fitness', done: done === 'completed', counted: !session.optional || done === 'completed',
       state: ST[done] || 'Geplant', summary: workout.summary, info: [workout.durationMin + ' Min', session.optional && 'Optional', session.movedFrom && 'Verschoben vom ' + fmt(session.movedFrom), apps.find(app => app.id === workout.app?.appId)?.name].filter(Boolean).join(' · ') };
   });
   for (const log of logs.filter(item => item.date === date && item.refKey?.startsWith('extra:'))) {
     tasks.push({ title: log.workoutId === 'tennis' ? 'Tennis' : log.name || 'Freie Aktivität', area: 'fitness', done: log.status === 'completed', counted: log.status === 'completed', state: ST[log.status] || 'Erfasst', info: 'Zusätzlich erfasst' });
   }
   for (const { habit, done, appName } of habits) {
-    tasks.push({ title: habit.name, area: area(habit.category), done, counted: true, state: done ? 'Erledigt' : 'Offen', info: [habit.description, appName].filter(Boolean).join(' · ') });
+    tasks.push({ title: habit.name, appId: habit.linkedAppId, area: area(habit.category), done, counted: true, state: done ? 'Erledigt' : 'Offen', info: [habit.description, appName].filter(Boolean).join(' · ') });
   }
   for (const task of tasksFor(plan, date)) {
     const done = logs.some(log => log.id === planTaskId(plan, task) && log.status === 'completed');
-    tasks.push({ planTask: task, title: task.title, area: task.area, done, counted: !task.optional || done,
+    tasks.push({ planTask: task, appId: task.appId, title: task.title, area: task.area, done, counted: !task.optional || done,
       state: done ? 'Erledigt' : task.optional ? 'Optional' : 'Offen', info: apps.find(app => app.id === task.appId)?.name || '' });
   }
-  return { tasks, resting: !sessions.length };
+  return { tasks, apps, resting: !sessions.length };
 }
 function progressMarkup(tasks) {
   const total = tasks.filter(task => task.counted).length;
@@ -169,7 +169,7 @@ function progressMarkup(tasks) {
   return total ? '<div class="day-progress"><p>' + done + ' von ' + total + ' erledigt</p><progress value="' + done + '" max="' + total + '" aria-label="Erledigte Tagesaufgaben"></progress></div>' : '';
 }
 async function selectedSummary(plan, date, logs, dl) {
-  const { tasks, resting } = await dayOverview(plan, date, logs, dl);
+  const { tasks, apps, resting } = await dayOverview(plan, date, logs, dl);
   const week = plan ? weekNo(plan, date) : 0;
   const phase = plan && phaseAt(plan, week);
   const meta = esc(fmt(date)) + ' · KW ' + isoWeek(date) + (phase ? ' · Planwoche ' + week + ' · ' + esc(phase.phase.name) : '');
@@ -178,6 +178,7 @@ async function selectedSummary(plan, date, logs, dl) {
     <div class="day-task-summary">
       ${task.summary ? `<p>${esc(task.summary)}</p>` : ''}
       ${task.info || !task.summary ? `<p class="mut">${esc(task.info || 'Keine Kurzbeschreibung vorhanden.')}</p>` : ''}
+      ${task.appId && task.appId !== 'none' ? appLink(apps, task.appId) : ''}
     </div>
   </details>`).join('');
   return '<section class="card selected-day" aria-label="Ausgewählter Tag"><p class="mut">' + meta + '</p><h2>' + (date === today() ? 'Heute' : esc(fmt(date))) + '</h2>' + progressMarkup(tasks)
