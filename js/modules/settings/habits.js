@@ -20,8 +20,12 @@ export async function habitsToday(d, nutrition) {
     ? '<p class="mut"><b>Ernährungsstrategie</b> · ' + esc(nutrition) + '</p>' : '';
   if (d !== today()) {
     const tasks = await habitsDue(d);
-    return '<h2 class="sec">Gewohnheiten</h2>' + (tasks.map(({ habit, done, url, appName }) =>
-      `<article class="card habit"><h2>${esc(habit.name)}</h2><p>${esc(habit.category)} · ${done ? 'Erledigt' : 'Geplant'}</p>${strategy(habit)}${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(appName)} öffnen</a>` : ''}</article>`).join('') || '<p>Keine Gewohnheiten vorgesehen.</p>');
+    return '<h2 class="sec">Gewohnheiten</h2>' + (tasks.map(({ habit, done, url, appName }) => {
+      if (habit.kind === 'weight' && d < today() && !done) {
+        return `<article class="card habit"><h2>Gewicht nachtragen</h2>${weightForm(d)}</article>`;
+      }
+      return `<article class="card habit"><h2>${esc(habit.name)}</h2><p>${esc(habit.category)} · ${done ? 'Erledigt' : 'Geplant'}</p>${strategy(habit)}${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(appName)} öffnen</a>` : ''}</article>`;
+    }).join('') || '<p>Keine Gewohnheiten vorgesehen.</p>');
   }
   const hs = (await db.all('habits')).sort((a, b) => a.order - b.order), comps = (await db.all('habitCompletions')).filter(c => c.date === d);
   const ws = await weightsOn(d), apps = await listApps();
@@ -91,7 +95,12 @@ listen('submit', 'settings', async e => {
 // Öffentliche Funktionen für andere Module
 export async function habitsDue(d) {
   const hs = (await db.all('habits')).sort((a, b) => a.order - b.order), comps = (await db.all('habitCompletions')).filter(c => c.date === d), ws = await weightsOn(d), apps = await listApps();
-  return hs.filter(h => d < today() ? isDone(h, d, comps, ws) : isDue(h, d)).map(h => { const app = apps.find(a => a.id === h.linkedAppId); return { habit: h, done: isDone(h, d, comps, ws), url: appUrl(app), appName: app?.name || '', kg: h.kind === 'weight' ? ws.at(-1)?.weightKg ?? null : null }; });
+  const past = d < today();
+  return hs.filter(h => (past && isDone(h, d, comps, ws)) ||
+    ((!past || h.kind === 'weight') && isDue(h, d))).map(h => {
+    const app = apps.find(a => a.id === h.linkedAppId);
+    return { habit: h, done: isDone(h, d, comps, ws), url: appUrl(app), appName: app?.name || '', kg: h.kind === 'weight' ? ws.at(-1)?.weightKg ?? null : null };
+  });
 }
 export async function habitsPromptLines() {
   const hs = (await db.all('habits')).sort((a, b) => a.order - b.order);

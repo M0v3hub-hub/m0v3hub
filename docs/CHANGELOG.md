@@ -1,3 +1,196 @@
+# 1.4 – Spontane Aktivitäten, Gewichtsnachträge und Planüberprüfung
+
+Übernimmt die Entwicklungsstände `movehub/v1.4-dev01` bis `movehub/v1.4-dev05`. Ausgangspunkt ist Version 1.3.
+
+- **Planung und Bestandsschutz.** Wiederverwendete Pläne behalten die Abstände ihrer Termine. Revisionen und manuelle Änderungen schützen vergangene oder protokollierte Einheiten. Die Rückmeldung für eine Einheit steht ab dem vorgesehenen Tag zur Verfügung.
+- **KI-Planung.** Prompt 2.6 konkretisiert Gesamtstrategie, Phasen, die vier Bereiche und spontane Ersatzaktivitäten. Die manuelle Überprüfung liefert zunächst eine Empfehlung. Eine ausdrücklich beauftragte Revision kann weiterhin importiert werden. Vorschau und Bericht respektieren die gewählten Datenquellen. Zusammenfassung und Einzelprotokoll unterscheiden Zusatzaktivität und Ersatz.
+- **Tagesdetails und Wochenübersicht.** Konkrete Motivationsangebote können über geprüfte HTTPS-Ziele direkt geöffnet werden. Schmale Wochenansichten bieten 48 px breite Touchflächen. Gewichtsnachträge für vergangene eingestellte Wiegetage speichern den Wert am ausgewählten Datum.
+- **Spontane Aktivitäten und Fortschritt.** Die Aktion ersetzt die tägliche Tennisabfrage und verwendet die konfigurierten Sportarten. Zusätzliche Aktivitäten erscheinen im Verlauf. Ersatz zählt einmal zur Planerfüllung. Geplante Meilensteine sind von belegten Erfolgen unterscheidbar.
+- **Abschluss und Sicherung.** Nach ausdrücklichem Planabschluss braucht jeder Aktivitätsnachtrag oder jede Rücknahme eine bewusste Bestätigung. Neue Sicherungen bewahren den Abschlusszeitpunkt, vorhandene Tennis-Einträge und den dokumentierten Ersatz. Ältere Sicherungen bleiben lesbar.
+
+### Dateien gegenüber Version 1.3
+
+| Datei | Änderung und Grund |
+|---|---|
+| `README.md` | Version 1.4 und ihre wichtigsten Bedienwege im Projekteinstieg nennen. |
+| `css/plans.css` | Wochenraster, Umbruch langer Namen und Aktivitätenformular an schmale Ansichten anpassen. |
+| `docs/BACKLOG.md` | Übernommene Verbesserungen und offene Geräte- und ChatGPT-Abnahme trennen. |
+| `docs/BEDIENUNG.md` | Ablauf für Planüberprüfung, Direktangebote, Meilensteine, Nachträge und Aktivitätskorrekturen erklären. |
+| `docs/BEREITSTELLUNG.md` | Versionsbeispiele für Release und nächste Entwicklung nachführen. |
+| `docs/CHANGELOG.md` | Zusammengefassten Releaseumfang, Dateiliste und die ausführlichen Entwicklungsstände erhalten. |
+| `docs/CODEMAP.md` | Generierte Übersicht der geänderten Module, Exporte und Verdrahtung abgleichen. |
+| `docs/JSON-FORMAT.md` | Ausgabe je KI-Auftrag, Import- und Sicherungskompatibilität sowie Aktivitäts- und Linkfelder beschreiben. |
+| `docs/TESTPROTOKOLL.md` | Prüfungen der Entwicklungsstände und der Veröffentlichung festhalten. |
+| `js/app.js` | Das einzelne Profilfeld für weitere Sportarten an das Planmodul übergeben. |
+| `js/core/data/backup.js` | Abschlusszeitpunkt bewahren und optionale Ersetzungen in der Sicherung prüfen. |
+| `js/core/version.js` | App-Version auf 1.4 setzen. |
+| `js/home/home.js` | Spontane Aktivitäten und Ersatz anzeigen und zur gemeinsamen Erfassung führen. |
+| `js/modules/ai/chatgpt.js` | Vorschau für Auftrag und Datenauswahl absichern und die Ausgabe erklären. |
+| `js/modules/ai/domain/report.js` | Prompt 2.6, bewusst gewählten Kontext, getrennten Rückblick und Aktivitätsauswertung erzeugen. |
+| `js/modules/plans/domain/calendar.js` | Historie, Termine und protokollierte Bezüge bei Kopie und Revision schützen. |
+| `js/modules/plans/domain/validate.js` | Eindeutige HTTPS-Inhaltslinks für die Anzeige prüfen. |
+| `js/modules/plans/training.js` | Kopie, Revisionsschutz, Tagesaktionen, Inhaltseinstiege, Zusatzaktivität und Ersatz integrieren. |
+| `js/modules/progress/domain/facts.js` | Aktivitätsminuten und Planerfüllung getrennt auswerten. |
+| `js/modules/progress/history.js` | Nachträgliche Gewichtseingabe, Aktivitätsverlauf und Meilensteine ergänzen. |
+| `js/modules/settings/habits.js` | Fehlende Messwerte an vergangenen Wiegetagen als nachtragbar anzeigen. |
+| `js/modules/settings/index.js` | Das Feld für weitere Sportarten öffentlich bereitstellen. |
+| `js/modules/settings/settings.js` | Nur das benötigte Feld aus dem Profil lesen. |
+| `schema/movehub-backup.schema.json` | Optionale Abschluss- und Ersatzangaben sowie die Planstatus dokumentieren. |
+| `sw.js` | Cache auf 1.4 setzen und Assetliste prüfen. |
+| `tests/e2e.py` | Neue und betroffene bestehende Bedienwege im Browser absichern. |
+| `tests/run.mjs` | Termine, Historie, Prompt, Links, Sicherungen und Aktivitätsminuten prüfen. |
+
+Durchgeführte Prüfungen und offene Geräteabnahme stehen im [Testprotokoll](TESTPROTOKOLL.md).
+
+# 1.4-dev05 – Spontane Aktivitäten und Korrekturen nach Planabschluss
+
+Grundlage ist `movehub/v1.4-dev04` bei `954d90d`.
+
+- „Spontane Aktivität eintragen“ ersetzt die optionale tägliche Tennisabfrage. Tennis, Radfahren, konfigurierte Sportarten und Freitext sind auswählbar. Gespeicherte Namen bleiben bei Änderungen der Einstellungen erhalten.
+- Aktive Pläne erlauben Nachträge an vergangenen Plantagen. Zusatzaktivitäten erscheinen im Verlauf und in den dokumentierten Trainingsminuten. Ein bestätigter Ersatz zählt einmal zur Planerfüllung und verwendet die Referenz der ausgewählten Einheit desselben Tages.
+- Ein ausdrücklich abgeschlossener Plan hat einen eigenen Einstieg für einzeln bestätigte Aktivitätskorrekturen. Revisionen können als neuer Plan hinzugefügt werden. Bestehende Tennis-Einträge bleiben erhalten.
+
+| Datei | Änderung und Grund |
+|---|---|
+| `README.md` | Entwicklungsstand und neuen Bedienweg nennen. |
+| `css/plans.css` | Aktivitätenformular und Umbruch längerer Sportnamen in der Tagesansicht absichern. |
+| `docs/BACKLOG.md` | Die Qualitätsrunde und den vereinbarten Umfang nachführen. |
+| `docs/BEDIENUNG.md` | Auswahl, Nachtrag, Ersatz, Aktivitätsverlauf und Korrektur erklären. |
+| `docs/CHANGELOG.md` | Basis, Dateiliste, Funktionsumfang und Tests dokumentieren. |
+| `docs/CODEMAP.md` | Die generierte Übersicht der Modul-Exporte und Verdrahtung aktualisieren. |
+| `docs/JSON-FORMAT.md` | Zusatzaktivität, Ersatzfeld und Abschlusszeitpunkt in der Sicherung erklären. |
+| `docs/TESTPROTOKOLL.md` | Prüfungen, Korrekturen und verbleibende Abnahme festhalten. |
+| `js/app.js` | Das einzelne Profilfeld der Sportarten an das Planmodul übergeben. |
+| `js/core/data/backup.js` | Ersatzfeld prüfen und den bestehenden Abschlusszeitpunkt exportieren und wiederherstellen. |
+| `js/core/version.js` | Sichtbaren Entwicklungsstand auf 1.4-dev05 setzen. |
+| `js/home/home.js` | Die Startseite an die gemeinsame Tagesansicht anbinden und Zusatzaktivitäten anzeigen. |
+| `js/modules/ai/domain/report.js` | Aktivitäten und Ersatz getrennt zusammenfassen und Sportnamen bei gewähltem Einzelprotokoll zeigen. |
+| `js/modules/plans/training.js` | Aktivitäten erfassen, Ersetzungen an die konkrete Einheit binden, abgeschlossene Pläne schützen und Aktivitäten bewusst korrigieren. |
+| `js/modules/progress/domain/facts.js` | Dokumentierte Minuten und zusätzliche Aktivitäten getrennt von plangebundenen Aussagen auswerten. |
+| `js/modules/progress/history.js` | Zusatz und Ersatz im Verlauf sowie die dokumentierte Dauer in den Minutenwerten zeigen. |
+| `js/modules/settings/index.js` | Den Zugriff auf „Weitere Sportarten“ über den vorhandenen Moduleinstieg anbieten. |
+| `js/modules/settings/settings.js` | Ausschließlich das Feld „Weitere Sportarten“ bereitstellen. |
+| `schema/movehub-backup.schema.json` | Freigegebene optionale Protokollangaben, Abschlusszeitpunkt und tatsächliche Planstatus beschreiben. |
+| `sw.js` | Cache-Version an den Entwicklungsstand binden. |
+| `tests/e2e.py` | Normalen Einstieg, Nachtrag, Zählung, Korrektur und Abschlussschutz im Browser prüfen. |
+| `tests/run.mjs` | Minuten ohne Schätzung, Sicherungsvalidierung und KI-Zusammenfassung prüfen. |
+
+Der vorhandene Datenspeicher braucht keine Migration. Prüfergebnisse stehen im [Testprotokoll](TESTPROTOKOLL.md).
+
+# 1.4-dev04 – Gewicht an vergangenen Wiegetagen nachtragen
+
+Basis ist `movehub/v1.4-dev03` bei `5f79387`.
+
+Ein vergangener Wiegetag ohne Messwert bietet in den Tagesdetails „Gewicht nachtragen“. Nach dem Speichern zählt die Aufgabe am ausgewählten Tag als erledigt. Maßgeblich sind die aktuell konfigurierten Wiegetage. Beim Nachtrag bleibt die Uhrzeit leer.
+
+Der heutige Eintrag, vorhandene Messwerte, die Aufgabenerstellung aus Einstellungen, KI-Aufgaben und Sicherungsformate behalten ihre bestehende Logik. Zukünftige Gewichtseingaben werden abgewiesen. Es gibt keine Datenmigration.
+
+| Datei | Änderung und Grund |
+|---|---|
+| `README.md` | Aktuellen Entwicklungsstand und Gewichtsnachträge nennen. |
+| `docs/BACKLOG.md` | Den umgesetzten Nachtrag in der Qualitätsrunde dokumentieren. |
+| `docs/BEDIENUNG.md` | Weg zum Nachtrag, Datumszuordnung und Geltung des aktuellen Wiegeplans erklären. |
+| `docs/CHANGELOG.md` | Basis, Dateiliste, Funktionsumfang und Tests festhalten. |
+| `docs/TESTPROTOKOLL.md` | Gezielte Abnahme und offene Prüfungen dokumentieren. |
+| `js/core/version.js` | Sichtbaren Entwicklungsstand auf 1.4-dev04 setzen. |
+| `js/modules/progress/history.js` | Das vorhandene Formular optional an einen Kalendertag binden, das Datum beim Speichern prüfen und Nachträge ohne Uhrzeit speichern. |
+| `js/modules/settings/habits.js` | Offene vergangene Wiegetage aus den Einstellungen als Tagesaufgabe zeigen und die vorhandene Eingabe anbieten. |
+| `sw.js` | Den Cache an die Entwicklungsversion binden. |
+| `tests/e2e.py` | Den Nachtrag über die Wochenplanung, den Tagesstatus, die Datumssperren und die heutige Erfassung im Browser prüfen. |
+
+Prüfungen stehen im [Testprotokoll](TESTPROTOKOLL.md).
+
+# 1.4-dev03 – Motivationsangebote, Meilensteine und mobile Wochenübersicht
+
+Der Branch `movehub/v1.4-dev03` baut auf `movehub/v1.4-dev02` bei `996dc51` auf.
+
+- In den Tagesdetails führt eine zusätzliche Aktion direkt zum konkreten Inhalt einer Begleitung oder Motivationsaufgabe. Voraussetzung ist ein eindeutiger HTTPS-Link zum Start-Host der zugeordneten App. Der normale App-Zugang bleibt erhalten. MoveHub ruft Inhalte ausschließlich auf Wunsch auf und prüft ihre Verfügbarkeit nicht online.
+- „Fortschritt“ zeigt unter „Motivation“ die geplanten Meilensteine des aktiven Plans bereits vor der ersten erledigten Einheit. „Erreicht“ kennzeichnet die bisherigen belegten Trainingserfolge. Für freie Kriterien bleibt die Beurteilung beim Nutzer.
+- Ab 336 px Breite stehen alle sieben Wochentage in einer Zeile. Darunter verteilen sie sich auf vier und drei Felder, damit jede Touchfläche mindestens 48 px breit bleibt.
+
+| Datei | Änderung und Grund |
+|---|---|
+| `README.md` | Den sichtbaren Entwicklungsstand und die drei Änderungen der Bedienung für den Projekteinstieg zusammenfassen. |
+| `css/plans.css` | Die sieben Tagesknöpfe auf schmalen Bildschirmen über den seitlichen Innenabstand hinaus zentrieren, unter 336 px umbrechen und lange Linktexte umbrechen lassen. |
+| `docs/BACKLOG.md` | Die umgesetzten Oberflächen und die offenen Browser-, Geräte- und ChatGPT-Prüfungen trennen. |
+| `docs/BEDIENUNG.md` | Erklären, wie man einen konkreten Inhalt öffnet und wo die Planvorgaben vor dem ersten Training sichtbar sind. Den Umbruch sehr schmaler Wochenansichten beschreiben. |
+| `docs/CHANGELOG.md` | Basis, Nutzen, Dateiliste, Prüfungen und Grenzen für diesen Entwicklungsstand festhalten. |
+| `docs/CODEMAP.md` | Den internen Export `motivationLink` im generierten Modulverzeichnis nachführen. |
+| `docs/JSON-FORMAT.md` | Dokumentieren, unter welchen Bedingungen vorhandene Angebotsfelder eine Direktaktion erhalten, damit die bisherige Importkompatibilität klar bleibt. |
+| `docs/TESTPROTOKOLL.md` | Durchgeführte Prüfungen, technische Grenzen der Simulation und ausstehende Abnahme festhalten. |
+| `js/core/version.js` | Die in der App sichtbare Entwicklungsversion auf 1.4-dev03 setzen. |
+| `js/modules/plans/domain/validate.js` | Eine reine Prüfung für eindeutige HTTPS-Inhaltslinks zum hinterlegten App-Host ergänzen. Unklare Ziele bleiben Text. |
+| `js/modules/plans/training.js` | In den Tagesdetails passende Inhalte bei Begleitungen und eigenständigen Motivationsaufgaben als separate Aktion neben dem bisherigen App-Zugang anbieten. |
+| `js/modules/progress/history.js` | Die Meilensteine des aktiven Plans mit Kriterium und optionalem Phasennamen in die bestehende Ansicht integrieren. Belegte Trainingserfolge eindeutig beschriften. |
+| `sw.js` | Den Offline-Cache passend zur App-Version wechseln. Die Assetliste bleibt unverändert. |
+| `tests/e2e.py` | Den vorhandenen isolierten Browserablauf um Prüfungen für Kopfzeilenlogos, Zielgrößen, beide Linkarten und Meilensteine vor und nach einer Einheit erweitern. |
+| `tests/run.mjs` | Einen gültigen Direktlink und Gegenbeispiele für fehlende App-Startadresse, fremde Hosts, unsichere, mehrdeutige und generische Ziele absichern. |
+
+Unverändert bleiben der KI-Prompt 2.6, die Modulgrenzen, App-Verwaltung, Navigation, Status- und Fortschrittsberechnung, Speicherung, Plan- und Sicherungsformate sowie Markenassets. Keine Migration und keine Veröffentlichung.
+
+Im virtuellen V8-Testlauf bestanden 145 Logikprüfungen und 14 Konsistenzprüfungen. Die Modulgrenzen und 461 kontrollierte HTML-Einsetzstellen waren unauffällig. Die simulierten Abläufe für Pläne, Fortschritt, Sicherungen und KI-Vorschau bestanden. Rasterbreiten wurden rechnerisch und die Symbolverweise sowie PNG-Größen statisch geprüft.
+
+Der Cloud-Rechner startete nicht. Node- und Browserabnahme, reale Geräteprüfung und Live-Verfügbarkeit externer Angebote sind offen. Keine CI auf diesem Branch ausgelöst. Einzelheiten und Grenzen stehen im [Testprotokoll](TESTPROTOKOLL.md).
+
+# 1.4-dev02 – KI-Planungsauftrag 2.6
+
+Der Branch `movehub/v1.4-dev02` baut auf `movehub/v1.4-dev01` bei `fdd0c0f` auf.
+
+- Eine Überprüfung empfiehlt zunächst die Fortsetzung oder einen gezielten Wiedereinstieg. Eine vollständige Revision setzt Änderungsbedarf und einen ausdrücklichen Auftrag voraus. Die Fortschrittsbewertung bleibt eine Textantwort.
+- Neue Pläne sollen Gesamtstrategie, Phasenziele und Ernährung sowie je Workout eine eigenständig verständliche Beschreibung, ein Ziel und eine Anleitung enthalten. Die Regeln berücksichtigen auch spontane Aktivitäten mit abweichender Belastung.
+- Die Planung prüft vorhandene Apps, selbstgeführte Maßnahmen, verifizierbare Zusatzvorteile und konkrete Audioangebote. Ohne belegten Mehrwert und direkten Link entfällt der Audiovorschlag.
+- Die Schlussprüfung umfasst Plausibilität, doppelte Aufgaben, technische Grenzen und bestehende Historie. Änderungen sollen auch die laufende Woche und mehrfach genutzte Trainingsvorlagen schützen.
+
+| Datei | Änderung und Grund |
+|---|---|
+| `README.md` | Entwicklungsstand und Verhalten bei Planprüfungen im Einstieg erklären. |
+| `docs/BACKLOG.md` | Prompt-Stand, offene Live-Abnahme und verbleibende UX-Arbeit trennen. |
+| `docs/BEDIENUNG.md` | Den manuellen Weg für eine Textempfehlung und die Übernahme eines beauftragten Plans erklären. |
+| `docs/CHANGELOG.md` | Diesen Entwicklungsstand mit Basis, Dateiliste, Zweck, Prüfungen und Grenzen dokumentieren. |
+| `docs/JSON-FORMAT.md` | Die bisherige pauschale JSON-Anweisung korrigieren. Ausgabe je Modus, persönliche Planangaben und Kompatibilität zum bestehenden Import beschreiben. |
+| `docs/TESTPROTOKOLL.md` | Durchgeführte Prüfungen, korrigierte Testerwartungen und offene Abnahmen festhalten. |
+| `js/core/version.js` | Die in MoveHub angezeigte Entwicklungsversion auf 1.4-dev02 setzen. |
+| `js/modules/ai/chatgpt.js` | Den Hinweis unter der Vorschau an Textempfehlungen und ausdrückliche Änderungen anpassen. |
+| `js/modules/ai/domain/report.js` | Standardregeln 2.6 in 14 Abschnitten, verbindliche Inhalte für neue Pläne, Historienregeln, Feldgrenzen und auftragsabhängige Ausgabe im vorhandenen Generator umsetzen. |
+| `sw.js` | Den Offline-Cache an 1.4-dev02 binden, damit die neue Promptfassung nach dem Update verfügbar ist. |
+| `tests/e2e.py` | Versionserwartung und Abgrenzung von Prüfung und Neuerstellung im Browserfall aktualisieren. |
+| `tests/run.mjs` | Die widersprüchliche JSON-Erwartung ersetzen und fachliche Vorgaben, Auftragsarten sowie einen Plan mit Revision und Historie testen. |
+
+Die bestehende manuelle Übergabe, die Auswahl der Datenquellen und die Importlogik bleiben erhalten. Keine neue Schnittstelle, kein geändertes Schema und keine Migration. Die Regeln für neue Pläne ändern die Annahme älterer Pläne nicht.
+
+141 Logikprüfungen sowie die Prüfungen von Modulgrenzen, Konsistenz und HTML-Ausgabe bestanden im V8-Testlauf. Ein synthetischer Plan wurde mit simuliertem Speicher geprüft. Der Node- und Browserlauf sowie eine echte externe Antwort sind offen. Einzelheiten im [Testprotokoll](TESTPROTOKOLL.md).
+
+# 1.4-dev01 – Planhistorie, Sicherungen und KI-Datenschutz
+
+Basis ist `main` bei `fe39f61` (Release 1.3). Branch `movehub/v1.4-dev01`.
+
+- Wiederverwendete Pläne behalten die zeitlichen Abstände datierter Aufgaben und Impulse. Falls der letzte Termin außerhalb der verkürzten Startwoche und der verbleibenden Wochen läge, bietet MoveHub nach Rückfrage einen Start am kommenden Montag an.
+- Revisionsimport und manuelle Bearbeitung schützen auch die persönlichen Angaben zu vergangenen und protokollierten Einheiten.
+- Für zukünftige Einheiten bleibt Verschieben verfügbar. Vorzeitige Rückmeldungen sind gesperrt. Vorhandene Zukunftseinträge bleiben gespeichert und zählen erst ab ihrem Datum.
+- Der manuell kopierte KI-Bericht respektiert die Auswahl. Eine Prüfung oder Anpassung ohne ausgewählten Plan lässt sich nicht kopieren. Die Vorschau unterscheidet Anzahl und Einzelheiten erledigter Planungsaufgaben.
+
+| Datei | Änderung und Grund |
+|---|---|
+| `README.md` | Aktuellen Entwicklungsstand und veröffentlichte Basis unterscheiden. |
+| `docs/BACKLOG.md` | Abnahmelücken, Grenzen einer Altdatenreparatur und Folgestände festhalten. |
+| `docs/BEDIENUNG.md` | Startwahl bei Kopien, Rückmeldungen, geschützte Historie und Auswahl beim Kopieren erklären. |
+| `docs/CHANGELOG.md` | Änderungen, Gründe und Grenzen dieses Entwicklungsstands dateibezogen nachweisen. |
+| `docs/CODEMAP.md` | Generierte Exportliste für die Datumsverschiebung nachführen. |
+| `docs/JSON-FORMAT.md` | Revisionsprüfung, Terminabstände und Datenauswahl im Bericht beschreiben. |
+| `docs/TESTPROTOKOLL.md` | Durchgeführte Prüfungen und offene Browserabnahme getrennt belegen. |
+| `js/core/version.js` | Sichtbare Entwicklungsversion mit der Branchfolge synchronisieren. |
+| `js/modules/ai/chatgpt.js` | Während der Aktualisierung und bei fehlender Planfreigabe die Zwischenablage schützen. Veraltete Vorschauen verwerfen und auf Freitexte hinweisen. |
+| `js/modules/ai/domain/report.js` | Nur bekannte, gewählte Felder übernehmen. Erledigungen getrennt zählen, Einzelheiten nur auf Wunsch zeigen und den Rückblick zeitlich begrenzen. |
+| `js/modules/plans/domain/calendar.js` | Termine relativ zum neuen Start verschieben. Persönliche Hinweise, protokollierte Stufen, Impulse und verschobene Referenzen in der Historienprüfung berücksichtigen. |
+| `js/modules/plans/training.js` | Kopien vor dem Speichern validieren, Bearbeitungen auf Historienkonflikte prüfen und künftige Rückmeldungen bei Anzeige, Schreiben und Auswertung ausschließen. Verschieben bleibt möglich. |
+| `sw.js` | Den Offline-Cache an die Entwicklungsversion binden. |
+| `tests/e2e.py` | Browserfall mit echtem Dateiimport der Sicherung, Rückmeldesperre, Planbearbeitung und Berichtsauswahl ergänzen. |
+| `tests/run.mjs` | Zwölf zusätzliche Logikfälle für Termine, Rückblick, Revisionen, Datenschutz und Sicherungen ergänzen. |
+
+Die Logiktests und isolierten Funktionsprüfungen sind bestanden. Die abschließenden Prüfungen liefen mit einer V8-Testumgebung und simulierten Schnittstellen. Browserabnahme und regulärer Projektlauf stehen noch aus. Details im [Testprotokoll](TESTPROTOKOLL.md).
+
+Unverändert bleiben der fachliche Prompt 2.5, Plan- und Sicherungsformate, Navigation, Logos und Speicherstruktur. Keine automatische Reparatur fehlerhafter Altbestände. Die bestehende Schnittstelle für Trainingsprotokolle liefert dem Fortschrittsmodul nur Einträge bis einschließlich heute.
+
 # 1.3 – Intelligente Plansteuerung und MoveHub Brand Kit
 
 Enthält die aufeinander aufbauenden Entwicklungsstände 1.3-dev01 bis 1.3-dev13 und die Branding-Integration aus `25e41dc`. Die Entwicklungsprotokolle darunter bleiben Teil der Historie.

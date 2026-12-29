@@ -1,3 +1,77 @@
+# Release 1.4
+
+Basis ist `movehub/v1.4-dev05` bei `8f245d0`. Der Release übernimmt die Entwicklungsstände dev01 bis dev05 ausgehend von Version 1.3.
+
+- `node tools/check.mjs --e2e` bestand in allen fünf Prüfschritten. Die Logik-Suite umfasst 148 Prüfungen. Die vollständige Browserregression lief mit dem von Playwright verwalteten Chromium und synthetischen Testdaten.
+- Versionskonsistenz, generierte Codeübersicht, Service-Worker-Assetliste und `git diff --check` bestanden.
+- In einer bestehenden Chromium-Sitzung von 1.3 wurde über „Jetzt aktualisieren“ der Cache 1.4 aktiviert und der alte Cache entfernt. Nach explizitem Neuladen blieben der gespeicherte Dunkelmodus und ein synthetischer Gewichtseintrag erhalten. Die App startete danach offline. Der zusätzliche Lauf verwendet einen lokalen HTTP-Server ohne HTTP-Cache. Die automatische Aktualisierung der sichtbaren Seite wurde dabei nicht durchgehend bestätigt.
+- Die Android-Geräteabnahme einschließlich Launcher und Update einer installierten PWA bleibt offen. Der manuelle ChatGPT-Praxistest ist separat zu betrachten.
+
+# 1.4-dev05 – Spontane Aktivitäten und Abschlussschutz
+
+Basis `954d90d` aus `movehub/v1.4-dev04`. Entwicklungsmodus mit synthetischen Testdaten.
+
+- `node tools/check.mjs` bestand in allen vier Prüfschritten, darunter 148 Logikprüfungen. Geprüft wurden unter anderem getrennte Planerfüllung und Aktivitätszeit, fehlende Ist-Dauer bei Ersatz, die Sicherungsprüfung und die KI-Zusammenfassung. Modulgrenzen und 480 HTML-Einsetzstellen waren unauffällig. Die generierte Codeübersicht und die Cache-Dateiliste sind aktuell.
+- Gezieltes Playwright-Szenario `check_spontaneous_activities` aus `tests/e2e.py` mit System-Chromium. Je 14 Prüfungen bestanden bei 390 px in Dunkel und 1280 px in Hell. Das Szenario deckt den Einstieg von „Heute“, Sportarten aus dem Profil, Nachtrag, Planerfüllung, Namensbestand, Datumssperren, bestätigte Korrektur, Archivierung, Revisionsvorschau und Sicherungswiederherstellung ab.
+- Der Browserlauf für Gewichtsnachträge aus dev04 bestand mit sieben Prüfungen als gezielte Regression.
+- Die ersten Läufe zeigten, dass archivierte Originalpläne irrtümlich aus der Bibliothek ausgefiltert wurden. Die Liste verwendet jetzt dieselbe Revisionserkennung wie der Verlauf. Außerdem warteten die Tests vor Prüfung des nächsten Tages und des Importdialogs ausdrücklich auf den neuen Zustand der Ansicht.
+- Die vollständige Release-Regression und die Abnahme auf einem Android-Gerät stehen aus. Der Entwicklungsbranch löst beim Push keine automatische CI aus.
+
+# 1.4-dev04 – Gewichtsnachträge
+
+Basis `5f79387` aus `movehub/v1.4-dev03`. Entwicklungsmodus mit synthetischen Testdaten.
+
+- `node tools/release.mjs 1.4-dev04` und `node tools/codemap.mjs` liefen erfolgreich.
+- `node tools/check.mjs` bestand in allen vier Prüfschritten. `git diff --check` meldete keine Probleme.
+- Die gezielte Playwright-Funktion `check_weight_backfill` aus `tests/e2e.py` lief mit lokalem Chromium bei 390 px in Dunkel und bei 1280 px in Hell. Beide Läufe bestanden mit je sieben Prüfungen. Die Browserläufe prüften den Einstieg über die Wochenübersicht, den offenen Tagesfortschritt, die Erledigung nach Eintrag und Neuladen, den gespeicherten Messwert am ausgewählten Datum ohne Uhrzeit sowie die heutige Eingabe. Eingabeversuche für ein ungültiges oder künftiges Datum erzeugten keinen Datensatz. An einem vergangenen Nicht-Wiegetag und an einem künftigen Wiegetag wurde kein Formular angeboten.
+- Die vollständige Release-Regression und ein Test auf einem Android-Gerät stehen aus. Der Entwicklungsbranch löst beim Push keine automatische CI aus.
+
+# 1.4-dev03 – Tagesdetails, Meilensteine, Wochenansicht und Markensymbole
+
+Basis `996dc51` aus `movehub/v1.4-dev02`. Entwicklungsmodus mit synthetischen Daten.
+
+## Ausgeführt
+
+Der Cloud-Rechner scheiterte beim Start. Die Prüfungen liefen mit GitHub-Dateien in V8, angepasster Modulladung und virtuellem Dateisystem. Die Projektwerkzeuge `tools/release.mjs`, `tools/sync-sw.mjs` und `tools/codemap.mjs` wurden in dieser Umgebung für den Zielbranch ausgeführt. Die Versionsänderung betrifft App und Cache.
+
+- `tests/run.mjs` bestand mit 145 Prüfungen einschließlich vier neuer Linkprüfungen. Geprüft wurden passender HTTPS-Host und Inhaltslink, fehlende App-Adresse, fremde Hosts, Start- und Suchseiten, mehrere Links, unsichere Protokolle, Zugangsdaten, Ports und auffällige Pfade.
+- `tests/boundaries.mjs` meldete keine Verstöße. `tests/escaping.mjs` fand bei 461 Einsetzstellen keine ungesicherten Ausgaben. Alle 14 Prüfungen aus `tests/consistency.mjs` bestanden einschließlich Branch, Version, Cache, Codeübersicht und Dateiverweisen.
+- In der ersten isolierten Prüfung der Oberfläche konnte der Hilfslader einen Export in der Mitte einer Zeile nicht einlesen. Nur die temporäre Modulladung wurde korrigiert. Danach bestanden 17 Prüfungen mit simuliertem Speicher und dem erzeugten HTML aus Plänen und Fortschritt. Dazu gehörten Import, aktive Planung, Tagesansichten, beide Direktaktionen, unveränderte App-Starts, getrennte Erledigungen, Rücknahme, fremde und mehrdeutige URLs, fehlende App, Store-Fallback, Altplan und geschützte Textausgabe. Ein weiterer Durchlauf der ersten fünf Prüfungen mit einem Planstart in der Zukunft bestätigte die Sichtbarkeit geplanter Meilensteine vor Planbeginn.
+- Erneut bestanden 13 simulierte Prüfungen zu Import, Historie, Kopien und Sicherungen 1.0 und 1.1, zehn zum Ablauf von Bericht, Musterplan und Revision sowie fünf zur Kontextauswahl und Vorschau.
+- Die Rechnung mit den CSS-Regeln ergab für ganzzahlige Breiten von 320 bis 1440 px mindestens 48 px je Wochentag. Bei 360 px belegt das Raster 348 px. Unter 336 px greift bei den geprüften Breiten die zweite Zeile. Dies ist eine rechnerische Prüfung ohne Browserlayout.
+- Die zehn Dateien unter `icons/`, die Einbindung in HTML, Header und Stylesheet sowie das Manifest stimmen laut Git-Dateivergleich mit `main` bei `fe39f61` überein. Alle zehn Dateien sind in der Cache-Liste. Die sechs PNG-Dateiköpfe bestätigen die vier Manifestgrößen für `any` und `maskable` mit jeweils 192 und 512 px sowie Apple-Touch-Icon mit 180 px und Favicon mit 32 px.
+
+## Ausstehend
+
+- Node-Kommandozeile und Playwright mit Chromium waren technisch blockiert. Die Ergänzungen in `tests/e2e.py` für die beiden Kopfzeilenlogos, sieben Fensterbreiten, Inhaltslinks und Meilensteine sind noch nicht ausgeführt. Browserabnahme auf Mobil- und Desktopgrößen in Hell und Dunkel, Tastaturfokus, Scrollen und lange Texte bleiben offen.
+- Keine externen Inhalte geöffnet. Die Linkprüfung belegt weder Verfügbarkeit noch Inhalt oder Verhalten bei Weiterleitungen. Praxistest mit synthetischen Angaben in ChatGPT, Android-Installation, Launcher, Offline-Update und Datenerhalt auf einem Gerät bleiben offen.
+- Der Push auf diesen Entwicklungsbranch löst laut `.github/workflows/tests.yml` keine automatische CI aus. Keine manuelle CI oder vollständige Release-Regression gestartet. Vor einem freigegebenen Merge oder Release steht `node tools/check.mjs --e2e` aus.
+
+# 1.4-dev02 – Planungsauftrag 2.6
+
+Basis `fdd0c0f` aus `movehub/v1.4-dev01`. Synthetische Daten, Entwicklungsmodus.
+
+- Der Cloud-Rechner war nicht verfügbar. Die Prüfungen verwendeten die GitHub-Dateien in V8 mit angepasster Modulladung und einem virtuellen Dateisystem. Die Versions- und Cache-Werkzeuge liefen mit dem Branch und der Vorgängerversion aus dem geprüften Stand. Keine Ausführung über die Node-Kommandozeile.
+- Im ersten Logiklauf schlugen drei Erwartungen fehl. Zwei bezogen sich auf Version 2.5. Eine forderte beim Prüfen die direkte JSON-Ausgabe. Die Versionsprüfungen erwarten 2.6. Direkte Planausgabe und bedingte Revision werden getrennt geprüft.
+- Danach bestanden 141 Prüfungen aus `tests/run.mjs`, die Modulgrenzen ohne Verstöße, 14 Konsistenzprüfungen und 457 kontrollierte Einsetzstellen der Escaping-Prüfung. Das schließt die bisherige Abwahl des Plans, die vier App-Bereiche, Trainingsmittel, Audioangebote, Altpläne und die importierbare Planrevision ein.
+- Zehn isolierte Ablaufprüfungen bestanden mit simuliertem Speicher. Eingabe war ein synthetisches Profil mit vier manuell zugeordneten Apps, einem wöchentlichen Zeitfenster im Stadtpark, Ernährung und Wiegetag. Der von Hand erstellte Musterplan enthielt zwei Montagsrunden, Phasenstrategie, selbstgeführte Einheit und optionale Begleitung. Geprüft wurden Bericht, Vorschau, Import und Aktivierung, Durchführung und unveränderter Aufgabenzähler, Prüfung ohne Schreibzugriff, erneutes Einlesen und ausdrückliche Verlängerung. Eine rückwirkende Zieländerung wurde gesperrt. Die zulässige Revision erhielt Archiv und Trainingsprotokoll.
+- Die 13 simulierten Funktionsprüfungen und fünf Dialogprüfungen aus dev01 bestanden erneut. Keine echten Geräte-, Browser- oder Zwischenablagezugriffe in diesen Simulationen.
+
+Offen bleiben der reguläre Projektlauf, die in `tests/e2e.py` ergänzten Chromium-Prüfungen mit echter IndexedDB und die manuelle Abnahme einer externen ChatGPT-Antwort einschließlich Recherche und Import. Die lokalen Prüfungen belegen die erzeugten Anweisungen und die Verarbeitung der Testdaten. Sie können die Befolgung der Vorgaben durch ein externes Modell nicht garantieren. Kein Release oder vollständiger Regressionstest.
+
+# 1.4-dev01 – Gezielte Prüfung im Entwicklungsmodus
+
+Basis `fe39f61`. Ausschließlich synthetische Testdaten.
+
+- Vor dem Ausfall des Cloud-Rechners bestanden die dort ausgeführten Logiktests mit `TZ=Europe/Berlin`, die Modulgrenzen und die Escaping-Prüfung auf einem Zwischenstand. Die veraltete Codeübersicht wurde neu erzeugt.
+- Der abschließende Stand wurde aus dem gleichen GitHub-Basiscommit wieder aufgebaut. Die folgenden Prüfungen liefen mit V8, den Repository-Dateien im Arbeitsspeicher und angepasster Modulladung anstelle der Node-Laufzeit. Der reguläre Projektlauf steht aus.
+- `tests/run.mjs` bestand mit 130 Logikprüfungen. Neu sind zwölf Fälle für die Terminverschiebung einschließlich Wochenende, Sicherungsprüfung 1.0 und 1.1, historische und protokollierte Einheiten, Verschiebungen, die Freigabe von Berichtsteilen und die Zeitgrenzen.
+- `tests/boundaries.mjs` meldete keine Verstöße. `tests/escaping.mjs` bestand mit 457 geprüften Einsetzstellen. `tests/consistency.mjs` bestand nach Ergänzung des Changelogs mit 14 Prüfungen. Version, Cache und Codeübersicht wurden mit der Logik der vorhandenen Werkzeuge im virtuellen Dateisystem abgeglichen.
+- 13 zusätzliche isolierte Prüfungen der Anwendungsfunktionen mit simuliertem Speicher und Ereignissen bestanden. Geprüft wurden Import, Aktivierung, Anzeige und Schreibsperre für zukünftige Einheiten, ein vorhandener Zukunftseintrag, eine rückwirkende Rückmeldung, Berichtsauswahl, abgewiesene Revision und manuelle Änderung, erlaubte Umbenennung, Abbruch und Bestätigung des Montagstarts sowie Export und Wiederherstellung mit Formatkennung 1.0 und 1.1. Die Prüfung mit Kennung 1.0 verwendete den synthetischen Export mit geänderter Kennung.
+- Fünf isolierte Prüfungen des ChatGPT-Dialogs mit simulierten Eingabefeldern bestanden. Geprüft wurden die freigegebene Überprüfung, das sofortige Leeren der Vorschau, die Kopiersperre, ein verspätetes Ergebnis und die Neuerstellung ohne alten Plan.
+
+**Offen** bleiben der Lauf mit `node tools/check.mjs`, der ergänzte Chromium-Fall in `tests/e2e.py` mit echter IndexedDB und Dateiauswahl, Mobile und Desktop in beiden Themes sowie CI. Der Cloud-Rechner war nach dem Sitzungsabbruch nicht verfügbar. Kein projektweiter Regressionslauf und keine Release-Abnahme in diesem Schritt.
+
 # Release 1.3
 
 - Basis: `movehub/v1.3-dev01` bis `movehub/v1.3-dev13` plus Brand Kit 1.0 aus `25e41dc`.

@@ -1,5 +1,24 @@
 // Planprüfung (rein): Pflichtfelder, Verweise, Plausibilitätshinweise. Meldungen sind für Nutzer gedacht.
 import { addDays, monday } from '../../../core/dates.js';
+import { safe } from '../../../core/format.js';
+
+// Nur die Anzeige ergänzen. Auch ältere Pläne und uneindeutige Angaben bleiben als Text erhalten.
+export function motivationLink(value, launchUrl) {
+  if (!safe(launchUrl) || typeof value !== 'string' || value.match(/https?:\/\//gi)?.length !== 1) return '';
+  const url = /(?:^|\s)(https:\/\/\S+)/i.exec(value)?.[1];
+  if (!safe(url)) return '';
+  // Enges Format für HTTPS-Inhalte auf dem exakten Start-Host der App.
+  const https = /^https:\/\/([a-z0-9.-]+)(\/[^?#]*)?(?:\?([^#]+))?$/i;
+  const app = https.exec(launchUrl), link = https.exec(url);
+  if (!app || !link?.[2] || link[1].toLowerCase() !== app[1].toLowerCase()) return '';
+  const path = link[2].replace(/\/$/, '');
+  if (path === app[2]?.replace(/\/$/, '')) return '';
+  const parts = path.slice(1).split('/');
+  if (parts.length < 2 || parts.some(p => !/^[a-z0-9_~-][a-z0-9._~-]*$/i.test(p) ||
+    /^(search|suche|redirect|login|out)$/i.test(p))) return '';
+  if (link[3] && link[3].split('&').some(pair => !/^[a-z0-9_~-]+=[a-z0-9._~-]+$/i.test(pair))) return '';
+  return url;
+}
 
 const ID = /^[a-z0-9][a-z0-9_-]{1,63}$/, DATE = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
 const TYPES = ['walk', 'run_walk', 'run', 'strength', 'mobility', 'tennis', 'other'];

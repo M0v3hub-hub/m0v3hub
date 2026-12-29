@@ -143,9 +143,15 @@
                 "enum": [
                   "active",
                   "inactive",
+                  "planned",
+                  "draft",
+                  "paused",
+                  "completed",
+                  "cancelled",
                   "archived"
                 ]
               },
+              "completedAt": { "type": "string", "format": "date-time" },
               "plan": {
                 "$ref": "movehub-plan.schema.json"
               }
@@ -158,7 +164,9 @@
             "type": "object",
             "required": ["id", "planId", "date", "status"],
             "properties": {
-              "planId": { "type": "string" }
+              "planId": { "type": "string" },
+              "replacementActivity": { "type": "string", "minLength": 1, "maxLength": 100 },
+              "name": { "type": "string" }
             },
             "if": {
               "required": ["refKey"],

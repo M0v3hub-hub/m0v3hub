@@ -6,7 +6,8 @@ Persönlicher Fitness- und Gesundheits-Hub als Progressive Web App (PWA): Traini
 
 ## Versionsstand
 
-**MoveHub 1.3**. Für den nächsten Stand gelten die [Versionsregeln](AGENTS.md#branch--und-versionskonvention) und die [Branchfolge](docs/ZUSAMMENARBEIT.md).
+**Version 1.4** ergänzt spontane Aktivitäten samt Ersatz für einzelne Planeinheiten, Gewichtsnachträge und sichtbare Planmeilensteine. Der KI-Prompt 2.6 unterscheidet Neuerstellung, Überprüfung und ausdrücklich beauftragte Änderungen. Details zum Umfang stehen im [Changelog](docs/CHANGELOG.md). Für die weitere Entwicklung gelten die [Versionsregeln](AGENTS.md#branch--und-versionskonvention).
+
 
 ## Version 1.3
 

@@ -1,12 +1,17 @@
 import { addDays, diffDays, fmt, monday } from '../../../core/dates.js';
 import { kg } from '../../../core/format.js';
+export function activityMinutes(log) {
+  if (log.status === 'partial') return log.actualDurationMin ?? 0;
+  if (log.status !== 'completed') return 0;
+  return log.actualDurationMin ?? (log.replacementActivity ? 0 : log.plannedDurationMin ?? 0);
+}
 // Nur echte Daten. Keine Platzhalter, keine Nullwerte.
 export function developmentFacts({ weights = [], logs = [], today, milestones = [], from7 }) {
   const out = [];
   if (weights.length) { const w = weights.at(-1); out.push({ label: 'Letztes Gewicht', value: `${kg(w.weightKg)} kg · ${fmt(w.date)}` }); }
   if (weights.length >= 2) { const d = Math.round((weights.at(-1).weightKg - weights[0].weightKg) * 10) / 10; out.push({ label: `Seit ${fmt(weights[0].date)}`, value: `${d > 0 ? '+' : d < 0 ? '−' : ''}${kg(Math.abs(d))} kg` }); }
   const done = logs.filter(l => l.status === 'completed' && l.refKey !== 'extra:tennis'), wk = done.filter(l => l.date >= from7);
-  if (wk.length) out.push({ label: 'Letzte 7 Tage', value: `${wk.length} Einheit${wk.length > 1 ? 'en' : ''} · ${wk.reduce((s, l) => s + (l.actualDurationMin ?? l.plannedDurationMin ?? 0), 0)} Min` });
+  if (wk.length) out.push({ label: 'Letzte 7 Tage', value: `${wk.length} Einheit${wk.length > 1 ? 'en' : ''} · ${wk.reduce((s, l) => s + activityMinutes(l), 0)} Min` });
   else if (done.length) out.push({ label: 'Einheiten insgesamt', value: String(done.length) });
   if (milestones.length) out.push({ label: 'Meilenstein', value: milestones.at(-1) });
   return out;
@@ -18,7 +23,7 @@ export function goalProgress(plan, logs = [], today) {
   const week = Math.floor(diffDays(monday(plan.startDate), today) / 7) + 1;
   let start = 1;
   const phaseRanges = plan.phases.map(p => { const r = { id: p.id, name: p.name, from: start, to: start + p.durationWeeks - 1, goalIds: p.goalIds || [] }; start += p.durationWeeks; return r; });
-  const doneCount = logs.filter(l => l.planId === plan.planId && l.status === 'completed').length;
+  const doneCount = logs.filter(l => l.planId === plan.planId && l.status === 'completed' && !l.refKey?.startsWith('extra:')).length;
   return plan.goals.map(g => {
     const phases = phaseRanges.filter(p => p.goalIds.includes(g.id));
     const state = !phases.length ? 'aktiv'
@@ -33,10 +38,10 @@ export function goalProgress(plan, logs = [], today) {
 export function insights({ logs = [], weights = [], today }) {
   const out = [];
   const from28 = addDays(today, -27), prev28 = addDays(today, -55), prevEnd = addDays(today, -28);
-  const train = logs.filter(l => l.refKey !== 'extra:tennis');
+  const train = logs.filter(l => !l.refKey?.startsWith('extra:'));
   const recent = train.filter(l => l.date >= from28 && l.date <= today);
   const prev = train.filter(l => l.date >= prev28 && l.date <= prevEnd);
-  const mins = list => list.reduce((s, l) => s + (l.status === 'completed' ? (l.actualDurationMin ?? l.plannedDurationMin ?? 0) : l.status === 'partial' ? (l.actualDurationMin ?? 0) : 0), 0);
+  const mins = list => list.reduce((s, l) => s + activityMinutes(l), 0);
 
   if (recent.length) {
     const done = recent.filter(l => l.status === 'completed').length;
@@ -44,6 +49,9 @@ export function insights({ logs = [], weights = [], today }) {
     const mNow = mins(recent), mPrev = mins(prev);
     out.push({ pillar: 'Fitness', text: `Letzte 4 Wochen: ${done} von ${recent.length} dokumentierten Einheiten erledigt (${rate}%), ${mNow} Min Trainingszeit${prev.length ? ` (vorherige 4 Wochen: ${mPrev} Min)` : ''}.` });
   }
+
+  const extras = logs.filter(l => l.refKey?.startsWith('extra:activity:') && l.date >= from28 && l.date <= today);
+  if (extras.length) out.push({ pillar: 'Fitness', text: `Zusätzliche Aktivitäten in den letzten 4 Wochen: ${extras.length}×, ${mins(extras)} dokumentierte Minuten.` });
 
   const tennis28 = logs.filter(l => l.refKey === 'extra:tennis' && l.date >= from28 && l.date <= today).length;
   if (tennis28) out.push({ pillar: 'Fitness', text: `Tennis in den letzten 4 Wochen: ${tennis28}× eingetragen.` });

@@ -1,6 +1,16 @@
 # MoveHub – Backlog (Quelle der Wahrheit für Offenes)
 
-Abgleich mit Version 1.3. Umsetzungsstand, automatisierte Prüfungen und Abnahme auf realen Geräten getrennt betrachten. Siehe [Testprotokoll](TESTPROTOKOLL.md) und [Entscheidungen](ENTSCHEIDUNGEN.md).
+Abgleich mit Version 1.4. Umsetzungsstand, automatisierte Prüfungen und Abnahme auf realen Geräten getrennt betrachten. Siehe [Testprotokoll](TESTPROTOKOLL.md) und [Entscheidungen](ENTSCHEIDUNGEN.md).
+
+## Qualitätsrunde 1.4
+
+- **dev01** schützt neue Plankopien, vergangene und protokollierte Einheiten sowie die Berichtsauswahl. Zukünftige Rückmeldungen bleiben aus Rückblicken ausgeschlossen.
+- **Alte fehlerhafte Kopien** benötigen eine Einzelfallprüfung. Die lokale Kopie kann eine Quell-ID tragen. Ältere Sicherungen enthalten gegebenenfalls nur Status und Plan. Ohne eindeutige Vorlage und ursprünglichen Planstart lassen sich die richtigen Abstände nicht sicher ermitteln. Eine Reparatur bestehender Daten erfordert gesonderte Freigabe. Die Sicherungsprüfung bleibt strikt.
+- **dev02** enthält den fachlichen Prompt 2.6 mit 14 Abschnitten. Neuerstellung, Überprüfung, Revision und Fortschrittsbewertung haben eigene Ausgabevorgaben. Der lokale Test mit einem synthetischen Musterplan ersetzt keine Abnahme einer realen ChatGPT-Antwort.
+- **dev03** ergänzt direkte Inhaltslinks in den Tagesdetails, geplante Meilensteine neben belegten Trainingserfolgen und mindestens 48 px breite Wochentage auf schmalen Bildschirmen. Die Zuordnung von Erfolgen zu frei formulierten Plankriterien wird nicht automatisch abgeleitet.
+- **dev04** ermöglicht Gewichtsnachträge aus den Tagesdetails für vergangene, aktuell konfigurierte Wiegetage.
+- **dev05** ergänzt spontane Aktivitäten für heute und vergangene Plantage. Aktivitäten zwischen Trainingsplänen und Ersatz über mehrere Tage bleiben außerhalb dieses Entwicklungsstands.
+- **Offen** bleiben der manuelle Praxistest mit synthetischen Angaben in ChatGPT, die Android-Abnahme einschließlich der App-Symbole.
 
 ## 1. Apps-Seite (Auftrag in `docs/LEITLINIE.md`, Abschnitt 7)
 
@@ -16,7 +26,7 @@ Abgleich mit Version 1.3. Umsetzungsstand, automatisierte Prüfungen und Abnahme
 |---|---|---|
 | K1 | Kennzahlen-Zusammenfassung statt Einzelprotokoll im Bericht (Wochenvolumen, Erfüllungsquote, Belastungsverteilung, Stufenstand je Reihe, Ausfälle mit Gründen, Beschwerden, Tennis je Woche, Gewichtstrend). Einzelprotokoll als abwählbarer Abschnitt, Standard aus | **umgesetzt** (`summarizeLogs`, `summarizeWeights`, `DEFAULT_ON.logsRaw = false`, `trackStates` aus `plans.aiContext()`) |
 | K2 | Optionale Profilfelder: aktuelles Leistungsniveau und Bestleistungen, Trainingserfahrung, weitere Sportarten (z. B. Radfahren) | **umgesetzt** (`levelAndPbs`, `experience`, `otherSports` in `settings.js` und `report.js`) |
-| K3 | Prompt: Annahmen und Unsicherheiten benennen. Übersicht „Das wird übertragen“ mit Anzahl und Zeitraum je Abschnitt | **umgesetzt** (Prompt-Version `2.1`, `transferOverview` + Live-Übersicht in `chatgpt.js`) |
+| K3 | Prompt: Annahmen und Unsicherheiten benennen. Übersicht „Das wird übertragen“ mit Anzahl und Zeitraum je Abschnitt | **umgesetzt** (`transferOverview` und Live-Übersicht in `chatgpt.js`, ab 1.4-dev01 mit erledigten Planungsaufgaben bei der Überprüfung) |
 | K4 | Konvention für künftige Datenquellen (z. B. Health Connect): nur mit Freigabe, Standard aus, mit Hinweis | **umgesetzt** (`FUTURE_SOURCES` in `report.js`, Anzeige in `chatgpt.js`) |
 
 ## 3. Einstellungen und KI-Übergabe
