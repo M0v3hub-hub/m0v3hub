@@ -36,7 +36,7 @@ export const weightsDaily = async () => dailyWeights(await weights());
 export const weightsOn = async d => (await weights()).filter(w => w.date === d);
 export async function developmentFor(d) { const logs = await getLogs(); return developmentFacts({ weights: await weightsDaily(), logs, today: d, from7: addDays(d, -6), milestones: milestones(logs) }); }
 export const aiContext = async () => ({ weights: await weightsDaily() });
-export const weightForm = () => `<form data-h-form="weight"><div class="row"><input name="kg" type="number" inputmode="decimal" step="0.1" min="30" max="400" placeholder="Gewicht in kg" aria-label="Gewicht in kg"><input name="comment" placeholder="Kommentar (optional)" aria-label="Kommentar"></div><button class="btn p">Gewicht speichern</button></form>`;
+export const weightForm = date => `<form data-h-form="weight"${date ? ' data-date="' + esc(date) + '"' : ''}><div class="row"><input name="kg" type="number" inputmode="decimal" step="0.1" min="30" max="400" placeholder="Gewicht in kg" aria-label="Gewicht in kg"><input name="comment" placeholder="Kommentar (optional)" aria-label="Kommentar"></div><button class="btn p">Gewicht speichern</button></form>`;
 
 function milestoneRows(plan, logs) {
   const planned = (plan?.extensions?.personalPlanning?.milestones || []).map(item => {
@@ -125,9 +125,22 @@ listen('click', 'progress', async e => {
   } catch (err) { ctx.toast(`Fehlgeschlagen: ${err.message}`); }
 });
 listen('submit', 'progress', async e => {
-  if (e.target.dataset.hForm !== 'weight' || !ctx) return; e.preventDefault();
-  const v = Number(String(new FormData(e.target).get('kg')).replace(',', '.'));
+  const form = e.target;
+  if (form.dataset.hForm !== 'weight' || !ctx) return;
+  e.preventDefault();
+  const currentDate = today(), date = form.dataset.date ?? currentDate;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || addDays(date, 0) !== date || date > currentDate) {
+    return ctx.toast('Bitte einen gültigen Wiegetag bis heute wählen.');
+  }
+  const input = new FormData(form);
+  const v = Number(String(input.get('kg')).replace(',', '.'));
   if (!(v >= 30 && v <= 400)) return ctx.toast('Bitte ein Gewicht zwischen 30 und 400 kg eingeben.');
   const n = new Date(), p2 = x => String(x).padStart(2, '0');
-  await db.put('weights', { id: 'w-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), date: today(), time: `${p2(n.getHours())}:${p2(n.getMinutes())}`, weightKg: Math.round(v * 10) / 10, comment: String(new FormData(e.target).get('comment') || '').trim() }); ctx.toast('Gewicht gespeichert'); await ctx.render();
+  await db.put('weights', {
+    id: 'w-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+    date, time: date === currentDate ? `${p2(n.getHours())}:${p2(n.getMinutes())}` : null,
+    weightKg: Math.round(v * 10) / 10, comment: String(input.get('comment') || '').trim(),
+  });
+  ctx.toast('Gewicht gespeichert');
+  await ctx.render();
 });

@@ -1,3 +1,26 @@
+# 1.4-dev04 – Gewicht an vergangenen Wiegetagen nachtragen
+
+Basis ist `movehub/v1.4-dev03` bei `5f79387`.
+
+Ein vergangener Wiegetag ohne Messwert bietet in den Tagesdetails „Gewicht nachtragen“. Nach dem Speichern zählt die Aufgabe am ausgewählten Tag als erledigt. Maßgeblich sind die aktuell konfigurierten Wiegetage. Beim Nachtrag bleibt die Uhrzeit leer.
+
+Der heutige Eintrag, vorhandene Messwerte, die Aufgabenerstellung aus Einstellungen, KI-Aufgaben und Sicherungsformate behalten ihre bestehende Logik. Zukünftige Gewichtseingaben werden abgewiesen. Es gibt keine Datenmigration.
+
+| Datei | Änderung und Grund |
+|---|---|
+| `README.md` | Aktuellen Entwicklungsstand und Gewichtsnachträge nennen. |
+| `docs/BACKLOG.md` | Den umgesetzten Nachtrag in der Qualitätsrunde dokumentieren. |
+| `docs/BEDIENUNG.md` | Weg zum Nachtrag, Datumszuordnung und Geltung des aktuellen Wiegeplans erklären. |
+| `docs/CHANGELOG.md` | Basis, Dateiliste, Funktionsumfang und Tests festhalten. |
+| `docs/TESTPROTOKOLL.md` | Gezielte Abnahme und offene Prüfungen dokumentieren. |
+| `js/core/version.js` | Sichtbaren Entwicklungsstand auf 1.4-dev04 setzen. |
+| `js/modules/progress/history.js` | Das vorhandene Formular optional an einen Kalendertag binden, das Datum beim Speichern prüfen und Nachträge ohne Uhrzeit speichern. |
+| `js/modules/settings/habits.js` | Offene vergangene Wiegetage aus den Einstellungen als Tagesaufgabe zeigen und die vorhandene Eingabe anbieten. |
+| `sw.js` | Den Cache an die Entwicklungsversion binden. |
+| `tests/e2e.py` | Den Nachtrag über die Wochenplanung, den Tagesstatus, die Datumssperren und die heutige Erfassung im Browser prüfen. |
+
+Prüfungen stehen im [Testprotokoll](TESTPROTOKOLL.md).
+
 # 1.4-dev03 – Motivationsangebote, Meilensteine und mobile Wochenübersicht
 
 Der Branch `movehub/v1.4-dev03` baut auf `movehub/v1.4-dev02` bei `996dc51` auf.

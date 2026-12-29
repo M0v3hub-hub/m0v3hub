@@ -1,3 +1,12 @@
+# 1.4-dev04 – Gewichtsnachträge
+
+Basis `5f79387` aus `movehub/v1.4-dev03`. Entwicklungsmodus mit synthetischen Testdaten.
+
+- `node tools/release.mjs 1.4-dev04` und `node tools/codemap.mjs` liefen erfolgreich.
+- `node tools/check.mjs` bestand in allen vier Prüfschritten. `git diff --check` meldete keine Probleme.
+- Die gezielte Playwright-Funktion `check_weight_backfill` aus `tests/e2e.py` lief mit lokalem Chromium bei 390 px in Dunkel und bei 1280 px in Hell. Beide Läufe bestanden mit je sieben Prüfungen. Die Browserläufe prüften den Einstieg über die Wochenübersicht, den offenen Tagesfortschritt, die Erledigung nach Eintrag und Neuladen, den gespeicherten Messwert am ausgewählten Datum ohne Uhrzeit sowie die heutige Eingabe. Eingabeversuche für ein ungültiges oder künftiges Datum erzeugten keinen Datensatz. An einem vergangenen Nicht-Wiegetag und an einem künftigen Wiegetag wurde kein Formular angeboten.
+- Die vollständige Release-Regression und ein Test auf einem Android-Gerät stehen aus. Der Entwicklungsbranch löst beim Push keine automatische CI aus.
+
 # 1.4-dev03 – Tagesdetails, Meilensteine, Wochenansicht und Markensymbole
 
 Basis `996dc51` aus `movehub/v1.4-dev02`. Entwicklungsmodus mit synthetischen Daten.

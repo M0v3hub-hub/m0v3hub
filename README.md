@@ -6,7 +6,7 @@ Persönlicher Fitness- und Gesundheits-Hub als Progressive Web App (PWA): Traini
 
 ## Versionsstand
 
-**Entwicklungsstand 1.4-dev03** mit Inhaltslinks in den Tagesdetails, geplanten Meilensteinen im Fortschritt und größeren Touchflächen in schmalen Wochenansichten. Der KI-Prompt bleibt auf Stand 2.6. Eine Prüfung liefert eine Empfehlung in Textform. Für neue oder ausdrücklich gewünschte Planänderungen gelten die [Importvorgaben](docs/JSON-FORMAT.md). Die Schutzmaßnahmen aus dev01 bleiben erhalten. Die veröffentlichte Version ist 1.3. Details stehen im [Changelog](docs/CHANGELOG.md). Für weitere Stände gelten die [Versionsregeln](AGENTS.md#branch--und-versionskonvention) und die [Branchfolge](docs/ZUSAMMENARBEIT.md).
+**Entwicklungsstand 1.4-dev04** mit Gewichtsnachträgen für vergangene Wiegetage. Die Tagesdetails öffnen die Erfassung direkt am ausgewählten Datum. Der KI-Prompt bleibt auf Stand 2.6. Eine Prüfung liefert eine Empfehlung in Textform. Für neue oder ausdrücklich gewünschte Planänderungen gelten die [Importvorgaben](docs/JSON-FORMAT.md). Die Schutzmaßnahmen aus dev01 bleiben erhalten. Die veröffentlichte Version ist 1.3. Details stehen im [Changelog](docs/CHANGELOG.md). Für weitere Stände gelten die [Versionsregeln](AGENTS.md#branch--und-versionskonvention) und die [Branchfolge](docs/ZUSAMMENARBEIT.md).
 
 ## Version 1.3
 

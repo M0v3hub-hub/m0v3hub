@@ -159,6 +159,55 @@ def check_plan_integrity(browser):
     ok("Wiederherstellung nach Wiederverwendung erhält beide Pläne", page.locator(".plan-library-card").count() == 2)
     context.close()
 
+def check_weight_backfill(browser, width=390, theme="dark"):
+    with browser.new_context(viewport={"width": width, "height": 844}, color_scheme=theme) as context:
+        page = context.new_page()
+        page.goto(BASE + "#/einstellungen")
+        page.locator(f"[data-p=day][data-id=weight][data-d='{iso_wd}']").click()
+        page.locator(f"[data-p=day][data-id=weight][data-d='{iso_wd}'][aria-pressed=true]").wait_for()
+
+        past = (today - datetime.timedelta(days=7)).isoformat()
+        page.get_by_role("link", name="Pläne", exact=True).click()
+        page.get_by_role("button", name="Vorherige Woche").click()
+        page.locator(f'.plan-day[data-date="{past}"]').click()
+        page.locator(f'.day-details-link[href="#/tag?date={past}&from=plaene"]').click()
+        form = page.locator(f'.habit form[data-h-form=weight][data-date="{past}"]')
+        form.locator("[name=kg]").fill("82.5")
+        ok("Offener Wiegetag erscheint im Tagesfortschritt", page.locator(".day-progress progress").get_attribute("value") == "0")
+        for invalid in ("2025-02-30", (today + datetime.timedelta(days=7)).isoformat()):
+            form.evaluate("(el, date) => { el.dataset.date = date; el.requestSubmit(); }", invalid)
+            page.get_by_role("status").filter(has_text="Bitte einen gültigen Wiegetag").wait_for()
+            form = page.locator(".habit form[data-h-form=weight]")
+        form.evaluate("(el, date) => { el.dataset.date = date; el.requestSubmit(); }", past)
+        done = page.locator(".habit").filter(has_text="Gewicht erfassen")
+        done.get_by_text("Gewicht · Erledigt").wait_for()
+        ok("Nachtrag erledigt den ausgewählten Wiegetag", page.locator(".day-progress progress").get_attribute("value") == "1")
+        page.reload()
+        done.get_by_text("Gewicht · Erledigt").wait_for()
+        ok("Erledigung bleibt nach Neuladen erhalten", done.locator("form").count() == 0)
+        records = page.evaluate("""() => new Promise(resolve => {
+            const r = indexedDB.open('movehub');
+            r.onsuccess = () => {
+                const q = r.result.transaction('weights').objectStore('weights').getAll();
+                q.onsuccess = () => resolve(q.result);
+            };
+        })""")
+        ok("Ein Messwert am ausgewählten Datum ohne erfundene Uhrzeit",
+           len(records) == 1 and records[0]["date"] == past and records[0]["weightKg"] == 82.5 and records[0]["time"] is None)
+
+        for offset in (-6, 7):
+            date = (today + datetime.timedelta(days=offset)).isoformat()
+            page.goto(BASE + "#/tag?date=" + date + "&from=plaene")
+            page.get_by_role("heading", name="Gewohnheiten").wait_for()
+            ok(f"Kein Eingabefeld für Tag mit Abstand {offset}", page.locator("form[data-h-form=weight]").count() == 0)
+        page.goto(BASE + "#/tag")
+        current = page.locator(".habit form[data-h-form=weight]")
+        current.locator("[name=kg]").fill("83")
+        current.get_by_role("button", name="Gewicht speichern").click()
+        page.get_by_role("heading", name="✓ Gewicht eingetragen").wait_for()
+        ok("Heutige Gewichtseingabe bleibt möglich", page.get_by_text("Heute zuletzt: 83 kg").count() == 1)
+
+
 atexit.register(save_diagnostics)
 with sync_playwright() as p:
     b = p.chromium.launch(); ctx = b.new_context(viewport={"width": 390, "height": 844}, accept_downloads=True); ctx.tracing.start(screenshots=True, snapshots=True, sources=True); pg = ctx.new_page()
@@ -425,6 +474,7 @@ with sync_playwright() as p:
     q.set_input_files("#file", badp); until(q, "() => document.querySelector('#toast').textContent.includes('fehlerhaft')"); q.locator("#nav a", has_text="Fortschritt").click(); q.wait_for_timeout(300)
     ok("Sicherung mit fehlerhaftem Plan wird abgelehnt, bestehende Daten bleiben", "99 kg" in q.inner_text("main"))
     check_plan_integrity(b)
+    check_weight_backfill(b)
     if not all(r[1] for r in res):
         pg.screenshot(path=os.path.join(tmp, "failure.png"), full_page=True)
     ctx.tracing.stop(path=os.path.join(tmp, "playwright-trace.zip")); trace_saved = True

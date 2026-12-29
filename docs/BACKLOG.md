@@ -1,6 +1,6 @@
 # MoveHub – Backlog (Quelle der Wahrheit für Offenes)
 
-Abgleich mit 1.4-dev03 auf Basis von 1.3. Umsetzungsstand, automatisierte Prüfungen und Abnahme auf realen Geräten getrennt betrachten. Siehe [Testprotokoll](TESTPROTOKOLL.md) und [Entscheidungen](ENTSCHEIDUNGEN.md).
+Abgleich mit 1.4-dev04 auf Basis von 1.3. Umsetzungsstand, automatisierte Prüfungen und Abnahme auf realen Geräten getrennt betrachten. Siehe [Testprotokoll](TESTPROTOKOLL.md) und [Entscheidungen](ENTSCHEIDUNGEN.md).
 
 ## Qualitätsrunde 1.4
 
@@ -8,6 +8,7 @@ Abgleich mit 1.4-dev03 auf Basis von 1.3. Umsetzungsstand, automatisierte Prüfu
 - **Alte fehlerhafte Kopien** benötigen eine Einzelfallprüfung. Die lokale Kopie kann eine Quell-ID tragen. In der Sicherung stehen nur Status und Plan. Ohne eindeutige Vorlage und ursprünglichen Planstart lassen sich die richtigen Abstände nicht sicher ermitteln. Eine Reparatur bestehender Daten erfordert gesonderte Freigabe. Die Sicherungsprüfung bleibt strikt.
 - **dev02** enthält den fachlichen Prompt 2.6 mit 14 Abschnitten. Neuerstellung, Überprüfung, Revision und Fortschrittsbewertung haben eigene Ausgabevorgaben. Der lokale Test mit einem synthetischen Musterplan ersetzt keine Abnahme einer realen ChatGPT-Antwort.
 - **dev03** ergänzt direkte Inhaltslinks in den Tagesdetails, geplante Meilensteine neben belegten Trainingserfolgen und mindestens 48 px breite Wochentage auf schmalen Bildschirmen. Die Zuordnung von Erfolgen zu frei formulierten Plankriterien wird nicht automatisch abgeleitet.
+- **dev04** ermöglicht Gewichtsnachträge aus den Tagesdetails für vergangene, aktuell konfigurierte Wiegetage.
 - **Offen** bleiben der manuelle Praxistest mit synthetischen Angaben in ChatGPT, die Browserprüfung der Entwicklungsstände und die Android-Abnahme einschließlich der App-Symbole.
 
 ## 1. Apps-Seite (Auftrag in `docs/LEITLINIE.md`, Abschnitt 7)

@@ -36,7 +36,7 @@
 - **Motivation** zeigt Ziele, abgeschlossene Pläne, Meilensteine und Zusammenhänge. Unter „Meilensteine“ siehst du die Vorgaben des aktiven Plans schon vor der ersten Einheit als „Geplant“, jeweils mit Kriterium und gegebenenfalls Phase. „Erreicht“ kennzeichnet belegte Trainingserfolge wie die erste abgeschlossene Einheit. Frei formulierte Kriterien beurteilst du selbst. Sie bleiben als Planvorgaben sichtbar.
 
 **Einstellungen:** Profil, Alltagsroutine (optional, eingeklappt), Gewohnheiten, Datensicherung, Sicherungserinnerung, Speicherschutz, Zurücksetzen.
-- *Wiegetage:* Bei „Gewicht erfassen“ tippst du die Wochentage an (Mo bis So). Beliebig viele, jederzeit änderbar, „Alle Tage abwählen“ möglich.
+- *Wiegetage:* Bei „Gewicht erfassen“ tippst du die Wochentage an (Mo bis So). Beliebig viele, jederzeit änderbar, „Alle Tage abwählen“ möglich. Einen fehlenden Wert kannst du über „Pläne“ → Datum wählen → „Tagesdetails öffnen“ → „Gewicht nachtragen“ nachtragen. MoveHub verwendet den ausgewählten Tag und die aktuell eingestellten Wiegetage. Die Uhrzeit bleibt beim Nachtrag leer.
 - *Gewohnheiten:* mit dem Schalter „Aktiv/Aus“ ein- oder ausschalten, unter „Bearbeiten“ Rhythmus, Erinnerungszeit und App anpassen. Eigene Gewohnheiten und Vorlagen lassen sich hinzufügen. Die Erinnerungszeit wird nur angezeigt, es gibt keine Handy-Benachrichtigung.
 - *Alltagsroutine:* Pro Wochentag optional Arbeitszeiten, Termine und Trainingsfenster. Ohne Angaben funktioniert alles weiter. Die Angaben gehen in den ChatGPT-Bericht.
 - *Darstellung* am Ende des Einstellungsformulars auf System, Hell oder Dunkel setzen.
