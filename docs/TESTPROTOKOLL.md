@@ -521,3 +521,62 @@ Geprüfte Anwendungsbasis `e0c5883`, Arbeitsbranch `agent/docs-entwicklungsregel
 - `PLAYWRIGHT_BROWSERS_PATH=/tmp/movehub-browser node tools/check.mjs --e2e` bestand lokal mit System-Chromium. Logik, Modulgrenzen, Konsistenz, Escaping und Browserabläufe waren erfolgreich. Der Browserpfad war eine lokale Testeinrichtung.
 - Manueller Quellcodeabgleich zu IndexedDB, Planbereinigung, Feedbackexport und Wiederherstellung sowie den Auslösern von GitHub Actions. Keine Tests mit echten Nutzerdaten.
 - Kein CI-Ergebnis für diesen Dokumentationsstand. Der Branch-Push allein startet den Testworkflow nicht. Android-Gerät, Installation, Offline-Update und produktive Bereitstellung wurden nicht geprüft.
+
+## 1.3-dev01 – Versionswechsel
+
+- Ausgangspunkt war `main` bei `b1267df`. Die produktive Versionsdatei lieferte `1.2.7`.
+- `node tools/check.mjs --e2e` bestand lokal mit System-Chromium über PLAYWRIGHT_BROWSERS_PATH. Logik, Modulgrenzen, Konsistenz, Escaping und Browserabläufe einschließlich sichtbarer App-Version waren erfolgreich.
+- Übergänge in einer isolierten Git-Testkopie mit dem echten Werkzeug geprüft. Von `1.3-dev01` über `1.3-dev02` und `1.3` nach `1.4-dev01` erfolgreich. Schreiben auf `main` scheiterte erwartungsgemäß ohne Versionsänderung. Keine dieser Folgeversionen wurde auf GitHub angelegt.
+- Keine CI-Ausführung für diesen Stand nachgewiesen. Kein Test auf einem Android-Gerät, kein produktiver Update-Test und kein Release-Tag. Freigabe und tatsächliche Abstammung sind weiterhin vor jedem Release zu prüfen.
+
+## 1.3-dev02 – Wochen- und Tagesplanung
+
+Chromium mit synthetischen Daten. Der erste Lauf meldete zwei Fehler. Die Leeransicht nach dem Zurücksetzen bekam die erwartete Beschriftung zurück. Beim Löschen von Feedback wartet der Test nun auf das Entfernen des Eintrags aus dem DOM. Ein zusätzlicher Test bei 360 Pixeln zeigte einen Überlauf der Wochensteuerung. Nach dem Umbruch bestanden der Rückweg aus den Tagesdetails, die gemeinsame Ernährungsabhakung, die Breitenprüfung und die Ablehnung eines ungültigen Kalenderdatums. Android-Gerät und produktives Update sind offen.
+
+Der Wiederholungslauf mit `node tools/check.mjs --e2e` bestand in allen fünf Prüfbereichen einschließlich der Browser-Regressionen. Die abschließenden lokalen Basisprüfungen bestanden ebenfalls.
+
+## 1.3-dev03 – Pläne und Tagesdetails
+
+Die Basisprüfungen für Logik, Modulgrenzen, Konsistenz und Escaping bestanden. Der erste Browserlauf zeigte eine fehlende Indexübergabe beim Rendern der Woche. Nach der Korrektur funktionierten sieben Wochentage ohne horizontalen Überlauf, Tagesfortschritt und Rücknavigation im Chromium bei 360 Pixeln im Hellmodus und 1280 Pixeln im Dunkelmodus. Die Prüfung auf einem echten Android-Gerät bleibt offen.
+
+Der vollständige Browser-Regressionstest wurde auf Wunsch abgebrochen.
+
+## 1.3-dev04 – Import und KI-Prompt
+
+`node tools/check.mjs` bestand in den Bereichen Logik, Modulgrenzen, Konsistenz und Escaping. Geprüft wurden auch Altplan, optionale Erweiterungen, ungültige Referenz und Kalenderdatum, Erhalt der Tageshistorie sowie direkte JSON-Ausgabe und Textempfehlung bei der Überprüfung. Der vollständige Browsertest und die Geräteabnahme bleiben offen.
+
+## 1.3-dev05 – Planinhalte und Aufgaben
+
+`node tools/check.mjs` bestand in allen vier Bereichen. Eine gezielte Chromium-Prüfung mit synthetischem, über die Oberfläche importiertem Plan bestand bei 360 Pixeln im Hellmodus und 1280 Pixeln im Dunkelmodus. Geprüft wurden eingeklappter Plan, Strategie, Ernährungsroutine, Impuls, Fortschrittszählung, Speichern über Neuladen, Tageszusammenfassung, Überprüfungsprompt und horizontale Breite. Projektweite Browserregression und reales Android-Gerät bleiben offen.
+
+## 1.3-dev06 – Planzeitraum und Sicherung
+
+`node tools/check.mjs` bestand in allen vier Bereichen. Mit dem JSON-Schema-Validator wurden herkömmliche Trainingsprotokolle, erledigte Planungsaufgaben und ungültige Einträge geprüft. Chromium bei 360 Pixeln im Hellmodus exportierte einen Plan mit erledigter Aufgabe und stellte ihn über den Dateiauswahldialog in einem frischen Browserkontext wieder her. Der Status war vorhanden und ließ sich zurücknehmen. Vollständige Browserregression und reales Android-Gerät bleiben offen.
+
+## 1.3-dev07 – Doppelte Routinen
+
+`node tools/check.mjs` bestand in allen vier Bereichen. Der gezielte Chromium-Test blockierte eine zusätzliche Ernährungsdokumentation am fälligen Tag und speicherte denselben Plan mit eigenständiger Ernährungsreflexion. Die Logiktests decken auch Wiegetage, erledigte Routinen und Tage ohne passende Routine ab. Projektweite Browserregression und Geräteabnahme bleiben offen.
+
+## 1.3-dev08 – KI-Planungsauftrag 2.4
+
+`node tools/check.mjs` bestand in den Bereichen Logik, Modulgrenzen, Konsistenz und Escaping. Die Prompt-Tests prüfen die drei Planungsebenen, Ersatzaktivitäten, Phasenwechsel und App-Auswahl sowie den bestehenden direkten JSON-Ablauf und die manuelle Planüberprüfung. Die erwartete Prompt-Version im Browsertest wurde angepasst. Die vollständige Browserregression, die Android-Abnahme und ein Live-Test mit einer KI-Antwort wurden nicht durchgeführt.
+
+## 1.3-dev09 – App-Katalog im KI-Bericht
+
+`node tools/check.mjs` bestand in allen vier Bereichen. In Chromium wurden vier synthetische Apps über die Apps-Seite mit Status „Manuell zugeordnet“ gespeichert. Die Berichtsvorschau enthielt alle vier Namen und IDs, obwohl „Verwendete Fitness-Apps“ leer war. Die im Profil eingetragenen Trainingsmittel waren enthalten. Das Abwählen des App-Katalogs entfernte dessen Einträge aus der Vorschau. Die vollständige Browserregression und Geräteabnahme bleiben offen.
+
+## 1.3-dev10 – Audioangebote im KI-Prompt
+
+`node tools/check.mjs` bestand in allen vier Bereichen. Die Prompt-Tests prüfen verifizierten Inhalt mit direktem Link, das Weglassen ohne Mehrwert, die Abgrenzung zu vorhandenen Audioangeboten und die vorhandenen JSON-Felder. Eine Live-Antwort und der vollständige Browserlauf wurden nicht geprüft.
+
+## 1.3-dev11 – Tageskarte und Trainingsplan
+
+`node tools/check.mjs` bestand in allen vier Bereichen. Chromium bei 360 Pixeln im Hellmodus und 1280 Pixeln im Dunkelmodus bestätigte die geschlossene Kurzinfo, Öffnen per Tastatur, Schließen per Klick, erhaltene Phasen, entfernte Wochenblöcke und weiterhin erreichbare Ziele in den Tagesdetails. Die vollständige Browserregression und Android-Abnahme wurden nicht durchgeführt.
+
+## 1.3-dev12 – App-Einstiege in der Tageskarte
+
+`node tools/check.mjs` bestand in allen vier Bereichen. Chromium bei 360 Pixeln im Hellmodus und 1280 Pixeln im Dunkelmodus bestätigte verborgene Links im geschlossenen Zustand, FDDB und Spotify nach dem Öffnen, keinen Link ohne App und unveränderten Fortschritt nach einem Klick. Der neue Tab wurde mit einer synthetischen Antwort geprüft. Das Öffnen einer installierten Android-App wurde nicht getestet.
+
+## 1.3-dev13 – Reihenfolge der Tagesdetails
+
+`node tools/check.mjs` bestand in allen vier Bereichen. Die gezielte Chromium-Prüfung bestätigte bei 360 Pixeln im Hellmodus und 1280 Pixeln im Dunkelmodus, dass heute Training vor Ernährungsroutine und Motivationsaufgabe steht. Am ausgewählten Folgetag stand das Training ebenfalls vor den Routinen. Die vollständige Browserregression bleibt offen.

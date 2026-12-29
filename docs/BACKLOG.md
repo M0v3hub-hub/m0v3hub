@@ -80,3 +80,7 @@ Abgleich mit Version 1.2.7. Umsetzungsstand, automatisierte Prüfungen und Abnah
 | P1 | Persönlichen Trainingsbereich umsetzen: aktiver Plan im Fokus, kompakte Wochenübersicht, Tagesdetails, getrennte Kalender-/Planwoche, Statusrückmeldung, App-Einstiege, Planstatus und nachvollziehbare Revisionen | **umgesetzt im Modul `plans`** (`training.js`, `plans.css`); Browser-Abnahme bleibt offen, da Chromium in der aktuellen Arbeitsumgebung nicht installiert ist |
 | P2 | Mobile-/Desktop-Abnahme und Light-/Dark-Mode auf echtem Android-Gerät | **offen – Eigentümer-Abnahme** |
 | P3 | Original-App-Logos auf Apps-Seite ergänzen | **wartet auf Logo-Dateien des Eigentümers**; keine Änderungen an Apps in diesem Arbeitsschritt |
+
+## Entwicklung 1.3-dev02
+
+Gemeinsame Wochenplanung und datumsbezogene Tagesdetails umgesetzt. KI-generierte Motivationsaufgaben und das separate UI/UX-Konzept folgen in späteren Aufträgen.

@@ -2,7 +2,7 @@
 
 ## Die fünf Bereiche der Navigation
 
-**Übersicht (Startseite):** Oben vier Kacheln (Trainingspläne, Apps, Fortschritt, Einstellungen), darunter die Statuskarte mit dem Wichtigsten für jetzt, dann „Dein Tag“ mit kompakten Aufgaben (Haken zum Erledigen, Gewicht und Tennis über kleine Dialoge) und „Deine Entwicklung“. Für Ablauf einer Einheit, Rückmeldung und Vorschläge tippst du auf „Ansehen“ oder „Heute im Detail“.
+**Übersicht (Startseite):** Oben vier Kacheln (Pläne, Apps, Fortschritt, Einstellungen), darunter die Statuskarte mit dem Wichtigsten für jetzt, dann „Dein Tag“ mit kompakten Aufgaben (Haken zum Erledigen, Gewicht und Tennis über kleine Dialoge) und „Deine Entwicklung“. Für Ablauf einer Einheit, Rückmeldung und Vorschläge tippst du auf „Ansehen“ oder „Heute im Detail“.
 
 **Heute im Detail:** Zwei getrennte Bereiche.
 - *Gewohnheiten:* Aufgaben, die unabhängig vom Plan gelten, z. B. „Ernährung dokumentieren“ (mit Link zu FDDB, du bestätigst selbst). Am Wiegetag erscheint „Heute ist dein Wiegetag – Gewicht eintragen.“ Gewicht kannst du jederzeit über „Gewicht manuell eintragen“ erfassen, auch an anderen Tagen. Mehrere Einträge pro Tag sind möglich.
@@ -15,9 +15,9 @@
 - Gewicht eintragen und „Ernährung heute dokumentiert“ abhaken.
 
 **Pläne:**
-- Der aktive Trainingsplan steht oben mit Status, Planwoche, Laufzeit und Fortschritt.
+- Tippe auf den Namen des aktiven Trainingsplans für Beschreibung, Fortschritt, Phasen und Verwaltung. Beim Einstieg ist der Abschnitt geschlossen.
 - Die Wochenübersicht zeigt sieben Tage. Mit den Pfeilen wechselst du die Kalenderwoche; „Heute“ springt zurück. Kalenderwoche und Planwoche werden getrennt angezeigt.
-- Tippe einen Tag an, um darunter die geplanten Einheiten, App-Einstiege und Rückmeldungen zu sehen. Ruhetage werden ausdrücklich als solche angezeigt.
+- Wähle einen Tag. Die Karte darunter zeigt seine Aufgaben und den Tagesfortschritt. „Tagesdetails öffnen“ führt zur Durchführung. Die Punkte in der Woche stehen für vorhandene Aufgabenbereiche. Offene optionale Trainings gehen erst nach bestätigter Durchführung in den Tagesfortschritt ein. Auch ohne Trainingsplan zeigt die Woche fällige Gewohnheiten, Ernährungsdokumentation und Wiegetage. Heute kannst du Gewohnheiten abhaken oder eine Messung erfassen. Der App-Link öffnet die konfigurierte App. An anderen Tagen siehst du die Vorschau oder dokumentierte Gewohnheiten. Trainingsrückmeldungen sind dem ausgewählten Tag zugeordnet.
 - Einheiten lassen sich als erledigt oder ausgefallen markieren und auf einen späteren Tag verschieben. Ein App-Aufruf gilt nicht automatisch als erledigt.
 - Unter „Plan verwalten“ kannst du den aktiven Plan bearbeiten, pausieren, abschließen, abbrechen oder exportieren.
 - Weitere Pläne haben eigene Status (Entwurf, geplant, aktiv, pausiert, abgeschlossen, abgebrochen, archiviert). Es kann immer nur einen aktiven Plan geben.
@@ -68,3 +68,15 @@ ChatGPT sieht nur den Bericht, den du einfügst. MoveHub kann deinen ChatGPT-Ver
 ## Sicherheit
 
 MoveHub gibt keine medizinische Einschätzung ab und erkennt keine Beschwerden. Bei Brustschmerz, Schwindel, ungewöhnlicher Atemnot oder plötzlichem stechendem Schmerz das Training abbrechen und ärztliche Hilfe suchen.
+
+### Persönliche Plansteuerung
+
+Im aufgeklappten aktiven Plan stehen Gesamtziel, Strategie und vorhandene Phasenhinweise. Die Tagesdetails zeigen Ziele, Durchführung, App-Angebote und optionale Begleitung bei der jeweiligen Aufgabe. Eigenständige Aufgaben lassen sich ab ihrem vorgesehenen Tag erledigen und zurücknehmen. Tipps, Begleitungen und Strategiehinweise zählen nicht als Aufgaben. Vorhandene Ernährungsroutinen können einen Hinweis auf die aktuelle Phasenstrategie anzeigen.
+
+„Aktuellen Plan überprüfen“ öffnet auf der ChatGPT-Unterseite denselben manuellen Ablauf aus Vorschau, Kopieren und gegebenenfalls Import. Geplante Meilensteine stehen mit ihrem Kriterium im aktiven Plan. Nachweisbare Trainingsmeilensteine erscheinen weiterhin im Fortschritt.
+
+Der Abschnitt „App-Katalog für Planung und Workout-Abgleich“ übernimmt die Apps aller vier Bereiche aus der Apps-Seite einschließlich Kennung und hinterlegtem Status. Er kann für einen Bericht abgewählt werden. Das Profilfeld „Verwendete Fitness-Apps“ wird dafür nicht benötigt. Trainingsmittel und Trainingsmöglichkeiten bleiben Teil der Stammdaten, wenn sie für den Bericht ausgewählt sind.
+
+In der Wochenplanung zeigt die Tageskarte zunächst Aufgabenname und Status. Tippe auf den Pfeil für die Kurzinfo. Ziele und ausführliche Durchführung findest du in den Tagesdetails. „Gesamten Trainingsplan ansehen“ zeigt die Phasen mit Zeitraum.
+
+Ist einer Aufgabe eine App mit gültigem Link zugeordnet, kannst du sie in der geöffneten Kurzinfo direkt öffnen. Dadurch ändert sich der Erledigungsstatus nicht.

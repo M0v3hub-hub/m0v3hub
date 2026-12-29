@@ -4,6 +4,12 @@ Persönlicher Fitness- und Gesundheits-Hub als Progressive Web App (PWA): Traini
 
 **Wichtig:** MoveHub unterstützt Training, ersetzt aber keine ärztliche Beratung.
 
+## Versionsstand
+
+Entwicklung auf diesem Branch **1.3-dev13**, zuletzt veröffentlicht **1.2.7**. Für den nächsten Stand gelten die [Versionsregeln](AGENTS.md#branch--und-versionskonvention) und die [Branchfolge](docs/ZUSAMMENARBEIT.md).
+
+Die Wochenplanung verbindet Training, Wiegetage und Gewohnheiten. Beide Einstiege öffnen dieselben Tagesaufgaben.
+
 ## Version 1.1
 
 Neu: Gewohnheiten (Ernährung, Wiegetage), Alltagsroutine, zentraler ChatGPT-Kontext in fünf Ebenen, sichere Datenmigration. Siehe `docs/AENDERUNGEN-1.1.md`.

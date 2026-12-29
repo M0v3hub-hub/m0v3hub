@@ -49,6 +49,271 @@ Die Dateien liegen bewusst in `docs/branding/`, außerhalb des von `tools/sync-s
 
 ---
 
+---
+
+# 1.3-dev13 – Gleiche Reihenfolge in Woche und Tagesdetails
+
+Die Tagesdetails zeigen Training zuerst, danach die bestehenden Routinen und dann die zusätzlichen Planaufgaben. So stimmt ihre Reihenfolge mit der Tageskarte der Woche überein.
+
+| Datei | Änderung und Zweck |
+|---|---|
+| `README.md` | Entwicklungsstand aktualisiert. |
+| `docs/CHANGELOG.md` | Umfang und Prüfung dokumentiert. |
+| `docs/TESTPROTOKOLL.md` | Basis- und Browserergebnisse festgehalten. |
+| `js/core/version.js` | Entwicklungsstand gesetzt. |
+| `js/modules/plans/training.js` | Reihenfolge in den Tagesdetails für heute und andere Daten angeglichen. |
+| `sw.js` | Cache mit der App-Version synchronisiert. |
+
+Basisprüfungen und gezielte Chromium-Tests sind bestanden. Die vollständige Browserregression bleibt offen.
+
+# 1.3-dev12 – Apps aus der Wochenübersicht öffnen
+
+In der aufgeklappten Kurzinfo öffnen vorhandene App-Links die zugeordnete Trainings-, Routine- oder Planungs-App. Aufgabenstatus und Tagesfortschritt bleiben beim Öffnen unverändert.
+
+| Datei | Änderung und Zweck |
+|---|---|
+| `README.md` | Entwicklungsstand aktualisiert. |
+| `css/plans.css` | App-Link mit ausreichender Touchfläche gestaltet. |
+| `docs/BEDIENUNG.md` | App-Einstieg in der Kurzinfo beschrieben. |
+| `docs/CHANGELOG.md` | Umfang und Prüfung dokumentiert. |
+| `docs/TESTPROTOKOLL.md` | Basis- und Browserergebnisse festgehalten. |
+| `js/core/version.js` | Entwicklungsstand gesetzt. |
+| `js/modules/plans/training.js` | Vorhandene App-Verknüpfungen in den Kurzinfos verwendet. |
+| `sw.js` | Cache mit der App-Version synchronisiert. |
+
+Basisprüfungen und gezielte Chromium-Tests sind bestanden. Ein Test mit installierten Android-Apps steht aus.
+
+# 1.3-dev11 – Tagesaufgaben kompakt aufklappen
+
+Aufgaben der ausgewählten Tageskarte bleiben standardmäßig geschlossen. Der Pfeil öffnet die Kurzinfo. Ziel und ausführliche Durchführung bleiben in den Tagesdetails. Der gesamte Trainingsplan zeigt die Phasen ohne einzelne Wochenblöcke.
+
+| Datei | Änderung und Zweck |
+|---|---|
+| `README.md` | Entwicklungsstand aktualisiert. |
+| `css/plans.css` | Aufklapppfeil, Status und Tastaturfokus gestaltet. |
+| `docs/BEDIENUNG.md` | Bedienung der Kurzinfo beschrieben. |
+| `docs/CHANGELOG.md` | Umfang und Prüfung dokumentiert. |
+| `docs/TESTPROTOKOLL.md` | Basis- und Browserergebnisse festgehalten. |
+| `js/core/version.js` | Entwicklungsstand gesetzt. |
+| `js/modules/plans/training.js` | Kurzinfos aufklappbar gemacht und Wochenblöcke entfernt. |
+| `sw.js` | Cache mit der App-Version synchronisiert. |
+
+Basisprüfungen und gezielte Chromium-Tests bestanden. Planimport und Tagesfortschritt bleiben erhalten.
+
+# 1.3-dev10 – Konkrete Audioangebote im KI-Prompt
+
+KI-Prompt 2.5 verlangt bei Audioangeboten einen verifizierten Inhalt mit exaktem Titel, App und direktem Inhaltslink. Ohne geeigneten und belegten Mehrwert entfällt der Vorschlag. Das JSON-Format bleibt erhalten. Der Inhaltslink steht im bestehenden Textfeld. Der App-Button nutzt wie bisher die Apps-Seite.
+
+| Datei | Änderung und Zweck |
+|---|---|
+| `README.md` | Entwicklungsstand aktualisiert. |
+| `docs/CHANGELOG.md` | Regeln und Änderungsliste dokumentiert. |
+| `docs/TESTPROTOKOLL.md` | Prüfungen und offene Abnahme festgehalten. |
+| `js/core/version.js` | Entwicklungsstand gesetzt. |
+| `js/modules/ai/domain/report.js` | Verifizierte Audioangebote und Weglassregeln im KI-Prompt festgelegt. |
+| `sw.js` | Cache-Version synchronisiert. |
+| `tests/e2e.py` | Erwartete Promptversion angepasst. |
+| `tests/run.mjs` | Muss- und Weglassregeln im generierten Prompt geprüft. |
+
+Alle Basisprüfungen bestanden. Eine Live-Antwort und die vollständige Browserregression bleiben offen.
+
+# 1.3-dev09 – App-Katalog eindeutig in den KI-Bericht übernehmen
+
+Der KI-Bericht weist Apps nach MoveHub-Bereichen mit Kennung und hinterlegtem Status aus. Der lokale Profilfreitext über verwendete Fitness-Apps bleibt gespeichert, dient aber nicht mehr als zweite Quelle für den App-Katalog. Trainingsmittel und weitere Profilangaben bleiben im wählbaren Bericht. Grundlage ist 1.3-dev08.
+
+| Datei | Änderung und Zweck |
+|---|---|
+| `README.md` | Entwicklungsstand aktualisiert. |
+| `docs/BEDIENUNG.md` | App-Quelle, Auswahl und Profilangaben erläutert. |
+| `docs/CHANGELOG.md` | Umfang und Prüfung beschrieben. |
+| `docs/TESTPROTOKOLL.md` | Basis- und Browserergebnisse dokumentiert. |
+| `js/core/version.js` | Entwicklungsstand gesetzt. |
+| `js/modules/ai/domain/report.js` | Vorhandenen App-Katalog gruppiert ausgeben und Profilfreitext aus der App-Auswahl entfernen. |
+| `sw.js` | Cache mit der App-Version synchronisiert. |
+| `tests/run.mjs` | App-IDs, manuelle Zuordnung und unabhängige Profildaten geprüft. |
+
+Basisprüfungen und gezielter Chromium-Test bestanden. Das Einstellungsfeld wurde beibehalten.
+
+# 1.3-dev08 – Fachliche Regeln für den KI-Planungsauftrag
+
+Der fachliche KI-Auftrag 2.4 unterscheidet Planungsebenen, beschreibbare Ersatzaktivitäten, Kriterien für Phasenwechsel und die Wahl einer geeigneten Umsetzung mit oder ohne App. Die Anpassungen liegen im bestehenden Regeltext. Importvertrag, Kalenderlogik und Darstellungen bleiben erhalten. Grundlage ist 1.3-dev07.
+
+| Datei | Änderung und Zweck |
+|---|---|
+| `README.md` | Aktuellen Entwicklungsstand ausgewiesen. |
+| `docs/CHANGELOG.md` | Umfang und Prüfung dokumentiert. |
+| `docs/TESTPROTOKOLL.md` | Geprüfte Prompt-Regeln und offene Abnahme festgehalten. |
+| `js/core/version.js` | Sichtbaren Entwicklungsstand gesetzt. |
+| `js/modules/ai/domain/report.js` | Freigegebene Regeln im Standardprompt ergänzt und Prompt-Version erhöht. |
+| `sw.js` | Cache mit der App-Version synchronisiert. |
+| `tests/e2e.py` | Versionsprüfung für den sichtbaren Prompt angepasst. |
+| `tests/run.mjs` | Freigegebene Regeln in generierten Prompts geprüft. |
+
+Alle Basisprüfungen bestanden. Vollständige Browserregression und Geräteabnahme bleiben offen.
+
+# 1.3-dev07 – Doppelte Routinen beim Planimport erkennen
+
+Der Import weist eindeutig benannte Kopien einer fälligen Ernährungs- oder Wiegeroutine bei Vorschau und Bestätigung ab. Dabei zählen aktuelle Namen und wenige feste Standardbezeichnungen. Ähnliche Freitextaufgaben bleiben zulässig. Grundlage ist 1.3-dev06.
+
+| Datei | Änderung und Zweck |
+|---|---|
+| `README.md` | Entwicklungsstand aktualisiert. |
+| `docs/CHANGELOG.md` | Umfang und Prüfung beschrieben. |
+| `docs/CODEMAP.md` | Export der Duplikatprüfung dokumentiert. |
+| `docs/TESTPROTOKOLL.md` | Basis- und Browserergebnisse dokumentiert. |
+| `js/core/version.js` | Entwicklungsstand gesetzt. |
+| `js/modules/plans/domain/validate.js` | Eindeutige Übereinstimmung mit fälligen Standardroutinen prüfen. |
+| `js/modules/plans/training.js` | Konflikte beim Prüfen und vor dem Speichern anzeigen. |
+| `sw.js` | Cache mit der App-Version synchronisiert. |
+| `tests/run.mjs` | Positive und negative Fälle der Duplikaterkennung geprüft. |
+
+Die Basisprüfungen und der gezielte Chromium-Importtest bestanden. Keine Migration und keine Änderung bestehender Routinen.
+
+# 1.3-dev06 – Planungsdaten absichern
+
+Der Import weist datierte Aufgaben und Impulse außerhalb des Plans ab. Das Sicherungsschema beschreibt erledigte Planungsaufgaben mit ihrer vorhandenen Aufgabenreferenz. Version des Sicherungsformats und Datenbankstruktur bleiben erhalten.
+
+| Datei | Änderung und Zweck |
+|---|---|
+| `README.md` | Entwicklungsstand aktualisiert. |
+| `docs/CHANGELOG.md` | Korrekturen und Prüfumfang dokumentiert. |
+| `docs/TESTPROTOKOLL.md` | Basisprüfungen, Sicherungsprüfung und Abnahmelücken erfasst. |
+| `js/core/version.js` | Sichtbaren Entwicklungsstand gesetzt. |
+| `js/modules/plans/domain/validate.js` | Termine auf den Planzeitraum begrenzt. |
+| `schema/movehub-backup.schema.json` | Planungsaufgaben und sportliche Protokolle im Export beschrieben. |
+| `sw.js` | Cache mit der App-Version synchronisiert. |
+| `tests/run.mjs` | Zu frühe Aufgaben und zu späte Impulse geprüft. |
+
+Basisprüfungen, gezielte Schemaprüfung und Chromium-Sicherungsrundlauf bestanden. Die vollständige Browserregression und die Geräteabnahme bleiben offen.
+
+# 1.3-dev05 – Intelligente Plansteuerung in Pläne und Tagesdetails
+
+Der aufgeklappte Plan zeigt Gesamtziel, Strategie und Phaseninformationen. Tagesdetails ergänzen Ziele, Durchführung und Begleitung. Eigenständige Aufgaben lassen sich ab dem vorgesehenen Tag bestätigen. Der bestehende Fortschrittsbereich bleibt für belegte Trainingsmeilensteine zuständig. Geplante Kriterien stehen im aktiven Plan.
+
+| Datei | Änderung und Zweck |
+|---|---|
+| `README.md` | Aktuellen Entwicklungsstand ausgewiesen. |
+| `css/plans.css` | Begleitung und Phasenhinweise mit vorhandenen Oberflächen gestaltet. |
+| `docs/BEDIENUNG.md` | Nutzerwege für Strategie, Aufgaben und Überprüfung beschrieben. |
+| `docs/CHANGELOG.md` | Dateiumfang und Prüfergebnisse festgehalten. |
+| `docs/JSON-FORMAT.md` | Speicherschlüssel und Abgrenzung zur Trainingsstatistik erläutert. |
+| `docs/TESTPROTOKOLL.md` | Gezielte Prüfungen und offene Abnahme dokumentiert. |
+| `js/core/version.js` | Sichtbare Version gesetzt. |
+| `js/home/home.js` | Gemeinsame Tagesansicht mit dem bestehenden Routinenrenderer verbunden. |
+| `js/modules/ai/chatgpt.js` | Zwei bewusst wählbare Einstiege ergänzt. |
+| `js/modules/ai/domain/report.js` | Dokumentierte Aufgabenerledigungen bei gewählter Protokollübertragung im Überprüfungsprompt berücksichtigt. |
+| `js/modules/plans/training.js` | Strategien und Tagesaufgaben dargestellt, Erledigungen gespeichert und von Trainingsauswertungen getrennt. |
+| `js/modules/settings/habits.js` | Phasenstrategie innerhalb der bestehenden Ernährungsaufgabe dargestellt. |
+| `js/modules/settings/settings.js` | Anzahl sportlicher Protokolle von allgemeinen Aufgaben getrennt. |
+| `sw.js` | App-Cache an die Version gebunden. |
+
+Basisprüfungen und gezielte Chromium-Prüfungen bestanden. Vollständige Browserregression und Geräteabnahme bleiben offen. Datenbankstruktur, Sicherungsformat und Navigation bleiben erhalten.
+
+# 1.3-dev04 – Intelligente Plansteuerung
+
+Der neue KI-Auftrag verbindet die vier Bereiche. Nach der Recherche kann ChatGPT direkt Plan-JSON liefern. „Aktuellen Plan überprüfen“ erlaubt eine reine Empfehlung zur Fortsetzung. Optionale Informationen bleiben im selben Plan. Der Import schützt die aufgelöste Historie beim Ersetzen. Basis ist 1.3-dev03 mit den Regeln des Dokumentationsbranches.
+
+| Datei | Änderung und Zweck |
+|---|---|
+| `README.md` | Aktuellen Entwicklungsstand ausgewiesen. |
+| `docs/CHANGELOG.md` | Änderungen und Prüfergebnis festgehalten. |
+| `docs/CODEMAP.md` | Codeübersicht mit den aktualisierten Exporten erzeugt. |
+| `docs/JSON-FORMAT.md` | Erweiterung und Schutz bisheriger Tage erklärt. |
+| `docs/TESTPROTOKOLL.md` | Ausgeführte Prüfungen dokumentiert. |
+| `js/core/version.js` | Anzeige auf dev04 gesetzt. |
+| `js/modules/ai/chatgpt.js` | Importhinweis für die reine Fortsetzung ergänzt. |
+| `js/modules/ai/domain/report.js` | Auftrag 2.3 mit bereichsübergreifender Planung und optionaler Überprüfung integriert. |
+| `js/modules/plans/domain/calendar.js` | Aufgelöste Tageshistorie vor Revision vergleichen. |
+| `js/modules/plans/domain/validate.js` | Optionale Planinformationen und Referenzen prüfen. |
+| `js/modules/plans/training.js` | Historienprüfung in Vorschau und Bestätigung anwenden. |
+| `schema/movehub-plan.schema.json` | Optionale persönliche Planung definiert. |
+| `sw.js` | PWA-Cache an die App-Version gekoppelt. |
+| `tests/e2e.py` | Erwartete Prompt-Version aktualisiert. |
+| `tests/run.mjs` | Planformat, Prompt und Revisionsschutz geprüft. |
+
+Die Basisprüfungen einschließlich der neuen Fachtests bestanden. Die neue Darstellung und Statusführung eigenständiger Aufgaben folgen im nächsten Stand. Vollständiger Browserlauf und Android-Abnahme stehen aus.
+
+# 1.3-dev03 – Kompakte Wochenplanung
+
+Die Woche zeigt Trainingsstatus und Bereichspunkte. Die ausgewählte Tageskarte und die Tagesdetails verwenden denselben Fortschritt. Der Plankopf zeigt eingeklappt den Plannamen. Trainingsschritte bleiben in ihrer Einheit und ihrer Reihenfolge.
+
+| Datei | Änderung und Zweck |
+|---|---|
+| `README.md` | Entwicklungsstand aktualisiert. |
+| `css/plans.css` | Kompakte Kalenderkarten, Aufgabenakzente und Fortschrittsanzeige gestaltet. |
+| `docs/BEDIENUNG.md` | Tagesauswahl, Fortschritt und Einstieg beschrieben. |
+| `docs/CHANGELOG.md` | Umfang des Entwicklungsstands dokumentiert. |
+| `docs/TESTPROTOKOLL.md` | Tests und offene Geräteabnahme dokumentiert. |
+| `js/core/version.js` | App-Version mit dem Release-Werkzeug gesetzt. |
+| `js/modules/plans/training.js` | Kalender, Tageskarte, Trainingsablauf und Wochenzusammenfassungen ergänzt. |
+| `sw.js` | Cache mit der App-Version synchronisiert. |
+| `tests/e2e.py` | Tagesauswahl, Einstieg, Rückkehr und Breite geprüft. |
+
+Der Stand basiert auf 1.3-dev02. Trainingsaktionen, Datenmodell und Auswertungen bleiben erhalten. Ergebnisse stehen im [Testprotokoll](TESTPROTOKOLL.md).
+
+## Ergänzung zur Entwicklungsdokumentation
+
+Die Arbeitsregeln begrenzen Analyse und Tests während der Entwicklung auf die Auswirkungen des Auftrags. Die vollständige Regression bleibt vor Release oder Merge nach main verpflichtend. Dieser Dokumentationszweig basiert auf 1.3-dev03. App-Version und Cache bleiben bei 1.3-dev03.
+
+| Datei | Änderung und Zweck |
+|---|---|
+| `AGENTS.md` | Kontext bedarfsgerecht laden, Entwicklungs- und Release-Modus festlegen und Wiederholungsschleifen begrenzen. |
+| `docs/UEBERGABEPROMPT.md` | Sechs auftragsspezifische Felder und Verweis auf die zentralen Regeln aufnehmen. |
+| `docs/ZUSAMMENARBEIT.md` | Prüfpflicht bei Übergaben ohne Git-Zugriff an den Release-Modus angleichen. |
+| `docs/CHANGELOG.md` | Umfang und Prüfung der Dokumentationsänderung festhalten. |
+
+Dokumentationsabgleich und Git-Diff geprüft. Die Änderung betrifft ausschließlich Markdown. App- und Browser-Tests wurden für diesen Auftrag ausgelassen.
+
+# 1.3-dev02 – Gemeinsame Wochenplanung
+
+Basis ist 1.3-dev01. Die Woche bündelt Training, Ernährungsdokumentation, Gewicht und konfigurierte Gewohnheiten. Der sportliche Fortschritt, die KI-Übergabe, Datenmodell und Sicherungsformat bleiben erhalten. Die Gewichtsmessung selbst bestätigt die Wiegeaufgabe. Der aktive Plan öffnet sich auf Wunsch. Frühere Solltermine von Gewohnheiten werden nicht rekonstruiert.
+
+| Datei | Änderung und Zweck |
+|---|---|
+| `README.md` | Einstieg und Entwicklungsstand aktualisiert. |
+| `css/plans.css` | Tageskarten, Klappkopf und mobile Wochensteuerung gestaltet. |
+| `docs/BACKLOG.md` | Lieferumfang und spätere KI-Motivation vermerkt. |
+| `docs/BEDIENUNG.md` | Zugänge und datumsbezogene Bedienung beschrieben. |
+| `docs/CHANGELOG.md` | Änderungen gegenüber dev01 dokumentiert. |
+| `docs/CODEMAP.md` | Verdrahtung und Tagesroute zugeordnet. |
+| `docs/ENTSCHEIDUNGEN.md` | Datenverantwortung und Schreibumfang festgehalten. |
+| `docs/TESTPROTOKOLL.md` | Browserprüfungen, Korrekturen und offene Gerätetests festgehalten. |
+| `docs/UEBERGABEPROMPT.md` | Einstieg für spätere Aufträge ergänzt. |
+| `js/app.js` | Lesende Gewohnheitsabfrage an Pläne übergeben. |
+| `js/core/version.js` | Sichtbare Version auf dev02 gesetzt. |
+| `js/home/home.js` | Startkachel, Trainingsstatus und Datumsnavigation angepasst. |
+| `js/modules/plans/training.js` | Gemeinsame Woche, klappbaren Trainingsplan und Tagesdetails bereitgestellt. |
+| `js/modules/settings/habits.js` | Gewohnheitsvorschau und datumsbezogene Erledigungen bereitgestellt. |
+| `sw.js` | App-Cache an den Entwicklungsstand gekoppelt. |
+| `tests/e2e.py` | Woche ohne Plan, Vorschau, Tastaturbedienung und bestehende Nutzerwege geprüft. |
+
+Lokale Prüfergebnisse stehen im [Testprotokoll](TESTPROTOKOLL.md). Die spätere KI-Motivationsplanung und die Abnahme auf einem Android-Gerät sind offen.
+
+# 1.3-dev01 – Branch- und Versionskonvention
+
+**Entwicklungsstand auf `movehub/v1.3-dev01`**, abgeleitet vom freigegebenen `main` bei `b1267df`. Die veröffentlichte App bleibt bei `1.2.7`. Nächste Zielversion ist `1.3`.
+
+Die App zeigt in den Einstellungen den Entwicklungsstand. Der Cache hat dieselbe Versionskennung. Das Werkzeug prüft Branch und Versionsfolge, damit abgeschlossene Stände eindeutig zugeordnet werden können. Trainingsfunktionen, Datenmodelle, Nutzerdaten, Import und KI bleiben unverändert.
+
+| Datei | Änderung und Grund |
+|---|---|
+| `AGENTS.md` | Alte Branchvorgaben durch verbindliche Nummerierung, Vorgängerregel, Freigaben und Tagpflicht ersetzen. |
+| `README.md` | Entwicklungsstand und Veröffentlichung unterscheidbar machen. |
+| `docs/BEREITSTELLUNG.md` | Release-PR und Tag auf dem freigegebenen Hauptbranch erklären, um dev-Versionen aus main herauszuhalten. |
+| `docs/CHANGELOG.md` | Erste Überleitung und tatsächlichen Dateiumfang dokumentieren. |
+| `docs/CODEMAP.md` | Generierte Beschreibung von Versionsdatei und Werkzeug aktualisieren. |
+| `docs/ENTSCHEIDUNGEN.md` | Entscheidung und historisches Ausgangsformat festhalten. |
+| `docs/TESTPROTOKOLL.md` | Lokale Tests und Grenzen der Prüfung nachweisen. |
+| `docs/UEBERGABEPROMPT.md` | Für Folgeaufträge die richtige Ausgangsbasis prüfen lassen. |
+| `docs/ZUSAMMENARBEIT.md` | Anlage und Abschluss fortlaufender Entwicklungsstände erläutern. |
+| `js/core/version.js` | App-Version für Anzeige und bestehende Exportmetadaten setzen. |
+| `sw.js` | Cache nach dem Entwicklungsstand benennen, um alte Assets zu trennen. |
+| `tests/consistency.mjs` | Version, Cache, Branch, Changelog und zulässige Übergänge prüfen. |
+| `tests/e2e.py` | Die sichtbare Version in den Einstellungen kontrollieren. |
+| `tools/release.mjs` | Entwicklungs- und Releaseformate zulassen und ungültige Wechsel vor dem Schreiben abweisen. |
+
+Alle fünf lokalen Prüfbereiche und die isolierte Versionsfolge bestanden. Kein CI- oder Android-Nachweis. Abstammung, Freigaben und Tags müssen zusätzlich verifiziert werden. Keine Architekturänderung und keine Veröffentlichung. Details im [Testprotokoll](TESTPROTOKOLL.md).
+
 # Dokumentationspflege zu 1.2.7 – ohne Versionswechsel
 
 Die Anleitung erklärt, wie Feedback vor einem Gerätewechsel separat exportiert wird und welche älteren Planfelder entfallen. Die Übergabe enthält keinen früheren Entwicklungsauftrag mehr. Es gibt keine neuen oder geänderten App-Funktionen. Architektur, Daten, Version und Cache bleiben unverändert.
