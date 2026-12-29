@@ -1,3 +1,11 @@
+# Branding-Assets – Light-Installationsicons (29.12.2026)
+
+- Fünf Light-PNG-Dateien aus dem bestehenden Brand Kit 1.0 unverändert übernommen. ZIP-Integrität, Bytegleichheit, Bildgrößen und Opazität: bestanden.
+- `node tools/codemap.mjs --check`, `node tools/sync-sw.mjs --check`, `node tools/check.mjs`: bestanden.
+- Keine App-/UI-Änderung; Browser-E2E und Android-Gerätetest folgen bei Integration. Kein PR oder Release; kein automatischer CI-Lauf für diesen Branch erwartet.
+
+---
+
 # Branding-Assets – 29.12.2026 (Vorbereitung, kein Release)
 
 - Basis: `main`, Commit `b1267df734ab3f278b1ecceb280c7dd9c8c3c423`; für die Prüfungen benötigte Dateien über den GitHub-Connector abgerufen und gegen ihre Git-Blob-SHAs geprüft (82 Dateien).

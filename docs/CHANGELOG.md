@@ -1,3 +1,19 @@
+# Branding-Assets – Ergänzung Light-Installationsicons (29.12.2026)
+
+Eigentümerentscheidung: Standard-App-Icon ist **Light**, unabhängig vom App-Theme. Die Dark-Icons bleiben als alternative Assets verfügbar; die frühere Empfehlung zugunsten Dark ist damit überholt. Die fünf Light-Assets werden zur späteren Integration unter `docs/branding/app-icons/` bereitgestellt. Keine Softwareintegration, kein Versionswechsel, kein Merge, kein Release.
+
+| Datei | Änderung und Grund |
+|---|---|
+| `docs/branding/app-icons/movehub-app-light-any-192.png` | Unveränderte Light-Produktionsdatei aus Brand Kit 1.0 für den Installationsicon-Satz. |
+| `docs/branding/app-icons/movehub-app-light-any-512.png` | Unveränderte Light-Produktionsdatei aus Brand Kit 1.0 für den Installationsicon-Satz. |
+| `docs/branding/app-icons/movehub-app-light-maskable-192.png` | Unveränderte Light-Produktionsdatei aus Brand Kit 1.0 für den Installationsicon-Satz. |
+| `docs/branding/app-icons/movehub-app-light-maskable-512.png` | Unveränderte Light-Produktionsdatei aus Brand Kit 1.0 für den Installationsicon-Satz. |
+| `docs/branding/app-icons/movehub-apple-touch-light-180.png` | Unveränderte Light-Produktionsdatei aus Brand Kit 1.0 für den Installationsicon-Satz. |
+| `docs/CHANGELOG.md` | Eigentümerentscheidung und Asset-Umfang dokumentiert. |
+| `docs/TESTPROTOKOLL.md` | Prüfung der ergänzten Dateien dokumentiert. |
+
+--- 
+
 # Branding-Assets – 29.12.2026 (Vorbereitung, kein Release)
 
 **Zweck:** 20 ausgewählte Produktionsassets aus MoveHub Brand Kit 1.0 für die anschließende Branding-Integration bereitstellen. Keine neuen oder geänderten App-Funktionen; bestehende Icons, Layout, Design-Tokens, Datenmodell, Architektur, Version und Cache bleiben unverändert.
