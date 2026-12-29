@@ -1,3 +1,38 @@
+# Branding-Assets – 29.12.2026 (Vorbereitung, kein Release)
+
+**Zweck:** 20 ausgewählte Produktionsassets aus MoveHub Brand Kit 1.0 für die anschließende Branding-Integration bereitstellen. Keine neuen oder geänderten App-Funktionen; bestehende Icons, Layout, Design-Tokens, Datenmodell, Architektur, Version und Cache bleiben unverändert.
+
+Die Dateien liegen bewusst in `docs/branding/`, außerhalb des von `tools/sync-sw.mjs` erfassten Laufzeitordners `icons/`. Bei der späteren Integration sind die benötigten Dateien in die produktive Asset-Struktur zu verschieben und HTML, Manifest und Service Worker gezielt anzupassen. Der Standard-Installationsicon-Satz ist die Dark-Variante aus dem vorherigen Branding-Auftrag; Favicons sind Simple Standard. Die bereitgestellten SVGs sind die bereits vorhandenen nachgezeichneten Brand-Kit-Produktionsversionen, keine hier neu erstellten Grafiken.
+
+| Datei | Änderung und Grund |
+|---|---|
+| `docs/branding/logos/movehub-light.svg` | Unveränderte Produktionsdatei aus Brand Kit 1.0 (`01_Logos/SVG/movehub-light.svg`); zur späteren Integration bereitgestellt. |
+| `docs/branding/logos/movehub-dark.svg` | Unveränderte Produktionsdatei aus Brand Kit 1.0 (`01_Logos/SVG/movehub-dark.svg`); zur späteren Integration bereitgestellt. |
+| `docs/branding/logos/movehub-simple-standard.svg` | Unveränderte Produktionsdatei aus Brand Kit 1.0 (`01_Logos/SVG/movehub-simple-standard.svg`); zur späteren Integration bereitgestellt. |
+| `docs/branding/logos/movehub-simple-multicolor.svg` | Unveränderte Produktionsdatei aus Brand Kit 1.0 (`01_Logos/SVG/movehub-simple-multicolor.svg`); zur späteren Integration bereitgestellt. |
+| `docs/branding/lockups/movehub-light-horizontal-wordmark.svg` | Unveränderte Produktionsdatei aus Brand Kit 1.0 (`02_Lockups/SVG/movehub-light-horizontal-wordmark.svg`); zur späteren Integration bereitgestellt. |
+| `docs/branding/lockups/movehub-light-horizontal-slogan.svg` | Unveränderte Produktionsdatei aus Brand Kit 1.0 (`02_Lockups/SVG/movehub-light-horizontal-slogan.svg`); zur späteren Integration bereitgestellt. |
+| `docs/branding/lockups/movehub-light-horizontal-full.svg` | Unveränderte Produktionsdatei aus Brand Kit 1.0 (`02_Lockups/SVG/movehub-light-horizontal-full.svg`); zur späteren Integration bereitgestellt. |
+| `docs/branding/lockups/movehub-light-stacked-full.svg` | Unveränderte Produktionsdatei aus Brand Kit 1.0 (`02_Lockups/SVG/movehub-light-stacked-full.svg`); zur späteren Integration bereitgestellt. |
+| `docs/branding/lockups/movehub-dark-horizontal-wordmark.svg` | Unveränderte Produktionsdatei aus Brand Kit 1.0 (`02_Lockups/SVG/movehub-dark-horizontal-wordmark.svg`); zur späteren Integration bereitgestellt. |
+| `docs/branding/lockups/movehub-dark-horizontal-slogan.svg` | Unveränderte Produktionsdatei aus Brand Kit 1.0 (`02_Lockups/SVG/movehub-dark-horizontal-slogan.svg`); zur späteren Integration bereitgestellt. |
+| `docs/branding/lockups/movehub-dark-horizontal-full.svg` | Unveränderte Produktionsdatei aus Brand Kit 1.0 (`02_Lockups/SVG/movehub-dark-horizontal-full.svg`); zur späteren Integration bereitgestellt. |
+| `docs/branding/lockups/movehub-dark-stacked-full.svg` | Unveränderte Produktionsdatei aus Brand Kit 1.0 (`02_Lockups/SVG/movehub-dark-stacked-full.svg`); zur späteren Integration bereitgestellt. |
+| `docs/branding/app-icons/movehub-app-dark-any-192.png` | Unveränderte Produktionsdatei aus Brand Kit 1.0 (`03_App-Icons/movehub-app-dark-any-192.png`); zur späteren Integration bereitgestellt. |
+| `docs/branding/app-icons/movehub-app-dark-any-512.png` | Unveränderte Produktionsdatei aus Brand Kit 1.0 (`03_App-Icons/movehub-app-dark-any-512.png`); zur späteren Integration bereitgestellt. |
+| `docs/branding/app-icons/movehub-app-dark-maskable-192.png` | Unveränderte Produktionsdatei aus Brand Kit 1.0 (`03_App-Icons/movehub-app-dark-maskable-192.png`); zur späteren Integration bereitgestellt. |
+| `docs/branding/app-icons/movehub-app-dark-maskable-512.png` | Unveränderte Produktionsdatei aus Brand Kit 1.0 (`03_App-Icons/movehub-app-dark-maskable-512.png`); zur späteren Integration bereitgestellt. |
+| `docs/branding/app-icons/movehub-apple-touch-dark-180.png` | Unveränderte Produktionsdatei aus Brand Kit 1.0 (`03_App-Icons/movehub-apple-touch-dark-180.png`); zur späteren Integration bereitgestellt. |
+| `docs/branding/favicons/movehub-favicon.svg` | Unveränderte Produktionsdatei aus Brand Kit 1.0 (`04_Favicons/movehub-favicon.svg`); zur späteren Integration bereitgestellt. |
+| `docs/branding/favicons/favicon.ico` | Unveränderte Produktionsdatei aus Brand Kit 1.0 (`04_Favicons/favicon.ico`); zur späteren Integration bereitgestellt. |
+| `docs/branding/favicons/favicon-32.png` | Unveränderte Produktionsdatei aus Brand Kit 1.0 (`04_Favicons/favicon-32.png`); zur späteren Integration bereitgestellt. |
+| `docs/CHANGELOG.md` | Umfang und Abgrenzung dieser Asset-Bereitstellung dokumentiert. |
+| `docs/TESTPROTOKOLL.md` | Integritäts- und Projektprüfungen, offene CI- und Geräteabnahme dokumentiert. |
+
+**Prüfungen:** ZIP-Integrität, Bytegleichheit aller 20 Assets, SVG-XML, PNG-Größen/Opazität und ICO-Größen geprüft. Generatoren und Prüfläufe erfolgreich, `sw.js` und `docs/CODEMAP.md` bytegleich. Kein UI-E2E oder Android-Gerätetest, da noch keine Integration erfolgt. Der gewöhnliche Push auf diesen Branch löst laut Workflow keine CI aus. Kein PR, Merge, Versionswechsel oder Release.
+
+---
+
 # Dokumentationspflege zu 1.2.7 – ohne Versionswechsel
 
 Die Anleitung erklärt, wie Feedback vor einem Gerätewechsel separat exportiert wird und welche älteren Planfelder entfallen. Die Übergabe enthält keinen früheren Entwicklungsauftrag mehr. Es gibt keine neuen oder geänderten App-Funktionen. Architektur, Daten, Version und Cache bleiben unverändert.

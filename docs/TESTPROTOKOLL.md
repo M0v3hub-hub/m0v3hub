@@ -1,3 +1,16 @@
+# Branding-Assets – 29.12.2026 (Vorbereitung, kein Release)
+
+- Basis: `main`, Commit `b1267df734ab3f278b1ecceb280c7dd9c8c3c423`; für die Prüfungen benötigte Dateien über den GitHub-Connector abgerufen und gegen ihre Git-Blob-SHAs geprüft (82 Dateien).
+- 20 Dateien aus dem unveränderten Brand-Kit-ZIP extrahiert; ZIP-Integrität und Bytegleichheit geprüft. SVG XML-Parsing; PNG-Bildgrößen und vollständig opake App-Icon-Hintergründe; ICO-Größen 16, 32, 48 px: **bestanden**.
+- Der erste lokale Bildprüfversuch nutzte Pillow `verify()` nach dem Einlesen der Pixel und brach deshalb ab. Prüfreihenfolge korrigiert (separates Öffnen für Integrität und Pixelprüfung); vollständige Prüfung anschließend bestanden. Kein Asset verändert.
+- `node tools/codemap.mjs`, `node tools/sync-sw.mjs`: **bestanden**, generierte Dateien unverändert (SHA-256-Abgleich).
+- `node tools/codemap.mjs --check`, `node tools/sync-sw.mjs --check`: **bestanden**.
+- `node tools/check.mjs`: **bestanden** (Logik, Modulgrenzen, Konsistenz, Escaping).
+- Browser-E2E und echtes Android-Gerät: **nicht durchgeführt**, da keine App- oder UI-Integration. Für die spätere Integration vorgesehen. CI: **nicht ausgelöst** durch regulären Push auf Feature-Branch; kein PR/Merge/Release.
+- Direkter Git-Checkout war wegen TLS-Zertifikatsfehler nicht möglich; die Prüfkopie wurde über den autorisierten Connector vollständig für die Prüfbefehle rekonstruiert.
+
+---
+
 # MoveHub 1.2.5 – Testprotokoll
 
 ## Historischer Prüfstand des Entwicklungszweigs `agent/settings-ai-ui`
