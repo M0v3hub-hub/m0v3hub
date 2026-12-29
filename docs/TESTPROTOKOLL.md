@@ -1,3 +1,12 @@
+# 1.3-dev13 – Branding-Integration
+
+- `node tools/check.mjs`: Logik, Modulgrenzen und Escaping bestanden. Konsistenzprüfung meldet die Abweichung zwischen `feature/branding` und dem für `1.3-dev13` erwarteten Branch `movehub/v1.3-dev13`. Versionsformat, App-/Cache-Gleichheit, Changelog, JSON, Codeübersicht und Assetliste bestanden. Branch und Version folgen dem konkreten Branding-Auftrag.
+- Gezielter Playwright-Lauf unter Chromium mit synthetischem Browserprofil: Update vom bisherigen dev13 über „Jetzt aktualisieren“ und anschließenden Reload geprüft. Die zuvor gespeicherte Theme-Einstellung blieb erhalten. Logo, Proportionen und horizontaler Überlauf bei 360 und 1440 Pixeln, Hell/Dunkel/System einschließlich Wechsel, Offline-Neuladen und gecachte Manifest-/HTML-Icons geprüft. Alle Produktionsassets sind bytegleich mit den Quellen. Die PNG-Installationsgrößen und Manifest-Purposes stimmen.
+- Testkorrektur: CSP blockierte die erste Wartemethode. Der gezielte Lauf bestand mit einem Service-Worker-Ereignis und explizitem Neuladen nach Aktivierung. Automatisches Neuladen ist durch diesen Lauf nicht belegt.
+- Offen: bestehende und neue Android-PWA-Installation am Gerät, Launcher-/Maskable-Darstellung, systembedingte Icon-Caches und Update mit lokalem Datenbestand auf Android. Keine projektweite Browserregression und kein CI-Lauf für diesen lokalen Stand.
+
+---
+
 # Branding-Assets – Light-Installationsicons (29.12.2026)
 
 - Fünf Light-PNG-Dateien aus dem bestehenden Brand Kit 1.0 unverändert übernommen. ZIP-Integrität, Bytegleichheit, Bildgrößen und Opazität: bestanden.

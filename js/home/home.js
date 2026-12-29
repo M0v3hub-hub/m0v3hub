@@ -30,7 +30,7 @@ export async function homeScreen() {
   const b = await backupStatus();
   if (b.due) rows.push(task('mot', 'Datensicherung', `Die letzte ist ${b.days} Tage her.`, '', '<a class="a" href="#/einstellungen">Sichern</a>'));
   const facts = await developmentFor(d);
-  return `<header class="brand"><span class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="13" width="4" height="7" rx="1" fill="#F6F8FA"/><rect x="10" y="9" width="4" height="11" rx="1" fill="#F6F8FA"/><rect x="16" y="4" width="4" height="16" rx="1" fill="#E9762B"/></svg></span><div><b>MoveHub</b><small>Fitness &amp; Health Hub</small></div><a class="prof" href="#/einstellungen" aria-label="Profil und Einstellungen">${svg(I.user)}</a></header>
+  return `<header class="brand"><span class="logo" aria-hidden="true"></span><div><b>MoveHub</b><small>Fitness &amp; Health Hub</small></div><a class="prof" href="#/einstellungen" aria-label="Profil und Einstellungen">${svg(I.user)}</a></header>
   <p class="motto">Everything connected. One intelligent hub.</p>
   <nav class="tiles" aria-label="Bereiche">${TILES.map(([h, t, s, p]) => `<a class="tile2" href="${h}"><i>${svg(p)}</i><div><b>${t}</b><span>${s}</span></div></a>`).join('')}</nav>
   <section class="status" aria-label="Status"><div class="lbl"><span class="dot d-${st.dot}"></span>${esc(st.label)}</div><h2>${esc(st.title)}</h2><p>${esc(st.text)}</p><a class="act" href="${st.action.href}">${esc(st.action.label)}</a></section>

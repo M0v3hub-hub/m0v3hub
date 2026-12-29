@@ -1,3 +1,44 @@
+# 1.3-dev13 – Brand Kit 1.0
+
+Integration auf `feature/branding` auf Basis des abgeschlossenen Stands `848cf62`. Der bestehende Markenheader verwendet das zum Theme passende Standardsymbol. Die PWA verwendet den hellen Icon-Satz, Favicons verwenden Simple Standard. Nicht eingebundene Varianten verbleiben im Brand Kit. Navigation, Layoutstruktur, Funktionen, Design-Tokens, Drittanbieter-Logos und Datenspeicherung werden durch die Integration nicht geändert. Die App-Version bleibt auf ausdrücklichen Auftrag bei 1.3-dev13.
+
+| Datei | Änderung und Grund |
+|---|---|
+| `css/home.css` | Bindet Standard Light und Standard Dark über die vorhandene Theme-Auswahl ein. |
+| `docs/CHANGELOG.md` | Dokumentiert die Branding-Integration und den vollständigen Dateidiff. |
+| `docs/TESTPROTOKOLL.md` | Protokolliert die gezielten Prüfungen und offenen Geräteprüfungen. |
+| `docs/branding/app-icons/movehub-app-light-any-192.png` | Verschoben nach `icons/movehub-app-light-any-192.png`, damit die Laufzeitdatei nur einmal vorliegt. |
+| `docs/branding/app-icons/movehub-app-light-any-512.png` | Verschoben nach `icons/movehub-app-light-any-512.png`, damit die Laufzeitdatei nur einmal vorliegt. |
+| `docs/branding/app-icons/movehub-app-light-maskable-192.png` | Verschoben nach `icons/movehub-app-light-maskable-192.png`, damit die Laufzeitdatei nur einmal vorliegt. |
+| `docs/branding/app-icons/movehub-app-light-maskable-512.png` | Verschoben nach `icons/movehub-app-light-maskable-512.png`, damit die Laufzeitdatei nur einmal vorliegt. |
+| `docs/branding/app-icons/movehub-apple-touch-light-180.png` | Verschoben nach `icons/movehub-apple-touch-light-180.png`, damit die Laufzeitdatei nur einmal vorliegt. |
+| `docs/branding/favicons/favicon-32.png` | Verschoben nach `icons/favicon-32.png`, damit die Laufzeitdatei nur einmal vorliegt. |
+| `docs/branding/favicons/favicon.ico` | Verschoben nach `icons/favicon.ico`, damit die Laufzeitdatei nur einmal vorliegt. |
+| `docs/branding/favicons/movehub-favicon.svg` | Verschoben nach `icons/movehub-favicon.svg`, damit die Laufzeitdatei nur einmal vorliegt. |
+| `docs/branding/logos/movehub-dark.svg` | Verschoben nach `icons/movehub-dark.svg`, damit die Laufzeitdatei nur einmal vorliegt. |
+| `docs/branding/logos/movehub-light.svg` | Verschoben nach `icons/movehub-light.svg`, damit die Laufzeitdatei nur einmal vorliegt. |
+| `icons/favicon-32.png` | Unveränderte Originaldatei aus Brand Kit 1.0 für den jeweiligen Einsatz übernommen. |
+| `icons/favicon.ico` | Unveränderte Originaldatei aus Brand Kit 1.0 für den jeweiligen Einsatz übernommen. |
+| `icons/icon-192.png` | Entfernt das durch Brand Kit 1.0 ersetzte Alticon. |
+| `icons/icon-512.png` | Entfernt das durch Brand Kit 1.0 ersetzte Alticon. |
+| `icons/icon.svg` | Entfernt das durch Brand Kit 1.0 ersetzte Alticon. |
+| `icons/movehub-app-light-any-192.png` | Unveränderte Originaldatei aus Brand Kit 1.0 für den jeweiligen Einsatz übernommen. |
+| `icons/movehub-app-light-any-512.png` | Unveränderte Originaldatei aus Brand Kit 1.0 für den jeweiligen Einsatz übernommen. |
+| `icons/movehub-app-light-maskable-192.png` | Unveränderte Originaldatei aus Brand Kit 1.0 für den jeweiligen Einsatz übernommen. |
+| `icons/movehub-app-light-maskable-512.png` | Unveränderte Originaldatei aus Brand Kit 1.0 für den jeweiligen Einsatz übernommen. |
+| `icons/movehub-apple-touch-light-180.png` | Unveränderte Originaldatei aus Brand Kit 1.0 für den jeweiligen Einsatz übernommen. |
+| `icons/movehub-dark.svg` | Unveränderte Originaldatei aus Brand Kit 1.0 für den jeweiligen Einsatz übernommen. |
+| `icons/movehub-favicon.svg` | Unveränderte Originaldatei aus Brand Kit 1.0 für den jeweiligen Einsatz übernommen. |
+| `icons/movehub-light.svg` | Unveränderte Originaldatei aus Brand Kit 1.0 für den jeweiligen Einsatz übernommen. |
+| `index.html` | Verweist auf die SVG-, PNG- und ICO-Favicons und das helle Apple Touch Icon. |
+| `js/home/home.js` | Ersetzt das Platzhalterzeichen im bestehenden Markenheader. Name, Claim und Motto bleiben als Text erhalten. |
+| `manifest.webmanifest` | Deklariert die hellen Installationsicons separat für any und maskable in 192 und 512 Pixeln. |
+| `sw.js` | Übernimmt die neu generierte Offline-Assetliste bei gleichbleibender Cache-Kennung. |
+
+Tests, Einschränkungen und Geräteabnahme siehe [Testprotokoll](TESTPROTOKOLL.md).
+
+---
+
 # Branding-Assets – Ergänzung Light-Installationsicons (29.12.2026)
 
 Eigentümerentscheidung: Standard-App-Icon ist **Light**, unabhängig vom App-Theme. Die Dark-Icons bleiben als alternative Assets verfügbar; die frühere Empfehlung zugunsten Dark ist damit überholt. Die fünf Light-Assets werden zur späteren Integration unter `docs/branding/app-icons/` bereitgestellt. Keine Softwareintegration, kein Versionswechsel, kein Merge, kein Release.
