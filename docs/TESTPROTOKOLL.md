@@ -1,3 +1,13 @@
+# 1.4-dev05 – Spontane Aktivitäten und Abschlussschutz
+
+Basis `954d90d` aus `movehub/v1.4-dev04`. Entwicklungsmodus mit synthetischen Testdaten.
+
+- `node tools/check.mjs` bestand in allen vier Prüfschritten, darunter 148 Logikprüfungen. Geprüft wurden unter anderem getrennte Planerfüllung und Aktivitätszeit, fehlende Ist-Dauer bei Ersatz, die Sicherungsprüfung und die KI-Zusammenfassung. Modulgrenzen und 480 HTML-Einsetzstellen waren unauffällig. Die generierte Codeübersicht und die Cache-Dateiliste sind aktuell.
+- Gezieltes Playwright-Szenario `check_spontaneous_activities` aus `tests/e2e.py` mit System-Chromium. Je 14 Prüfungen bestanden bei 390 px in Dunkel und 1280 px in Hell. Das Szenario deckt den Einstieg von „Heute“, Sportarten aus dem Profil, Nachtrag, Planerfüllung, Namensbestand, Datumssperren, bestätigte Korrektur, Archivierung, Revisionsvorschau und Sicherungswiederherstellung ab.
+- Der Browserlauf für Gewichtsnachträge aus dev04 bestand mit sieben Prüfungen als gezielte Regression.
+- Die ersten Läufe zeigten, dass archivierte Originalpläne irrtümlich aus der Bibliothek ausgefiltert wurden. Die Liste verwendet jetzt dieselbe Revisionserkennung wie der Verlauf. Außerdem warteten die Tests vor Prüfung des nächsten Tages und des Importdialogs ausdrücklich auf den neuen Zustand der Ansicht.
+- Die vollständige Release-Regression und die Abnahme auf einem Android-Gerät stehen aus. Der Entwicklungsbranch löst beim Push keine automatische CI aus.
+
 # 1.4-dev04 – Gewichtsnachträge
 
 Basis `5f79387` aus `movehub/v1.4-dev03`. Entwicklungsmodus mit synthetischen Testdaten.

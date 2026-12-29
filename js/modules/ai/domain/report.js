@@ -154,7 +154,8 @@ const decisions = adapt => adapt.filter(x => x.status !== 'proposed' && !HEALTH_
 // Kennzahlen-Zusammenfassung statt Einzelprotokoll (K1). Rein, erfindet keine Daten.
 export function summarizeLogs(logs, trackStates = [], today) {
   const recent = recentEntries(logs, today, 56);
-  const train = recent.filter(x => x.refKey !== 'extra:tennis');
+  const train = recent.filter(x => !x.refKey?.startsWith('extra:'));
+  const extras = recent.filter(x => x.refKey?.startsWith('extra:activity:') && x.status === 'completed');
   const tennis = recent.filter(x => x.refKey === 'extra:tennis');
   const L = [];
   if (!recent.length) return 'Keine Einheiten in den letzten 8 Wochen dokumentiert.';
@@ -163,12 +164,12 @@ export function summarizeLogs(logs, trackStates = [], today) {
   const partial = train.filter(x => x.status === 'partial');
   const missed = train.filter(x => x.status === 'not_done' || x.status === 'aborted');
   const rate = train.length ? Math.round((done.length / train.length) * 100) : null;
-  L.push(`- Einheiten (ohne Tennis): ${train.length} dokumentiert (${done.length} erledigt, ${partial.length} teilweise, ${missed.length} ausgefallen/abgebrochen)${rate !== null ? `, Erfüllungsquote ${rate}%` : ''}.`);
+  L.push(`- Geplante Einheiten: ${train.length} dokumentiert (${done.length} erledigt, ${partial.length} teilweise, ${missed.length} ausgefallen/abgebrochen)${rate !== null ? `, Erfüllungsquote ${rate}%` : ''}.`);
 
   const weeks = {};
   for (const x of train) {
     const m = monday(x.date);
-    const min = x.status === 'completed' ? (x.actualDurationMin ?? x.plannedDurationMin ?? 0) : x.status === 'partial' ? (x.actualDurationMin ?? 0) : 0;
+    const min = x.status === 'completed' ? (x.actualDurationMin ?? (x.replacementActivity ? 0 : x.plannedDurationMin ?? 0)) : x.status === 'partial' ? (x.actualDurationMin ?? 0) : 0;
     weeks[m] = (weeks[m] || 0) + min;
   }
   const wkLines = Object.entries(weeks).sort(([a], [b]) => a < b ? -1 : 1).map(([m, min]) => `${m}: ${min} Min`);
@@ -185,6 +186,10 @@ export function summarizeLogs(logs, trackStates = [], today) {
 
   if (missed.length) L.push(`- Ausfälle/Abbrüche: ${missed.length} Einheit(en).`);
 
+
+  const replacements = train.filter(x => x.replacementActivity).length;
+  if (replacements) L.push(`- Davon bewusst durch spontane Aktivitäten ersetzt: ${replacements}.`);
+  if (extras.length) L.push(`- Zusätzlich erfasst: ${extras.length} Aktivitäten, ${extras.reduce((sum, x) => sum + (x.actualDurationMin || 0), 0)} dokumentierte Minuten.`);
 
   if (tennis.length) {
     const tw = {};
@@ -309,7 +314,9 @@ export function buildPrompt(kind, note, sec, d) {
     S.push(`### TRAININGSZUSAMMENFASSUNG (letzte 8 Wochen)\n${summarizeLogs(logs, plan ? trackStates : [], today)}`);
     if (sec.logsRaw) {
       const l = recentEntries(logs, today, 56).sort((a, b) => a.date < b.date ? -1 : 1);
-      S.push(`### TRAININGSPROTOKOLL (Einzelzeilen, letzte 8 Wochen)\n${l.length ? l.map(x => [x.date, x.refKey === 'extra:tennis' ? 'Tennis' : plan ? names[x.workoutId] || x.workoutId : 'Training', ST[x.status], x.effort && `Belastung ${EF[x.effort]}`, x.actualDurationMin && `${x.actualDurationMin} Min`, ].filter(Boolean).join(' | ')).join('\n') : 'Noch keine Einheiten dokumentiert.'}`);
+      S.push(`### TRAININGSPROTOKOLL (Einzelzeilen, letzte 8 Wochen)\n${l.length ? l.map(x => [x.date, x.replacementActivity ? `Ersatz durch ${x.replacementActivity}${plan ? ' für ' + (names[x.workoutId] || x.workoutId) : ''}` :
+        x.refKey?.startsWith('extra:') ? `Zusätzlich: ${x.name || (x.refKey === 'extra:tennis' ? 'Tennis' : 'Spontane Aktivität')}` :
+          plan ? names[x.workoutId] || x.workoutId : 'Training', ST[x.status], x.effort && `Belastung ${EF[x.effort]}`, x.actualDurationMin && `${x.actualDurationMin} Min`, ].filter(Boolean).join(' | ')).join('\n') : 'Noch keine Einheiten dokumentiert.'}`);
     }
   }
   if (k === 'review' && sec.logs) {

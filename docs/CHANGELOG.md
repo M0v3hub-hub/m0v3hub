@@ -1,3 +1,38 @@
+# 1.4-dev05 – Spontane Aktivitäten und Korrekturen nach Planabschluss
+
+Grundlage ist `movehub/v1.4-dev04` bei `954d90d`.
+
+- „Spontane Aktivität eintragen“ ersetzt die optionale tägliche Tennisabfrage. Tennis, Radfahren, konfigurierte Sportarten und Freitext sind auswählbar. Gespeicherte Namen bleiben bei Änderungen der Einstellungen erhalten.
+- Aktive Pläne erlauben Nachträge an vergangenen Plantagen. Zusatzaktivitäten erscheinen im Verlauf und in den dokumentierten Trainingsminuten. Ein bestätigter Ersatz zählt einmal zur Planerfüllung und verwendet die Referenz der ausgewählten Einheit desselben Tages.
+- Ein ausdrücklich abgeschlossener Plan hat einen eigenen Einstieg für einzeln bestätigte Aktivitätskorrekturen. Revisionen können als neuer Plan hinzugefügt werden. Bestehende Tennis-Einträge bleiben erhalten.
+
+| Datei | Änderung und Grund |
+|---|---|
+| `README.md` | Entwicklungsstand und neuen Bedienweg nennen. |
+| `css/plans.css` | Aktivitätenformular und Umbruch längerer Sportnamen in der Tagesansicht absichern. |
+| `docs/BACKLOG.md` | Die Qualitätsrunde und den vereinbarten Umfang nachführen. |
+| `docs/BEDIENUNG.md` | Auswahl, Nachtrag, Ersatz, Aktivitätsverlauf und Korrektur erklären. |
+| `docs/CHANGELOG.md` | Basis, Dateiliste, Funktionsumfang und Tests dokumentieren. |
+| `docs/CODEMAP.md` | Die generierte Übersicht der Modul-Exporte und Verdrahtung aktualisieren. |
+| `docs/JSON-FORMAT.md` | Zusatzaktivität, Ersatzfeld und Abschlusszeitpunkt in der Sicherung erklären. |
+| `docs/TESTPROTOKOLL.md` | Prüfungen, Korrekturen und verbleibende Abnahme festhalten. |
+| `js/app.js` | Das einzelne Profilfeld der Sportarten an das Planmodul übergeben. |
+| `js/core/data/backup.js` | Ersatzfeld prüfen und den bestehenden Abschlusszeitpunkt exportieren und wiederherstellen. |
+| `js/core/version.js` | Sichtbaren Entwicklungsstand auf 1.4-dev05 setzen. |
+| `js/home/home.js` | Die Startseite an die gemeinsame Tagesansicht anbinden und Zusatzaktivitäten anzeigen. |
+| `js/modules/ai/domain/report.js` | Aktivitäten und Ersatz getrennt zusammenfassen und Sportnamen bei gewähltem Einzelprotokoll zeigen. |
+| `js/modules/plans/training.js` | Aktivitäten erfassen, Ersetzungen an die konkrete Einheit binden, abgeschlossene Pläne schützen und Aktivitäten bewusst korrigieren. |
+| `js/modules/progress/domain/facts.js` | Dokumentierte Minuten und zusätzliche Aktivitäten getrennt von plangebundenen Aussagen auswerten. |
+| `js/modules/progress/history.js` | Zusatz und Ersatz im Verlauf sowie die dokumentierte Dauer in den Minutenwerten zeigen. |
+| `js/modules/settings/index.js` | Den Zugriff auf „Weitere Sportarten“ über den vorhandenen Moduleinstieg anbieten. |
+| `js/modules/settings/settings.js` | Ausschließlich das Feld „Weitere Sportarten“ bereitstellen. |
+| `schema/movehub-backup.schema.json` | Freigegebene optionale Protokollangaben, Abschlusszeitpunkt und tatsächliche Planstatus beschreiben. |
+| `sw.js` | Cache-Version an den Entwicklungsstand binden. |
+| `tests/e2e.py` | Normalen Einstieg, Nachtrag, Zählung, Korrektur und Abschlussschutz im Browser prüfen. |
+| `tests/run.mjs` | Minuten ohne Schätzung, Sicherungsvalidierung und KI-Zusammenfassung prüfen. |
+
+Der vorhandene Datenspeicher braucht keine Migration. Prüfergebnisse stehen im [Testprotokoll](TESTPROTOKOLL.md).
+
 # 1.4-dev04 – Gewicht an vergangenen Wiegetagen nachtragen
 
 Basis ist `movehub/v1.4-dev03` bei `5f79387`.

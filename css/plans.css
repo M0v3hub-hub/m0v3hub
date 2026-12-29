@@ -53,3 +53,8 @@
 .day-task-summary p + p { margin-block-start: 4px; }
 .day-task-toggle:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 .day-task-summary .btn { display: inline-flex; align-items: center; min-height: 48px; margin-block-start: 8px; max-inline-size: 100%; }
+
+.plan-activity > summary { min-height: 48px; align-content: center; cursor: pointer; font-weight: 700; }
+.plan-activity label { margin-block: 8px; }
+.plan-session-status { white-space: normal; overflow-wrap: anywhere; max-inline-size: 45%; }
+.plan-extra-session h3, .day-task-state { overflow-wrap: anywhere; }

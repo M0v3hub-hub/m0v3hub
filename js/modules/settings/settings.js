@@ -8,6 +8,10 @@ import { today, addDays, fmt } from '../../core/dates.js';
 import { listen } from '../../core/events.js';
 const $ = s => document.querySelector(s);
 let ctx; export const initSettings = c => { ctx = c; return removeHealthNotes(); };
+export async function otherSports() {
+  const value = (await db.get('profile', 'main'))?.otherSports;
+  return typeof value === 'string' ? value : '';
+}
 async function removeHealthNotes() {
   const profile = await db.get('profile', 'main');
   if (profile && (Object.hasOwn(profile, 'healthNotes') || Object.hasOwn(profile, 'notes'))) {

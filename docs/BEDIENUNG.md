@@ -2,7 +2,7 @@
 
 ## Die fünf Bereiche der Navigation
 
-**Übersicht (Startseite):** Oben vier Kacheln (Pläne, Apps, Fortschritt, Einstellungen), darunter die Statuskarte mit dem Wichtigsten für jetzt, dann „Dein Tag“ mit kompakten Aufgaben (Haken zum Erledigen, Gewicht und Tennis über kleine Dialoge) und „Deine Entwicklung“. Für Ablauf einer Einheit, Rückmeldung und Vorschläge tippst du auf „Ansehen“ oder „Heute im Detail“.
+**Übersicht (Startseite):** Oben vier Kacheln (Pläne, Apps, Fortschritt, Einstellungen), darunter die Statuskarte mit dem Wichtigsten für jetzt, dann „Dein Tag“ mit kompakten Aufgaben (Haken zum Erledigen, Gewicht über einen kleinen Dialog) und „Deine Entwicklung“. Für Ablauf einer Einheit, Rückmeldung und Vorschläge tippst du auf „Ansehen“ oder „Heute im Detail“.
 
 **Heute im Detail:** Gemeinsame Tagesansicht für Training, Gewohnheiten und persönliche Planaufgaben. Aus „Pläne“ öffnet dieselbe Ansicht den ausgewählten Tag.
 - *Gewohnheiten:* Aufgaben, die unabhängig vom Plan gelten, z. B. „Ernährung dokumentieren“ (mit Link zu FDDB, du bestätigst selbst). Am Wiegetag erscheint „Heute ist dein Wiegetag – Gewicht eintragen.“ Gewicht kannst du jederzeit über „Gewicht manuell eintragen“ erfassen, auch an anderen Tagen. Mehrere Einträge pro Tag sind möglich.
@@ -11,7 +11,11 @@
 - Bei der ausführlichen Rückmeldung kannst du Status, Belastung, Dauer und eine optionale Trainingsnotiz erfassen. Lass medizinische Angaben aus Freitexten heraus.
 - Vorschläge zur Planänderung erscheinen mit Begründung. Du entscheidest: Annehmen oder Ablehnen. Ohne dein Ja ändert sich nichts.
 
-- Tennis gespielt? Unten auf „Heute“ eintragen. Eine Laufeinheit am selben oder nächsten Tag kann dann entfallen (als Vorschlag).
+- Über „Spontane Aktivität eintragen“ erfasst du Tennis, Radfahren oder deine weiteren Sportarten. Trenne mehrere Sportarten in den Einstellungen mit Kommas. „Sonstiges“ bietet Freitext. Änderungen an der Liste gelten für neue Einträge. Gespeicherte Einträge behalten ihren Namen.
+- „Zusätzlich gemacht“ erfasst eine Aktivität im Verlauf. Wenn sie zu den Hinweisen deines Plans passt, kannst du stattdessen eine offene Einheit desselben Tages als Ersatz wählen. Sie wird als ersetzt gekennzeichnet und zählt einmal zur Planerfüllung. Dauer und Belastung sind freiwillig.
+- Für einen Nachtrag wähle den vergangenen Plantag in der Wochenübersicht und öffne seine Tagesdetails. Das geht auch nach der letzten Trainingswoche, solange der Plan aktiv und noch nicht ausdrücklich abgeschlossen ist.
+- Bei einem abgeschlossenen Plan öffnest du unter „Deine Trainingspläne“ zuerst „Korrektur am abgeschlossenen Plan“, dann den Plantag. Jede Korrektur oder Rücknahme einer spontanen Aktivität verlangt eine eigene Bestätigung. Der Abschluss bleibt bestehen.
+- Unter „Fortschritt“ → „Fitness“ erscheinen Zusatzaktivitäten und Ersetzungen im Aktivitätsverlauf. Die Wochenminuten berücksichtigen ihre dokumentierte Dauer. Zusatzaktivitäten verändern die Planerfüllung nicht.
 - Gewicht eintragen und „Ernährung heute dokumentiert“ abhaken.
 
 **Pläne:**

@@ -97,7 +97,7 @@ Start (app.js)
 
 | Datei | Zweck | Exporte |
 |---|---|---|
-| `modules/progress/domain/facts.js` | Nur echte Daten. Keine Platzhalter, keine Nullwerte. | `developmentFacts`, `goalProgress`, `insights` |
+| `modules/progress/domain/facts.js` | – | `activityMinutes`, `developmentFacts`, `goalProgress`, `insights` |
 | `modules/progress/domain/weights.js` | Gewicht: alle Einträge bleiben erhalten; für Auswertungen zählt je Tag der letzte Eintrag. | `dailyWeights` |
 | `modules/progress/history.js` | Modul Fortschritt: Seite „Fortschritt“, Gewichtseinträge (Eigentümer), Diagramme, Meilensteine. | `milestones`, `initHistory`, `weightsDaily`, `weightsOn`, `developmentFor`, `aiContext`, `weightForm`, `progressScreen` |
 | `modules/progress/index.js` | Öffentliche Schnittstelle des Moduls Fortschritt (Eigentümer der Gewichtseinträge). | `progressScreen`, `initProgress`, `weightForm`, `weightsDaily`, `weightsOn`, `developmentFor`, `aiContext` |
@@ -108,10 +108,10 @@ Start (app.js)
 |---|---|---|
 | `modules/settings/domain/habits.js` | Dauerhafte Gewohnheiten: unabhängig vom Trainingsplan. | `WD`, `CATEGORIES`, `defaultHabits`, `TEMPLATES`, `isDue`, `isDone`, `scheduleText`, `adherence`, `routineText`, `habitPromptLines` |
 | `modules/settings/habits.js` | Dauerhafte Gewohnheiten: Oberfläche Einstellungen und Tagesansicht (aus personal.js ausgelagert, T3). | `initHabits`, `seedHabits`, `habitsToday`, `habitsSection`, `habitsDue`, `habitsPromptLines`, `getHabitHistory` |
-| `modules/settings/index.js` | Öffentliche Schnittstelle des Moduls Einstellungen (Profil, Routine, Gewohnheiten, Datenverwaltung). | `settingsScreen`, `initSettings`, `backupStatus`, `habitsToday`, `habitsDue`, `seedHabits`, `initPersonal`, `getRoutine`, `aiContext`, `getHabitHistory`, `defaultHabits` |
+| `modules/settings/index.js` | Öffentliche Schnittstelle des Moduls Einstellungen (Profil, Routine, Gewohnheiten, Datenverwaltung). | `settingsScreen`, `initSettings`, `backupStatus`, `otherSports`, `habitsToday`, `habitsDue`, `seedHabits`, `initPersonal`, `getRoutine`, `aiContext`, `getHabitHistory`, `defaultHabits` |
 | `modules/settings/personal.js` | Bündelt Alltagsroutine (routine.js) und Gewohnheiten (habits.js) – aufgeteilt in T3. | `initPersonal`, `personalSections`, `aiContext`, `seedHabits`, `habitsToday`, `habitsDue`, `getRoutine`, `getHabitHistory` |
 | `modules/settings/routine.js` | Alltagsroutine und Verfügbarkeit (aus personal.js ausgelagert, T3). | `initRoutine`, `getRoutine`, `routineSection` |
-| `modules/settings/settings.js` | Modul Einstellungen: Profil, Datensicherung, Speicher, Zurücksetzen (Routine und Gewohnheiten: personal.js). | `initSettings`, `backupStatus`, `settingsScreen` |
+| `modules/settings/settings.js` | Modul Einstellungen: Profil, Datensicherung, Speicher, Zurücksetzen (Routine und Gewohnheiten: personal.js). | `initSettings`, `otherSports`, `backupStatus`, `settingsScreen` |
 
 **ai**
 

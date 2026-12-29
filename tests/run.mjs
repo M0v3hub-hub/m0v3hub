@@ -148,7 +148,7 @@ t('Aktueller Plan als JSON im Bericht lässt sich wieder einlesen', (() => { con
 // --- Gewohnheiten (habits.js) und Kontext-Ebenen (Version 1.1) ---
 import { defaultHabits, isDue, isDone, scheduleText, adherence, routineText, habitPromptLines } from '../js/modules/settings/domain/habits.js';
 import { dailyWeights } from '../js/modules/progress/domain/weights.js';
-import { developmentFacts } from '../js/modules/progress/domain/facts.js';
+import { activityMinutes, developmentFacts } from '../js/modules/progress/domain/facts.js';
 const [nutri, wgt] = defaultHabits();
 const mo = '2026-02-09', di = '2026-02-10', do_ = '2026-02-12';  // Montag, Dienstag, Donnerstag
 t('Ernährung ist täglich fällig, auch ohne Plan', isDue(nutri, mo) && isDue(nutri, di));
@@ -205,6 +205,16 @@ t('Sicherung: fremde Datei, höhere Hauptversion, fehlende Listen', thr(() => ch
 
 
 // --- Sicherheitsmaßnahmen (S1/S2) ---
+t('Aktivitätsminuten: Zusatz mit Ist-Dauer und Ersatz ohne Schätzung',
+  activityMinutes({ status: 'completed', actualDurationMin: 25, refKey: 'extra:activity:one' }) === 25 &&
+  activityMinutes({ status: 'completed', replacementActivity: 'Radfahren', plannedDurationMin: 40 }) === 0 &&
+  activityMinutes({ status: 'completed', plannedDurationMin: 40 }) === 40);
+t('Sicherung: Ergänzter Ersatz bleibt optional und wird als geplanter Eintrag geprüft', (() => {
+  const log = { status: 'completed', refKey: 'track:example', replacementActivity: 'Radfahren' };
+  return !thr(() => checkBackup(bk({ sessionLogs: [log] }))) &&
+    !!thr(() => checkBackup(bk({ sessionLogs: [{ ...log, refKey: 'extra:activity:one' }] }))) &&
+    !!thr(() => checkBackup(bk({ sessionLogs: [{ ...log, replacementActivity: ' ' }] })));
+})());
 import { safeIcon } from '../js/core/format.js';
 const wv = o => validatePlan(o).warnings.join(' | ');
 const big = JSON.parse(JSON.stringify(plan)); big.workouts[0].durationMin = 120; big.workouts[0].blocks = [{ kind: 'walk', durationSec: 7200 }];
@@ -297,6 +307,14 @@ t('F2: Terminvorschläge bevorzugen freie Zeitfenster vor Ruhetagen', (() => {
 })());
 
 // --- Fortschritt: Zielentwicklung & Erkenntnisse (F4) ---
+t('KI-Bericht unterscheidet Zusatzaktivität und Ersatz ohne Sportnamen in der Zusammenfassung', (() => {
+  const report = summarizeLogs([
+    { date: '2026-02-11', status: 'completed', refKey: 'track:example', replacementActivity: 'Radfahren', plannedDurationMin: 40 },
+    { date: '2026-02-11', status: 'completed', refKey: 'extra:activity:one', name: 'Schwimmen', actualDurationMin: 25 }
+  ], [], '2026-02-12');
+  return report.includes('Geplante Einheiten: 1') && report.includes('ersetzt: 1') &&
+    report.includes('1 Aktivitäten, 25 dokumentierte Minuten') && !report.includes('Radfahren') && !report.includes('Schwimmen') && !report.includes('40 Min');
+})());
 import { goalProgress, insights } from '../js/modules/progress/domain/facts.js';
 t('F4: Zielentwicklung und Erkenntnisse nutzen nur echte Daten', (() => {
   const gp = goalProgress(plan, [], '2026-01-07');

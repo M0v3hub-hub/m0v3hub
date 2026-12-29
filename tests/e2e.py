@@ -208,6 +208,139 @@ def check_weight_backfill(browser, width=390, theme="dark"):
         ok("Heutige Gewichtseingabe bleibt möglich", page.get_by_text("Heute zuletzt: 83 kg").count() == 1)
 
 
+def check_spontaneous_activities(browser, width=390, theme="dark"):
+    with browser.new_context(viewport={"width": width, "height": 844}, color_scheme=theme) as context:
+        page = context.new_page()
+        page.set_default_timeout(10000)
+        page.goto(BASE + "#/einstellungen")
+        profile = page.locator("form").filter(has=page.locator("#otherSports"))
+        page.locator("#otherSports").fill("Schwimmen, Radfahren, schwimmen")
+        profile.get_by_role("button", name="Profil speichern").click()
+        until(page, "() => document.querySelector('#toast').textContent.includes('gespeichert')")
+        page.goto(BASE + "#/plaene")
+        page.get_by_role("button", name="Plan importieren", exact=True).click()
+        sample = json.loads(json.dumps(plan))
+        date = (today - datetime.timedelta(days=today.weekday() + 7)).isoformat()
+        sample["startDate"] = date
+        page.locator("#plText").fill(json.dumps(sample))
+        page.locator("[data-t=imp-check]").click()
+        page.locator("[data-t=imp-go][data-m=new]").click()
+        page.locator("[data-t=act]").click()
+        page.locator(".plan-active-card").wait_for()
+
+        page.goto(BASE + "#/heute")
+        page.get_by_role("link", name="Spontane Aktivität eintragen").click()
+        form = page.locator(".plan-activity form")
+        form.locator("[name=sport]").wait_for()
+        options = form.locator("[name=sport] option").all_text_contents()
+        ok("Konfigurierte Sportarten ohne Duplikate im Einstieg von Heute", options == ["Tennis", "Radfahren", "Schwimmen", "Sonstiges"])
+
+        page.goto(BASE + "#/plaene")
+        page.get_by_role("button", name="Vorherige Woche").click()
+        page.locator(f'.plan-day[data-date="{date}"]').click()
+        page.locator(f'.day-details-link[href="#/tag?date={date}&from=plaene"]').click()
+        page.get_by_text("Spontane Aktivität eintragen", exact=True).click()
+        form.locator("[name=sport]").select_option("Schwimmen")
+        form.locator("[name=minutes]").fill("25")
+        form.get_by_role("button", name="Aktivität speichern").click()
+        page.get_by_role("heading", name="Schwimmen", exact=True).wait_for()
+        ok("Nachgetragene Zusatzaktivität lässt Tagesaufgabe offen", page.locator(".plan-session-status").first.inner_text() == "Geplant")
+
+        page.goto(BASE + "#/fortschritt")
+        panel = page.locator(".progress-fitness")
+        panel.get_by_text("Schwimmen", exact=True).wait_for()
+        ok("Zusatzaktivität erscheint einmal im Verlauf und lässt die Planerfüllung bei null",
+           panel.get_by_text("Schwimmen", exact=True).count() == 1 and panel.locator(".progress-plan strong, .progress-plan .h b").last.inner_text().startswith("0/"))
+
+        page.goto(BASE + "#/tag?date=" + date + "&from=plaene")
+        page.get_by_text("Spontane Aktivität eintragen", exact=True).click()
+        form.locator("[name=sport]").select_option("Radfahren")
+        target = form.locator("[name=replaces] option").nth(1).get_attribute("value")
+        form.locator("[name=replaces]").select_option(target)
+        form.get_by_role("button", name="Aktivität speichern").click()
+        page.get_by_text("Ersetzt durch Radfahren", exact=True).wait_for()
+        records = "(await new Promise(resolve => { const r = indexedDB.open('movehub'); r.onsuccess = () => { const q = r.result.transaction('sessionLogs').objectStore('sessionLogs').getAll(); q.onsuccess = () => resolve(q.result); }; }))"
+        saved = page.evaluate("async () => " + records)
+        ok("Ersatz schreibt genau eine Planrückmeldung ohne fiktive Ist-Dauer",
+           len(saved) == 2 and sum(x.get("replacementActivity") == "Radfahren" and x["date"] == date and "actualDurationMin" not in x for x in saved) == 1)
+        page.goto(BASE + "#/fortschritt")
+        panel.get_by_text("Radfahren", exact=True).wait_for()
+        ok("Der Ersatz zählt im Plan genau einmal", panel.locator(".progress-plan .h b").last.inner_text().startswith("1/"))
+
+        page.goto(BASE + "#/einstellungen")
+        page.locator("#otherSports").fill("Klettern")
+        profile.get_by_role("button", name="Profil speichern").click()
+        until(page, "() => document.querySelector('#toast').textContent.includes('gespeichert')")
+        page.goto(BASE + "#/tag?date=" + date + "&from=plaene")
+        page.get_by_role("heading", name="Schwimmen", exact=True).wait_for()
+        ok("Umbenennung oder Entfernung ändert alte Einträge nicht",
+           form.locator("[name=sport] option").all_text_contents() == ["Tennis", "Radfahren", "Klettern", "Sonstiges"])
+        future = (today + datetime.timedelta(days=1)).isoformat()
+        page.goto(BASE + "#/tag?date=" + future + "&from=plaene")
+        page.reload()
+        page.get_by_role("heading", name="Tagesdetails", exact=True).first.wait_for()
+        ok("Zukünftige Tage bieten keine spontane Erfassung", form.count() == 0)
+
+        page.goto(BASE + "#/plaene")
+        page.locator(".plan-active-card > summary").click()
+        page.locator(".plan-manage > summary").click()
+        page.once("dialog", lambda d: d.accept())
+        page.locator("[data-t=complete]").click()
+        correction = page.get_by_role("link", name="Korrektur am abgeschlossenen Plan")
+        correction.click()
+        page.locator("[data-t-form=history-date] [name=date]").fill(date)
+        page.get_by_role("button", name="Plantag anzeigen").click()
+        page.get_by_text("Ersetzt durch Radfahren", exact=True).wait_for()
+        ok("Abgeschlossener Plantag ohne reguläre Trainingsrückmeldung", page.locator("[data-t=day-undo], [data-t=day-done]").count() == 0)
+        page.get_by_text("Aktivität im abgeschlossenen Plan korrigieren", exact=True).click()
+        form.locator("[name=sport]").select_option("")
+        form.locator("[name=customSport]").fill("Spaziergang")
+        page.once("dialog", lambda d: d.dismiss())
+        form.get_by_role("button", name="Korrektur bestätigen").click()
+        ok("Abbruch speichert keine Korrektur", len(page.evaluate("async () => " + records)) == 2)
+        page.once("dialog", lambda d: d.accept())
+        form.get_by_role("button", name="Korrektur bestätigen").click()
+        page.get_by_role("heading", name="Spaziergang", exact=True).wait_for()
+        ok("Bewusste Korrektur speichert einen zusätzlichen Eintrag", len(page.evaluate("async () => " + records)) == 3)
+
+        page.goto(BASE + "#/plaene")
+        page.locator("[data-t=arch]").click()
+        page.locator("[data-t=unarch]").click()
+        page.locator(".plan-library-card .status-completed").wait_for()
+        correction.wait_for()
+        ok("Archivieren und Wiederherstellen lässt den Plan abgeschlossen", page.locator("[data-t=act]").count() == 0)
+        page.get_by_role("button", name="Plan importieren", exact=True).click()
+        sample["revision"] = (sample.get("revision") or 1) + 1
+        page.locator("#plText").fill(json.dumps(sample))
+        page.locator("[data-t=imp-check]").click()
+        page.get_by_text("Dieser Plan ist abgeschlossen.", exact=False).wait_for()
+        ok("Import kann abgeschlossene Fassung nur kopieren", page.locator("[data-t=imp-go][data-m=replace]").count() == 0)
+        page.locator("[data-t=imp-cancel]").click()
+
+        page.locator("[data-t=arch]").click()
+        page.locator(".plan-library-card .status-archived").wait_for()
+        page.goto(BASE + "#/einstellungen")
+        with page.expect_download() as downloaded:
+            page.locator("[data-act=export]").click()
+        path = os.path.join(tmp, "aktivitaeten.json")
+        downloaded.value.save_as(path)
+        with open(path, encoding="utf-8") as file:
+            backup = json.load(file)["data"]
+        ok("Sicherung enthält Abschlusszeitpunkt, Ersatz und Zusatz",
+           backup["plans"][0]["status"] == "archived" and bool(backup["plans"][0].get("completedAt")) and len(backup["sessionLogs"]) == 3)
+        page.on("dialog", lambda d: d.dismiss() if "vorher als Datei" in d.message else d.accept())
+        with page.expect_file_chooser() as picker:
+            page.locator("[data-act=pick]").click()
+        picker.value.set_files(path)
+        until(page, "() => document.querySelector('#toast').textContent.includes('wiederhergestellt')")
+        page.goto(BASE + "#/plaene")
+        page.locator("[data-t=unarch]").click()
+        page.locator(".plan-library-card .status-completed").wait_for()
+        ok("Wiederhergestellte Sicherung schützt den abgeschlossenen Plan",
+           correction.count() == 1 and page.locator("[data-t=act]").count() == 0)
+
+
+
 atexit.register(save_diagnostics)
 with sync_playwright() as p:
     b = p.chromium.launch(); ctx = b.new_context(viewport={"width": 390, "height": 844}, accept_downloads=True); ctx.tracing.start(screenshots=True, snapshots=True, sources=True); pg = ctx.new_page()
@@ -373,7 +506,7 @@ with sync_playwright() as p:
     ok("Vier gleich große Navigationskacheln mit richtigen Zielen", tl.count() == 4 and len({(round(b["width"]), round(b["height"])) for b in bx}) == 1 and 112 <= bx[0]["height"] <= 124 and [tl.nth(i).get_attribute("href") for i in range(4)] == ["#/plaene", "#/apps", "#/fortschritt", "#/einstellungen"], str(bx[:1]))
     ok("Statuskarte in Brand Navy mit weißer Schrift", pg.evaluate("(() => { const s = getComputedStyle(document.querySelector('.status')); return s.backgroundColor + '|' + getComputedStyle(document.querySelector('.status h2')).color; })()") == "rgb(26, 43, 60)|rgb(255, 255, 255)")
     ok("Startseite ohne dauerhaft sichtbare Eingabefelder", pg.locator("main input:visible, main textarea:visible, main select:visible").count() == 0)
-    ok("Dein Tag: Ernährung, heutige Einheit, Tennis; kein Wiegetag ohne Auswahl", "Ernährung dokumentieren" in main and "Gehen und Joggen" in main and "Tennis gespielt?" in main and "Wiegetag" not in main, main[:400])
+    ok("Dein Tag: Ernährung, heutige Einheit, spontane Aktivität; kein Wiegetag ohne Auswahl", "Ernährung dokumentieren" in main and "Gehen und Joggen" in main and "Spontane Aktivität eintragen" in main and "Wiegetag" not in main, main[:400])
     pg.locator("button", has_text="Gewicht freiwillig eintragen").click(); pg.wait_for_timeout(200)
     ok("Freiwilliges Gewicht über Dialog erreichbar", pg.locator("dialog#wDlg").is_visible())
     pg.locator("dialog#wDlg input[name=kg]").fill("90"); pg.locator("dialog#wDlg .btn.p").click(); pg.wait_for_timeout(500)
@@ -458,8 +591,12 @@ with sync_playwright() as p:
     ok("Wiegetag erscheint als Aufgabe auf der Startseite", "Heute ist dein Wiegetag" in mr)
     r.locator(".task button", has_text="Eintragen").first.click(); r.locator("dialog#wDlg input[name=kg]").fill("88"); r.locator("dialog#wDlg .btn.p").click(); r.wait_for_timeout(500)
     ok("Nach Eintrag am Wiegetag gilt die Aufgabe als erledigt", "Gewicht eingetragen" in r.inner_text("main") and "Heute ist dein Wiegetag" not in r.inner_text("main"))
-    r.locator(".task", has_text="Tennis gespielt").locator("button").click(); r.wait_for_timeout(200); r.locator("dialog#tDlg [data-action='plans.tennis'][data-e=medium]").click(); r.wait_for_timeout(500)
-    ok("Startseite: Tennis über benannte Aktion eintragen", "Tennis eingetragen" in r.locator(".day").inner_text())
+    r.get_by_role("link", name="Spontane Aktivität eintragen").click()
+    activity = r.locator(".plan-activity form")
+    activity.locator("[name=sport]").select_option("Tennis")
+    activity.get_by_role("button", name="Aktivität speichern").click()
+    r.get_by_role("heading", name="Tennis", exact=True).wait_for()
+    ok("Startseite: Tennis als spontane Aktivität erfassen", r.get_by_text("Zusätzlich erfasst", exact=True).count() == 1)
     xs = json.loads(json.dumps(pr)); xs["planId"] = "xss-test"; xs["planName"] = '<img src=x onerror="window.__x=1"><b>fett</b>'
     r.goto(BASE + "#/plaene"); r.wait_for_selector("[data-t=imp-new]"); r.locator("[data-t=imp-new]").click(); r.fill("#plText", json.dumps(xs)); r.locator("[data-t=imp-check]").click(); r.wait_for_timeout(500)
     ok("Eingeschleuster HTML-Code im Plan wird als Text angezeigt und nie ausgeführt", r.evaluate("window.__x") is None and "<img src=x" in r.inner_text("main") and r.locator("main img").count() == 0)
@@ -475,6 +612,7 @@ with sync_playwright() as p:
     ok("Sicherung mit fehlerhaftem Plan wird abgelehnt, bestehende Daten bleiben", "99 kg" in q.inner_text("main"))
     check_plan_integrity(b)
     check_weight_backfill(b)
+    check_spontaneous_activities(b)
     if not all(r[1] for r in res):
         pg.screenshot(path=os.path.join(tmp, "failure.png"), full_page=True)
     ctx.tracing.stop(path=os.path.join(tmp, "playwright-trace.zip")); trace_saved = True

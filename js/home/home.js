@@ -22,10 +22,11 @@ export async function homeScreen() {
     else rows.push(task(c, h.name, `${esc(h.description)}${x.url ? ` <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.appName)} öffnen</a>` : ''}`, x.done ? 'Erledigt' : 'Offen', `<button class="a" data-action="${x.done ? 'settings.habitUndo' : 'settings.habitDone'}" data-id="${esc(h.id)}" aria-label="${x.done ? 'Zurücknehmen' : 'Als erledigt markieren'}">${x.done ? '↺' : '✓'}</button>`, x.done));
   }
   if (pc?.state === 'active') {
-    for (const s of pc.sessions) rows.push(task('fit', s.name, `${s.min} Min${s.optional ? ' · optional' : ''}`, ({ completed: 'Erledigt', partial: 'Teilweise erledigt', aborted: 'Abgebrochen', not_done: 'Nicht erledigt' })[s.log?.status] || 'Geplant', '<a class="a" href="#/tag">Ansehen</a>', s.log?.status === 'completed'));
+    for (const s of pc.sessions) rows.push(task('fit', s.name, `${s.min} Min${s.optional ? ' · optional' : ''}`, s.log?.replacementActivity ? esc('Ersetzt durch ' + s.log.replacementActivity) : ({ completed: 'Erledigt', partial: 'Teilweise erledigt', aborted: 'Abgebrochen', not_done: 'Nicht erledigt' })[s.log?.status] || 'Geplant', '<a class="a" href="#/tag">Ansehen</a>', s.log?.status === 'completed'));
     if (!pc.sessions.length) rows.push(task('hea', 'Ruhetag', 'Heute ist bewusst frei. Erholung gehört zum Training.', '', '', false));
-    const tl = pc.logs.find(l => l.refKey === 'extra:tennis' && l.date === d);
-    if (tl || !pc.sessions.some(s => s.type === 'tennis')) rows.push(tl ? task('fit', 'Tennis eingetragen', 'Zählt als Aktivität.', 'Erledigt', '', true) : task('fit', 'Tennis gespielt?', 'Optional eintragen.', '', '<button class="a" data-o="open" data-d="tDlg">Eintragen</button>'));
+    for (const log of pc.logs.filter(l => l.date === d && l.refKey?.startsWith('extra:'))) {
+      rows.push(task('fit', log.name || (log.refKey === 'extra:tennis' ? 'Tennis' : 'Spontane Aktivität'), 'Zusätzlich erfasst.', 'Erledigt', '', true));
+    }
   }
   const b = await backupStatus();
   if (b.due) rows.push(task('mot', 'Datensicherung', `Die letzte ist ${b.days} Tage her.`, '', '<a class="a" href="#/einstellungen">Sichern</a>'));
@@ -35,10 +36,9 @@ export async function homeScreen() {
   <nav class="tiles" aria-label="Bereiche">${TILES.map(([h, t, s, p]) => `<a class="tile2" href="${h}"><i>${svg(p)}</i><div><b>${t}</b><span>${s}</span></div></a>`).join('')}</nav>
   <section class="status" aria-label="Status"><div class="lbl"><span class="dot d-${st.dot}"></span>${esc(st.label)}</div><h2>${esc(st.title)}</h2><p>${esc(st.text)}</p><a class="act" href="${st.action.href}">${esc(st.action.label)}</a></section>
   <section class="card day" aria-label="Dein Tag"><h2>Dein Tag</h2>${rows.length ? rows.join('') : '<p class="mut">Heute ist nichts offen.</p>'}
-  <div><button class="linkbtn" data-o="open" data-d="wDlg">Gewicht freiwillig eintragen</button><a class="linkbtn" href="#/tag">Heute im Detail</a></div></section>
+  <div>${pc?.state === 'active' ? '<a class="linkbtn" href="#/tag?activity=1">Spontane Aktivität eintragen</a>' : ''}<button class="linkbtn" data-o="open" data-d="wDlg">Gewicht freiwillig eintragen</button><a class="linkbtn" href="#/tag">Heute im Detail</a></div></section>
   <section class="card facts" aria-label="Deine Entwicklung"><h2>Deine Entwicklung</h2>${facts.length ? facts.map(f => `<p><span>${esc(f.label)}</span><b>${esc(f.value)}</b></p>`).join('') : '<p class="mut">Sobald du Gewicht oder Einheiten einträgst, erscheint hier deine Entwicklung.</p>'}<a class="linkbtn" href="#/fortschritt">Zum Fortschritt</a></section>
-  <dialog id="wDlg"><h2>Gewicht eintragen</h2>${weightForm()}<button class="btn" data-o="close">Abbrechen</button></dialog>
-  <dialog id="tDlg"><h2>Tennis gespielt</h2><p class="mut">Wie anstrengend war es?</p><div class="bar">${[['light', 'Leicht'], ['medium', 'Mittel'], ['hard', 'Anstrengend']].map(([e, l]) => `<button class="btn" data-action="plans.tennis" data-e="${e}">${l}</button>`).join('')}</div><button class="btn" data-o="close">Abbrechen</button></dialog>`;
+  <dialog id="wDlg"><h2>Gewicht eintragen</h2>${weightForm()}<button class="btn" data-o="close">Abbrechen</button></dialog>`;
 }
 listen('click', 'home', e => {
   const el = e.target.closest('[data-o]'); if (!el) return;
@@ -52,5 +52,8 @@ export async function detailScreen() {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || addDays(date, 0) !== date) {
     return '<h1>Ungültiges Datum</h1><a href="#/plaene">Zur Wochenplanung</a>';
   }
-  return dayScreen(nutrition => habitsToday(date, nutrition), await getRoutine(), date, params.get('from') === 'plaene');
+  return dayScreen(nutrition => habitsToday(date, nutrition), await getRoutine(), date, params.get('from') === 'plaene', {
+    historyPlan: params.get('plan'),
+    openActivity: params.get('activity') === '1',
+  });
 }

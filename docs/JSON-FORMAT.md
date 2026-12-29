@@ -130,3 +130,10 @@ Beim Wiederverwenden bleiben die Abstände zum Start in lokalen Kalendertagen er
 Ab 1.3-dev05 sind eigenständige datierte Aufgaben in Woche und Tagesdetails sichtbar. Ihre Bestätigung wird unter der vorhandenen Plan-ID, dem lokalen Datum und der Referenz `task:<id>` im vorhandenen Protokoll gespeichert. Sicherungen enthalten diese Einträge. Sportliche Auswertungen und die Bereinigung alter Trainingsprotokolle lassen sie aus. Bei einer manuellen Planüberprüfung erscheint die Anzahl abgeschlossener Aufgaben in der gewählten Zusammenfassung. Details zur Erledigung erfordern zusätzlich das Einzelprotokoll.
 
 Der Bericht übernimmt nur bekannte Planfelder, darunter die unterstützten Felder von `extensions.personalPlanning`. Unbekannte Zusatzfelder, eingebettete Historie und Quelldaten bleiben lokal. Das Profil im Plan-JSON ist leer. Für die eigenen Profildaten gilt die separate Auswahl. Bei abgewähltem App-Katalog entfallen strukturierte App-Verweise und zugehörige Empfehlungen. Freitexte können weiterhin Namen oder persönliche Angaben enthalten.
+
+
+### Spontane Aktivitäten und Abschluss in der Sicherung
+
+Zusätzliche Aktivitäten verwenden in `sessionLogs` eine eigene Referenz `extra:activity:<id>`. `name` hält die zum Eintrag gewählte Sportart fest. Ein Ersatz nutzt dieselbe Referenz wie die geplante Einheit und speichert den Namen der Ersatzsportart in `replacementActivity` (1 bis 100 Zeichen). Dauer und Belastung sind optional. Der Ersatz ist genau ein abgeschlossener Protokolleintrag. Ohne Ist-Dauer werden dafür keine Minuten aus der Planvorgabe abgeleitet. Historische Tennis-Einträge unter `extra:tennis` bleiben lesbar.
+
+Sicherungen im Format 1.1 übernehmen den vorhandenen Abschlusszeitpunkt als optionales `completedAt` neben `status` und `plan`. Damit kann ein archivierter, abgeschlossener Plan nach dem Einlesen seinen Abschlussschutz behalten. Alte Sicherungen 1.0 und 1.1 bleiben lesbar. Ein fehlender Abschlusszeitpunkt lässt sich aus einem alten Archivstatus allein nicht rekonstruieren.
