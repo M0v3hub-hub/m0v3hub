@@ -1,3 +1,35 @@
+# 1.4-dev03 – Motivationsangebote, Meilensteine und mobile Wochenübersicht
+
+Der Branch `movehub/v1.4-dev03` baut auf `movehub/v1.4-dev02` bei `996dc51` auf.
+
+- In den Tagesdetails führt eine zusätzliche Aktion direkt zum konkreten Inhalt einer Begleitung oder Motivationsaufgabe. Voraussetzung ist ein eindeutiger HTTPS-Link zum Start-Host der zugeordneten App. Der normale App-Zugang bleibt erhalten. MoveHub ruft Inhalte ausschließlich auf Wunsch auf und prüft ihre Verfügbarkeit nicht online.
+- „Fortschritt“ zeigt unter „Motivation“ die geplanten Meilensteine des aktiven Plans bereits vor der ersten erledigten Einheit. „Erreicht“ kennzeichnet die bisherigen belegten Trainingserfolge. Für freie Kriterien bleibt die Beurteilung beim Nutzer.
+- Ab 336 px Breite stehen alle sieben Wochentage in einer Zeile. Darunter verteilen sie sich auf vier und drei Felder, damit jede Touchfläche mindestens 48 px breit bleibt.
+
+| Datei | Änderung und Grund |
+|---|---|
+| `README.md` | Den sichtbaren Entwicklungsstand und die drei Änderungen der Bedienung für den Projekteinstieg zusammenfassen. |
+| `css/plans.css` | Die sieben Tagesknöpfe auf schmalen Bildschirmen über den seitlichen Innenabstand hinaus zentrieren, unter 336 px umbrechen und lange Linktexte umbrechen lassen. |
+| `docs/BACKLOG.md` | Die umgesetzten Oberflächen und die offenen Browser-, Geräte- und ChatGPT-Prüfungen trennen. |
+| `docs/BEDIENUNG.md` | Erklären, wie man einen konkreten Inhalt öffnet und wo die Planvorgaben vor dem ersten Training sichtbar sind. Den Umbruch sehr schmaler Wochenansichten beschreiben. |
+| `docs/CHANGELOG.md` | Basis, Nutzen, Dateiliste, Prüfungen und Grenzen für diesen Entwicklungsstand festhalten. |
+| `docs/CODEMAP.md` | Den internen Export `motivationLink` im generierten Modulverzeichnis nachführen. |
+| `docs/JSON-FORMAT.md` | Dokumentieren, unter welchen Bedingungen vorhandene Angebotsfelder eine Direktaktion erhalten, damit die bisherige Importkompatibilität klar bleibt. |
+| `docs/TESTPROTOKOLL.md` | Durchgeführte Prüfungen, technische Grenzen der Simulation und ausstehende Abnahme festhalten. |
+| `js/core/version.js` | Die in der App sichtbare Entwicklungsversion auf 1.4-dev03 setzen. |
+| `js/modules/plans/domain/validate.js` | Eine reine Prüfung für eindeutige HTTPS-Inhaltslinks zum hinterlegten App-Host ergänzen. Unklare Ziele bleiben Text. |
+| `js/modules/plans/training.js` | In den Tagesdetails passende Inhalte bei Begleitungen und eigenständigen Motivationsaufgaben als separate Aktion neben dem bisherigen App-Zugang anbieten. |
+| `js/modules/progress/history.js` | Die Meilensteine des aktiven Plans mit Kriterium und optionalem Phasennamen in die bestehende Ansicht integrieren. Belegte Trainingserfolge eindeutig beschriften. |
+| `sw.js` | Den Offline-Cache passend zur App-Version wechseln. Die Assetliste bleibt unverändert. |
+| `tests/e2e.py` | Den vorhandenen isolierten Browserablauf um Prüfungen für Kopfzeilenlogos, Zielgrößen, beide Linkarten und Meilensteine vor und nach einer Einheit erweitern. |
+| `tests/run.mjs` | Einen gültigen Direktlink und Gegenbeispiele für fehlende App-Startadresse, fremde Hosts, unsichere, mehrdeutige und generische Ziele absichern. |
+
+Unverändert bleiben der KI-Prompt 2.6, die Modulgrenzen, App-Verwaltung, Navigation, Status- und Fortschrittsberechnung, Speicherung, Plan- und Sicherungsformate sowie Markenassets. Keine Migration und keine Veröffentlichung.
+
+Im virtuellen V8-Testlauf bestanden 145 Logikprüfungen und 14 Konsistenzprüfungen. Die Modulgrenzen und 461 kontrollierte HTML-Einsetzstellen waren unauffällig. Die simulierten Abläufe für Pläne, Fortschritt, Sicherungen und KI-Vorschau bestanden. Rasterbreiten wurden rechnerisch und die Symbolverweise sowie PNG-Größen statisch geprüft.
+
+Der Cloud-Rechner startete nicht. Node- und Browserabnahme, reale Geräteprüfung und Live-Verfügbarkeit externer Angebote sind offen. Keine CI auf diesem Branch ausgelöst. Einzelheiten und Grenzen stehen im [Testprotokoll](TESTPROTOKOLL.md).
+
 # 1.4-dev02 – KI-Planungsauftrag 2.6
 
 Der Branch `movehub/v1.4-dev02` baut auf `movehub/v1.4-dev01` bei `fdd0c0f` auf.

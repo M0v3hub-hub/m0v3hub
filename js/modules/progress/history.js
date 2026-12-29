@@ -38,6 +38,15 @@ export async function developmentFor(d) { const logs = await getLogs(); return d
 export const aiContext = async () => ({ weights: await weightsDaily() });
 export const weightForm = () => `<form data-h-form="weight"><div class="row"><input name="kg" type="number" inputmode="decimal" step="0.1" min="30" max="400" placeholder="Gewicht in kg" aria-label="Gewicht in kg"><input name="comment" placeholder="Kommentar (optional)" aria-label="Kommentar"></div><button class="btn p">Gewicht speichern</button></form>`;
 
+function milestoneRows(plan, logs) {
+  const planned = (plan?.extensions?.personalPlanning?.milestones || []).map(item => {
+    const phase = item.phaseId && plan.phases.find(p => p.id === item.phaseId);
+    return `<div class="progress-history-row"><span><b>○ Geplant · ${esc(item.title)}</b>${phase ? '<small>' + esc(phase.name) + '</small>' : ''}<small>${esc(item.criterion)}</small></span></div>`;
+  }).join('');
+  const reached = milestones(logs).map(m => `<div class="progress-history-row"><span><b>✓ Erreicht</b> · ${esc(m)}</span></div>`).join('');
+  return planned + reached || '<p class="progress-muted">Der erste Meilenstein ist die erste erledigte Einheit.</p>';
+}
+
 export async function progressScreen() {
   const raw = await weights(), ws = dailyWeights(raw), d = today();
   const logs = (await getLogs()).sort((a, b) => (b.loggedAt || '').localeCompare(a.loggedAt || ''));
@@ -93,7 +102,7 @@ export async function progressScreen() {
     <div class="progress-grid progress-motivation-grid">
       <div class="progress-inner"><h3>Zielentwicklung</h3>${goals.length ? goals.map(g => `<div class="progress-history-row"><span><b>${esc(g.title)}</b>${g.phases.length ? '<small>' + esc(g.phases.join(', ')) + '</small>' : ''}</span><span>${esc(g.state)}</span></div>`).join('') : '<p class="progress-muted">Keine Ziele im aktiven Plan hinterlegt.</p>'}</div>
       <div class="progress-inner"><h3>Abgeschlossene Trainingspläne</h3>${completedPlans.length ? completedPlans.sort((a,b)=>(b.completedAt||'').localeCompare(a.completedAt||'')).map(p => `<div class="progress-history-row"><span><b>${esc(p.name)}</b><small>${p.completedAt ? stamp(p.completedAt) : 'Abschlussdatum nicht gespeichert'}</small></span></div>`).join('') : '<p class="progress-muted">Noch kein Trainingsplan ausdrücklich abgeschlossen.</p>'}</div>
-      <div class="progress-inner"><h3>Meilensteine</h3>${milestones(logs).map(m => `<p>✓ ${esc(m)}</p>`).join('') || '<p class="progress-muted">Der erste Meilenstein ist die erste erledigte Einheit.</p>'}</div>
+      <div class="progress-inner"><h3>Meilensteine</h3>${milestoneRows(snapshot.plan, logs)}</div>
       <div class="progress-inner"><h3>Erkenntnisse &amp; Zusammenhänge</h3>${ins.length ? ins.map(x => `<div class="progress-history-row"><span><b>${esc(x.pillar)}</b><small>${esc(x.text)}</small></span></div>`).join('') : '<p class="progress-muted">Sobald genügend Trainings- und Gewichtsdaten vorliegen, erscheinen hier sachliche Zusammenfassungen.</p>'}</div>
     </div>
   </section>

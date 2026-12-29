@@ -1,6 +1,6 @@
 // Tests der domain-Schicht: node tests/run.mjs
 import { readFileSync } from 'node:fs';
-import { validatePlan, matchingRoutine } from '../js/modules/plans/domain/validate.js';
+import { validatePlan, matchingRoutine, motivationLink } from '../js/modules/plans/domain/validate.js';
 import { sessionsOn, weekNo, delays, planNowText, preservesPlanHistory, copyForStart } from '../js/modules/plans/domain/calendar.js';
 import { addDays, weekday, monday } from '../js/core/dates.js';
 const plan = JSON.parse(readFileSync(new URL('../examples/beispielplan-einstieg.json', import.meta.url)));
@@ -303,6 +303,20 @@ t('F4: Zielentwicklung und Erkenntnisse nutzen nur echte Daten', (() => {
   const ins = insights({ logs: [L('2026-02-04', 't-runwalk', { actualDurationMin: 25 }), L('2026-02-06', 't-runwalk', { actualDurationMin: 30 })], weights: [{ date: '2026-02-01', weightKg: 92 }, { date: '2026-02-10', weightKg: 91 }], today: '2026-02-12' });
   return gp.length === plan.goals.length && ins.some(x => x.pillar === 'Fitness') && ins.some(x => x.pillar === 'Ernährung / Gewicht') && insights({ logs: [], weights: [], today: '2026-02-12' }).length === 0;
 })());
+
+const audioHost = 'https://audio.example.org';
+const episode = audioHost + '/episode/folge-1?part=2&lang=de';
+t('Konkreter Inhaltslink zum App-Start-Host', motivationLink('Folge 1 · Testaudio ' + episode, audioHost + '/') === episode);
+t('Andere App, kein Startlink oder Fremdhost bleiben Text', !motivationLink(episode) &&
+  !motivationLink(episode, 'https://andere.example.org') && !motivationLink(episode, 'http://audio.example.org') &&
+  !motivationLink('https://audio.example.org.invalid/episode/1', audioHost));
+t('Startseite, Suche und mehrdeutige Angebote bleiben Text', [audioHost, audioHost + '/search/laufen',
+  audioHost + '/playlist', episode + ' ' + episode, 'Siehe Podcast'].every(value => !motivationLink(value, audioHost)) &&
+  !motivationLink(episode, audioHost + '/episode/folge-1/'));
+t('Keine unsicheren Inhaltslinks', ['javascript:alert(1)', 'http://audio.example.org/episode/1',
+  audioHost + '@fremd.example.org/episode/1', audioHost + ':8888/episode/1', audioHost + '/episode/../1',
+  audioHost + '/episode/%2e%2e', audioHost + '/redirect/1', audioHost + '/episode/1?next=https%3A%2F%2Fexample.org',
+  audioHost + '/episode/1"><img', audioHost + '\\@example.org/episode/1'].every(value => !motivationLink(value, audioHost)));
 
 const personal = structuredClone(plan);
 personal.extensions = { personalPlanning: {

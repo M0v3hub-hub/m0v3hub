@@ -42,15 +42,38 @@ def check_plan_integrity(browser):
     context = browser.new_context(viewport={"width": 360, "height": 800}, color_scheme="dark", accept_downloads=True)
     page = context.new_page()
     page.on("dialog", lambda d: d.dismiss() if "vorher als Datei" in d.message else d.accept())
+    page.goto(BASE + "#/heute")
+    logo = page.locator(".brand .logo")
+    logo.wait_for()
+    for theme in ("light", "dark"):
+        page.emulate_media(color_scheme=theme)
+        ok("Kopfzeile im Modus " + theme, "movehub-" + theme + ".svg" in
+           logo.evaluate("el => getComputedStyle(el).backgroundImage"))
     page.goto(BASE + "#/plaene")
+    page.locator(".plan-day").first.wait_for()
+    for width in (320, 336, 347, 348, 360, 390, 1280):
+        page.set_viewport_size({"width": width, "height": 800})
+        boxes = page.locator(".plan-day").evaluate_all("""days => days.map(day => {
+            const {left, right, top, width, height} = day.getBoundingClientRect();
+            return {left, right, top, width, height};
+        })""")
+        ok(f"Wochenraster mit 48-px-Zielen bei {width} px", len(boxes) == 7 and
+           all(b["width"] >= 48 and b["height"] >= 48 and b["left"] >= 0 and b["right"] <= width for b in boxes) and
+           len({b["top"] for b in boxes}) == (2 if width < 336 else 1))
+    page.set_viewport_size({"width": 360, "height": 800})
     page.get_by_role("button", name="Plan importieren", exact=True).click()
     sample = json.loads(json.dumps(plan))
     start = today - datetime.timedelta(days=today.weekday() + 7)
     sample["startDate"] = start.isoformat()
     sample["internal"] = "PRIVAT_MARKER"
+    # Synthetische Ziele nur im DOM prüfen, keine externen Seiten aufrufen.
+    direct = "https://open.spotify.com/episode/test-1?part=1&lang=de"
     sample["extensions"] = {"personalPlanning": {
-        "tasks": [{"id": "test", "area": "motivation", "title": "Testaufgabe", "date": start.isoformat()}],
-        "workouts": [{"workoutId": "w-str-1", "goal": "Stabilität"}],
+        "tasks": [{"id": "test", "area": "motivation", "title": "Testaufgabe", "date": start.isoformat(),
+                   "appId": "spotify", "offer": "Spotify https://open.spotify.com/episode/test-2"}],
+        "workouts": [{"workoutId": "w-str-1", "goal": "Stabilität",
+                      "companion": {"appId": "spotify", "text": "Testfolge · Spotify " + direct}}],
+        "milestones": [{"title": "Test <Etappe>", "criterion": "Ruhig durchhalten", "phaseId": sample["phases"][0]["id"]}],
         "impulses": [{"date": (start + datetime.timedelta(days=41)).isoformat(), "text": "Impuls"}]}}
     page.fill("#plText", json.dumps(sample))
     page.locator("[data-t=imp-check]").click()
@@ -81,9 +104,26 @@ def check_plan_integrity(browser):
     page.locator(".plan-session").first.wait_for()
     ok("Zukunft nur verschiebbar", page.locator("[data-t=day-done], [data-t=day-miss]").count() == 0 and
        page.locator(".plan-move").count() > 0)
+    page.goto(BASE + "#/fortschritt")
+    milestones = page.locator(".progress-motivation .progress-inner").filter(has_text="Meilensteine")
+    before = milestones.inner_text()
+    ok("Planmeilenstein vor dem ersten Training", "Geplant · Test <Etappe>" in before and
+       "Ruhig durchhalten" in before and sample["phases"][0]["name"] in before and "Erreicht" not in before)
     page.goto(BASE + "#/tag?date=" + start.isoformat() + "&from=plaene")
+    page.locator("[data-t=day-done]").first.wait_for()
+    link = page.locator(".plan-companion .plan-content-link")
+    ok("Begleitung und eigenständige Aufgabe mit separaten Inhaltslinks", link.get_attribute("href") == direct and
+       link.get_attribute("rel") == "noopener noreferrer" and link.get_attribute("target") == "_blank" and
+       page.locator(".area-motivation .plan-content-link").get_attribute("href") == "https://open.spotify.com/episode/test-2" and
+       page.locator(".plan-companion a").count() == 2 and page.locator(".plan-companion button").count() == 0 and
+       page.locator("[data-t=personal-done]").count() == 1)
     page.locator("[data-t=day-done]").first.click()
     page.locator("[data-t=day-undo]").first.wait_for()
+    page.emulate_media(color_scheme="light")
+    page.goto(BASE + "#/fortschritt")
+    after = milestones.inner_text()
+    ok("Erste Einheit belegt, freies Plankriterium unverändert", "Erreicht · Erste Einheit geschafft" in after and
+       "Geplant · Test <Etappe>" in after)
     page.goto(BASE + "#/plaene")
     page.locator(".plan-active-card > summary").click()
     page.locator(".plan-manage > summary").click()

@@ -16,7 +16,7 @@
 
 **Pläne:**
 - Tippe auf den Namen des aktiven Trainingsplans für Beschreibung, Fortschritt, Phasen und Verwaltung. Beim Einstieg ist der Abschnitt geschlossen.
-- Die Wochenübersicht zeigt sieben Tage. Mit den Pfeilen wechselst du die Kalenderwoche; „Heute“ springt zurück. Kalenderwoche und Planwoche werden getrennt angezeigt.
+- Die Wochenübersicht zeigt sieben Tage. Unter 336 Pixeln Bildschirmbreite stehen sie in zwei Zeilen. Mit den Pfeilen wechselst du die Kalenderwoche. „Heute“ springt zurück. Kalenderwoche und Planwoche werden getrennt angezeigt.
 - Wähle einen Tag. Die Karte darunter zeigt seine Aufgaben und den Tagesfortschritt. „Tagesdetails öffnen“ führt zur Durchführung. Die Punkte in der Woche stehen für vorhandene Aufgabenbereiche. Offene optionale Trainings gehen erst nach bestätigter Durchführung in den Tagesfortschritt ein. Auch ohne Trainingsplan zeigt die Woche fällige Gewohnheiten, Ernährungsdokumentation und Wiegetage. Heute kannst du Gewohnheiten abhaken oder eine Messung erfassen. Der App-Link öffnet die konfigurierte App. An anderen Tagen siehst du die Vorschau oder dokumentierte Gewohnheiten. Trainingsrückmeldungen sind dem ausgewählten Tag zugeordnet.
 - Ab dem Trainingstag kannst du Einheiten als erledigt oder ausgefallen markieren. Zukünftige Einheiten kannst du ansehen und verschieben. Bereits gespeicherte Rückmeldungen für zukünftige Tage bleiben im Speicher und zählen erst ab dem jeweiligen Tag. Ein App-Aufruf gilt nicht automatisch als erledigt.
 - Unter „Plan verwalten“ kannst du den aktiven Plan bearbeiten, pausieren, abschließen, abbrechen oder exportieren.
@@ -33,7 +33,7 @@
 - **Fitness** zeigt den aktiven Plan, abgeschlossene Einheiten, Trainingsminuten je Woche und die letzten Planänderungen.
 - **Health** zeigt den Gewichtsverlauf. Hier kannst du Messungen ergänzen und ältere Einträge bereinigen.
 - **Nutrition** zeigt dokumentierte Gewohnheiten im Zeitverlauf. Die Anzeige beruht auf deinen Abhakungen.
-- **Motivation** zeigt Ziele, abgeschlossene Pläne, Meilensteine und Zusammenhänge.
+- **Motivation** zeigt Ziele, abgeschlossene Pläne, Meilensteine und Zusammenhänge. Unter „Meilensteine“ siehst du die Vorgaben des aktiven Plans schon vor der ersten Einheit als „Geplant“, jeweils mit Kriterium und gegebenenfalls Phase. „Erreicht“ kennzeichnet belegte Trainingserfolge wie die erste abgeschlossene Einheit. Frei formulierte Kriterien beurteilst du selbst. Sie bleiben als Planvorgaben sichtbar.
 
 **Einstellungen:** Profil, Alltagsroutine (optional, eingeklappt), Gewohnheiten, Datensicherung, Sicherungserinnerung, Speicherschutz, Zurücksetzen.
 - *Wiegetage:* Bei „Gewicht erfassen“ tippst du die Wochentage an (Mo bis So). Beliebig viele, jederzeit änderbar, „Alle Tage abwählen“ möglich.
@@ -82,10 +82,12 @@ Zur Überprüfung oder Anpassung muss „Aktueller Plan“ ausgewählt sein. And
 
 Bei der Überprüfung nennt die Trainingszusammenfassung die Anzahl erledigter Planungsaufgaben. Datum und Titel der Erledigungen erscheinen erst bei ausgewähltem Einzelprotokoll. Die geplanten Aufgaben samt Terminen stehen unabhängig davon im gewählten Plan. Kontrolliere Freitexte, bevor du den Bericht weitergibst.
 
-„Aktuellen Plan überprüfen“ öffnet auf der ChatGPT-Unterseite denselben manuellen Ablauf aus Vorschau, Kopieren und gegebenenfalls Import. Geplante Meilensteine stehen mit ihrem Kriterium im aktiven Plan. Nachweisbare Trainingsmeilensteine erscheinen weiterhin im Fortschritt.
+„Aktuellen Plan überprüfen“ öffnet auf der ChatGPT-Unterseite denselben manuellen Ablauf aus Vorschau, Kopieren und gegebenenfalls Import. Geplante Meilensteine findest du sowohl im geöffneten aktiven Plan als auch unter „Fortschritt“ → „Motivation“.
 
 Der Abschnitt „App-Katalog für Planung und Workout-Abgleich“ übernimmt die Apps aller vier Bereiche aus der Apps-Seite einschließlich Kennung und hinterlegtem Status. Er kann für einen Bericht abgewählt werden. Das Profilfeld „Verwendete Fitness-Apps“ wird dafür nicht benötigt. Trainingsmittel und Trainingsmöglichkeiten bleiben Teil der Stammdaten, wenn sie für den Bericht ausgewählt sind.
 
 In der Wochenplanung zeigt die Tageskarte zunächst Aufgabenname und Status. Tippe auf den Pfeil für die Kurzinfo. Ziele und ausführliche Durchführung findest du in den Tagesdetails. „Gesamten Trainingsplan ansehen“ zeigt die Phasen mit Zeitraum.
 
 Ist einer Aufgabe eine App mit gültigem Link zugeordnet, kannst du sie in der geöffneten Kurzinfo direkt öffnen. Dadurch ändert sich der Erledigungsstatus nicht.
+
+In den Tagesdetails kannst du bei einer optionalen Begleitung oder eigenständigen Motivationsaufgabe direkt zum empfohlenen Inhalt springen. Dafür muss im Angebot ein eindeutiger HTTPS-Link zur hinterlegten Startadresse der App passen. „Inhalt in Spotify öffnen“ führt beispielsweise zum konkreten Angebot. Der normale App-Start bleibt verfügbar. Bei unklarer Zuordnung bleibt der Hinweis als Text erhalten. Erst dein Tippen öffnet einen Link. Die Verfügbarkeit prüft MoveHub nicht online.

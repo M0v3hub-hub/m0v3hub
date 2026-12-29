@@ -3,7 +3,7 @@ import * as db from '../../core/data/db.js';
 import { download } from '../../core/data/backup.js';
 import { today, addDays, monday, fmt, diffDays } from '../../core/dates.js';
 import { sessionsOn, weekNo, phaseAt, totalWeeks, delays, effStep, suggestDays, logId, phaseDates, planNowText, MOVED, preservesPlanHistory, copyForStart } from './domain/calendar.js';
-import { validatePlan, matchingRoutine } from './domain/validate.js';
+import { validatePlan, matchingRoutine, motivationLink } from './domain/validate.js';
 import { evaluate } from './domain/progression.js';
 import { listApps, appUrl } from '../apps/index.js';
 import { gptOpen, gptScreen } from '../ai/index.js';
@@ -107,12 +107,21 @@ function appLink(apps, id) {
   const app = apps.find(item => item.id === id), url = appUrl(app);
   return url ? '<a class="btn" href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(app.name) + ' öffnen</a>' : '';
 }
+function motivationOffer(label, value, apps, id) {
+  const app = apps.find(item => item.id === id);
+  const url = app?.launchUrl && appUrl(app) === app.launchUrl && motivationLink(value, app.launchUrl);
+  if (!url) return textField(label, value);
+  const description = value.replace(url, '').trim().replace(/\s+[·|–-]$/, '');
+  if (!description) return textField(label, value);
+  return textField(label, description) + '<a class="btn plan-content-link" href="' + esc(url) +
+    '" target="_blank" rel="noopener noreferrer">Inhalt in ' + esc(app.name) + ' öffnen</a>';
+}
 function workoutNotes(plan, workout, apps) {
   const notes = personal(plan)?.workouts?.find(item => item.workoutId === workout.id);
   if (!notes) return '';
   const c = notes.companion;
   return textField('Ziel', notes.goal) + textField('Durchführung', notes.instructions) + textField('Angebot', notes.offer) +
-    (c ? '<div class="plan-companion">' + textField('Optionale Begleitung', c.text) + appLink(apps, c.appId) + '</div>' : '');
+    (c ? '<div class="plan-companion">' + motivationOffer('Optionale Begleitung', c.text, apps, c.appId) + appLink(apps, c.appId) + '</div>' : '');
 }
 function strategyMarkup(plan) {
   const details = personal(plan);
@@ -138,7 +147,8 @@ function taskDetails(plan, tasks, date, apps) {
       (done ? 'Zurücknehmen' : 'Erledigt') + '</button>' : '';
     return '<article class="card day-task area-' + esc(task.area) + '"><div class="h"><h2>' + esc(task.title) +
       '</h2><span>' + esc(state) + '</span></div>' + textField('Ziel', task.goal) + textField('Durchführung', task.instructions) +
-      textField('Angebot', task.offer) + appLink(apps, task.appId) + actions + '</article>';
+      (task.area === 'motivation' ? motivationOffer('Angebot', task.offer, apps, task.appId) : textField('Angebot', task.offer)) +
+      appLink(apps, task.appId) + actions + '</article>';
   });
   const impulses = (personal(plan)?.impulses || []).filter(item => item.date === date)
     .map(item => '<p class="plan-companion">' + esc(item.text) + '</p>');

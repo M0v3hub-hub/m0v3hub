@@ -1,3 +1,24 @@
+# 1.4-dev03 – Tagesdetails, Meilensteine, Wochenansicht und Markensymbole
+
+Basis `996dc51` aus `movehub/v1.4-dev02`. Entwicklungsmodus mit synthetischen Daten.
+
+## Ausgeführt
+
+Der Cloud-Rechner scheiterte beim Start. Die Prüfungen liefen mit GitHub-Dateien in V8, angepasster Modulladung und virtuellem Dateisystem. Die Projektwerkzeuge `tools/release.mjs`, `tools/sync-sw.mjs` und `tools/codemap.mjs` wurden in dieser Umgebung für den Zielbranch ausgeführt. Die Versionsänderung betrifft App und Cache.
+
+- `tests/run.mjs` bestand mit 145 Prüfungen einschließlich vier neuer Linkprüfungen. Geprüft wurden passender HTTPS-Host und Inhaltslink, fehlende App-Adresse, fremde Hosts, Start- und Suchseiten, mehrere Links, unsichere Protokolle, Zugangsdaten, Ports und auffällige Pfade.
+- `tests/boundaries.mjs` meldete keine Verstöße. `tests/escaping.mjs` fand bei 461 Einsetzstellen keine ungesicherten Ausgaben. Alle 14 Prüfungen aus `tests/consistency.mjs` bestanden einschließlich Branch, Version, Cache, Codeübersicht und Dateiverweisen.
+- In der ersten isolierten Prüfung der Oberfläche konnte der Hilfslader einen Export in der Mitte einer Zeile nicht einlesen. Nur die temporäre Modulladung wurde korrigiert. Danach bestanden 17 Prüfungen mit simuliertem Speicher und dem erzeugten HTML aus Plänen und Fortschritt. Dazu gehörten Import, aktive Planung, Tagesansichten, beide Direktaktionen, unveränderte App-Starts, getrennte Erledigungen, Rücknahme, fremde und mehrdeutige URLs, fehlende App, Store-Fallback, Altplan und geschützte Textausgabe. Ein weiterer Durchlauf der ersten fünf Prüfungen mit einem Planstart in der Zukunft bestätigte die Sichtbarkeit geplanter Meilensteine vor Planbeginn.
+- Erneut bestanden 13 simulierte Prüfungen zu Import, Historie, Kopien und Sicherungen 1.0 und 1.1, zehn zum Ablauf von Bericht, Musterplan und Revision sowie fünf zur Kontextauswahl und Vorschau.
+- Die Rechnung mit den CSS-Regeln ergab für ganzzahlige Breiten von 320 bis 1440 px mindestens 48 px je Wochentag. Bei 360 px belegt das Raster 348 px. Unter 336 px greift bei den geprüften Breiten die zweite Zeile. Dies ist eine rechnerische Prüfung ohne Browserlayout.
+- Die zehn Dateien unter `icons/`, die Einbindung in HTML, Header und Stylesheet sowie das Manifest stimmen laut Git-Dateivergleich mit `main` bei `fe39f61` überein. Alle zehn Dateien sind in der Cache-Liste. Die sechs PNG-Dateiköpfe bestätigen die vier Manifestgrößen für `any` und `maskable` mit jeweils 192 und 512 px sowie Apple-Touch-Icon mit 180 px und Favicon mit 32 px.
+
+## Ausstehend
+
+- Node-Kommandozeile und Playwright mit Chromium waren technisch blockiert. Die Ergänzungen in `tests/e2e.py` für die beiden Kopfzeilenlogos, sieben Fensterbreiten, Inhaltslinks und Meilensteine sind noch nicht ausgeführt. Browserabnahme auf Mobil- und Desktopgrößen in Hell und Dunkel, Tastaturfokus, Scrollen und lange Texte bleiben offen.
+- Keine externen Inhalte geöffnet. Die Linkprüfung belegt weder Verfügbarkeit noch Inhalt oder Verhalten bei Weiterleitungen. Praxistest mit synthetischen Angaben in ChatGPT, Android-Installation, Launcher, Offline-Update und Datenerhalt auf einem Gerät bleiben offen.
+- Der Push auf diesen Entwicklungsbranch löst laut `.github/workflows/tests.yml` keine automatische CI aus. Keine manuelle CI oder vollständige Release-Regression gestartet. Vor einem freigegebenen Merge oder Release steht `node tools/check.mjs --e2e` aus.
+
 # 1.4-dev02 – Planungsauftrag 2.6
 
 Basis `fdd0c0f` aus `movehub/v1.4-dev01`. Synthetische Daten, Entwicklungsmodus.
