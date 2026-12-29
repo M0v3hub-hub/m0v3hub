@@ -6,7 +6,7 @@ Persönlicher Fitness- und Gesundheits-Hub als Progressive Web App (PWA): Traini
 
 ## Versionsstand
 
-**Entwicklungsstand 1.4-dev01** auf Basis der veröffentlichten Version 1.3. Er schützt Plantermine und Historie, sperrt vorzeitige Trainingsrückmeldungen und begrenzt den KI-Bericht auf die gewählten Angaben. Details stehen im [Changelog](docs/CHANGELOG.md). Für weitere Stände gelten die [Versionsregeln](AGENTS.md#branch--und-versionskonvention) und die [Branchfolge](docs/ZUSAMMENARBEIT.md).
+**Entwicklungsstand 1.4-dev02** mit KI-Prompt 2.6. Eine Prüfung liefert eine Empfehlung in Textform. Für neue oder ausdrücklich gewünschte Planänderungen gelten die [Importvorgaben](docs/JSON-FORMAT.md). Die Schutzmaßnahmen aus dev01 bleiben erhalten. Die veröffentlichte Version ist 1.3. Details stehen im [Changelog](docs/CHANGELOG.md). Für weitere Stände gelten die [Versionsregeln](AGENTS.md#branch--und-versionskonvention) und die [Branchfolge](docs/ZUSAMMENARBEIT.md).
 
 ## Version 1.3
 

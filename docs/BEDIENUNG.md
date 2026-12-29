@@ -49,12 +49,16 @@
 
 ## Mit ChatGPT einen Plan erstellen oder anpassen
 
-1. Pläne → „Mit ChatGPT erstellen oder anpassen“.
-2. Aufgabe wählen, optional eine Anmerkung schreiben, Angaben ab- oder anwählen. Die Vorschau enthält die Standardregeln, den Auftrag und die ausgewählten Angaben. Die Vorschau zeigt genau, was kopiert wird.
+1. Öffne unter „Pläne“ die Funktion „Mit ChatGPT planen“.
+2. Aufgabe wählen, optional eine Anmerkung schreiben, Angaben ab- oder anwählen. Prüfe in der Vorschau die Standardregeln, deinen Auftrag und die ausgewählten Angaben.
 3. „Kopieren und ChatGPT öffnen“, im Chat einfügen und senden.
-4. ChatGPTs Antwort (nur das JSON) kopieren. In MoveHub: Pläne → „Plan importieren“ → einfügen → „Prüfen“.
+4. Bei einer Textempfehlung ist kein Import nötig. Bei einem neuen oder ausdrücklich angepassten Plan kopiere nur den JSON-Code. Öffne „Pläne“ → „Plan importieren“, füge den Code ein und tippe auf „Prüfen“.
 5. Meldet MoveHub Fehler, gib sie ChatGPT zurück mit der Bitte um eine korrigierte Fassung. Hinweise (gelb) sind keine Fehler, sie weisen z. B. auf sehr lange Einheiten oder Läufe an aufeinanderfolgenden Tagen hin.
 6. Ersetzt du einen Plan durch eine neue Revision, bleibt die alte Fassung als archivierter Plan erhalten.
+
+Mit Prompt 2.6 prüft ChatGPT zunächst, ob du den Plan beibehalten kannst. Auch eine Empfehlung zum Wiedereinstieg ändert den Plan nicht. Möchtest du eine Anpassung, beschreibe ausdrücklich, welche verbleibenden Maßnahmen geändert werden sollen. Bei „Trainingsfortschritt bewerten (Text)“ erhältst du ausschließlich eine Einschätzung.
+
+Der Auftrag verlangt für neue Pläne eine Gesamtstrategie, Phasenziele und verständliche Anleitungen unabhängig von einem App-Angebot. Bei geeigneten Einheiten soll die Anleitung erklären, wann eine spontane Aktivität die Einheit ersetzt. Audioangebote brauchen einen konkreten, recherchierten Inhalt mit Titel, verfügbarer App und direktem Link. Fehlt der Nachweis oder der Mehrwert, soll ChatGPT das Angebot weglassen. MoveHub prüft externe Angebote und Bonusbedingungen nicht selbst.
 
 Die App überträgt den Bericht nicht automatisch. Kontrolliere die Vorschau vor dem Kopieren, insbesondere eigene Notizen und Freitexte. Strukturierte Beschwerdefelder sind entfallen. Prüfe die Datenschutzeinstellungen deines ChatGPT-Kontos.
 

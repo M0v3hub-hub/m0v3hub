@@ -2,7 +2,7 @@
 
 Das [Planschema](../schema/movehub-plan.schema.json) beschreibt das Austauschformat. Für die tatsächliche Übernahme gelten zusätzlich [Importbereinigung](../js/modules/plans/training.js) und [Validator](../js/modules/plans/domain/validate.js). Auch ältere Beispiele können Felder enthalten, die heute entfallen.
 
-## Kompatibilität in 1.3
+## Kompatibilität seit 1.3
 
 Beim Import bereinigt `cleanPlan()` den Plan vor der Validierung. Die folgenden älteren Schemaelemente sind keine Aufträge für neue KI-Pläne.
 
@@ -14,11 +14,11 @@ Beim Import bereinigt `cleanPlan()` den Plan vor der Validierung. Die folgenden 
 ## Grundregeln
 
 - Zeichensatz UTF-8, gültiges JSON, keine Kommentare.
-- IDs: Kleinbuchstaben, Ziffern, `-` und `_`, 2 bis 64 Zeichen (z. B. `w-rw-2`).
+- IDs haben 2 bis 64 Zeichen. Sie beginnen mit einem Kleinbuchstaben (a–z) oder einer Ziffer. Danach sind zusätzlich `-` und `_` erlaubt.
 - Kalendertage: `JJJJ-MM-TT`. Zeitstempel: ISO 8601 UTC, z. B. `2026-01-05T08:00:00Z`.
 - Wochentage: 1 = Montag bis 7 = Sonntag.
 - Skalen als feste Schlüsselwörter: Belastung `very_light`, `light`, `medium`, `hard`, `very_hard` (sehr leicht bis sehr anstrengend). Status `completed`, `partial`, `not_done`, `aborted`.
-- Unbekannte Zusatzfelder werden gemeldet und ignoriert. Zukünftige Erweiterungen gehören in `extensions`.
+- Unbekannte Felder auf oberster Ebene lösen eine Warnung aus und können lokal erhalten bleiben. Der KI-Bericht gibt sie nicht weiter. Innerhalb von `extensions.personalPlanning` sind nur definierte Felder zulässig.
 - Versionierung: `schemaVersion` = `MAJOR.MINOR`. Gleiche Hauptversion bleibt kompatibel.
 
 ## Oberste Ebene
@@ -100,20 +100,26 @@ Der Plan steigert sich nie von selbst über die geplante Stufe hinaus. Die Engin
 - `weightEntries`: `date`, `weightKg`, optional `note`.
 - `adaptationLog`: `id`, `createdAt`, `status` (`proposed`, `accepted`, `rejected`), `reason`, `effects` (z. B. `delay_steps` mit `trackId` und `delta`).
 
-## Hinweise für ChatGPT
+## Ausgabevorgaben für ChatGPT ab Prompt 2.6
 
-1. Antworte ausschließlich mit einem JSON-Objekt, ohne Text davor oder danach und ohne Markdown-Zaun.
-2. Verwende nur die oben definierten Felder und Schlüsselwörter.
-3. Jede in `schedule`, `tracks` und `goalIds` genannte ID muss existieren.
-4. Beginne konservativ, steigere höchstens eine Stufe pro Woche und plane Ruhetage ein.
-5. Verwende für konkrete Workout-Suchen nur vorhandene Fitness-App-IDs. Erfinde keine Workout-Namen.
-6. Bei Überarbeitungen: gleiche `planId`, höhere `revision`, vollständiger Plan.
+| Auftrag | Erwartetes Ergebnis |
+|---|---|
+| Neuer Plan | Nach der Recherche und Klärung wesentlicher Lücken ein vollständiger Gesamtplan. |
+| Aktuellen Plan überprüfen | Textempfehlung zur Fortsetzung oder zum weiteren Vorgehen. Nur eine notwendige und ausdrücklich beauftragte Änderung erhält zusätzlich eine vollständige Revision. |
+| Konkrete Anpassung | Vollständiger Plan mit gleicher `planId`, gleichem `startDate`, nächsthöherer `revision`, aktualisiertem `updatedAt` und begründetem `changeLog`-Eintrag. |
+| Fortschritt bewerten | Ausschließlich Text. |
 
-7. Bei Überarbeitungen `changeLog` um einen verständlichen Eintrag ergänzen. Setze `profile` auf `{}`. Gewohnheiten (Ernährungsdokumentation, Wiegetage) gehören nicht in den Plan.
+Für eine Planausgabe steht genau ein vollständiges JSON-Objekt in einem kopierbaren Codeblock. Erläuterungen und Hinweise zu nicht darstellbaren Angaben bleiben außerhalb. MoveHub akzeptiert das reine Objekt oder den einzelnen JSON-Codeblock. Für eine Empfehlung in Textform entfällt der Import.
+
+Verwende nur die definierten Felder, gültige Referenzen und für neue Workout-Zuordnungen ausschließlich Fitness-Apps aus dem übermittelten Katalog. Bei selbstgeführten Einheiten gilt `app.appId = "none"`. Bei unabhängigen Aufgaben ohne App entfällt `appId`. Setze `profile` auf `{}`. Bestehende Gewohnheiten bleiben in den Einstellungen. Plane konservativ mit ausreichender Erholung und höchstens einer Steigerungsstufe je Woche.
 
 ## Optionale persönliche Plansteuerung
 
-In 1.3 kann ein Plan unter `extensions.personalPlanning` Gesamtziel und Strategie, Phasen- und Workout-Erläuterungen, datierte eigenständige Aufgaben, Impulse und Meilensteinkriterien speichern. Das Planschema beschreibt die Felder. Der Import prüft Referenzen, doppelte Kennungen und die Typen. Die bestehenden Pflichtfelder gelten weiter. Begleitungen, Strategiehinweise, Impulse und Kriterien erhalten keinen Erledigungsstatus. Eigenständige datierte Aufgaben werden in der Wochenplanung und den gemeinsamen Tagesdetails dargestellt. Erledigen und Zurücknehmen sind ab dem vorgesehenen Tag möglich.
+Der Import bleibt abwärtskompatibel. Bei neu erzeugten Plänen fordert Prompt 2.6 Gesamtziel, Strategie, Phasenziele, passende Bereichsstrategien einschließlich Ernährung und Übergangskriterien an. Je Training gehören die Kurzbeschreibung in `workouts[].summary` und Ziel sowie Anleitung in den über `workoutId` verknüpften Eintrag von `extensions.personalPlanning.workouts`. Die fachliche Vorgabe führt keine neuen Pflichtfelder für Altpläne ein.
+
+In `personalPlanning` gelten höchstens 500 Einträge je Liste und 1 bis 1000 Zeichen je Text. Datierte Aufgaben und Impulse reichen vom Startdatum bis zum Sonntag der letzten Planwoche. Optionale Audiobegleitung verwendet `companion.text` für Titel, App und direkten HTTPS-Link sowie `companion.appId` für die Kennung. Eigenständige Audioaufgaben verwenden `title`, `appId` und `offer`. Die Prüfung der tatsächlichen Verfügbarkeit liegt bei ChatGPT.
+
+Seit 1.3 kann ein Plan unter `extensions.personalPlanning` Gesamtziel und Strategie, Phasen- und Workout-Erläuterungen, datierte eigenständige Aufgaben, Impulse und Meilensteinkriterien speichern. Das Planschema beschreibt die Felder. Der Import prüft Referenzen, doppelte Kennungen und die Typen. Die bestehenden Pflichtfelder gelten weiter. Begleitungen, Strategiehinweise, Impulse und Kriterien erhalten keinen Erledigungsstatus. Eigenständige datierte Aufgaben werden in der Wochenplanung und den gemeinsamen Tagesdetails dargestellt. Erledigen und Zurücknehmen sind ab dem vorgesehenen Tag möglich.
 
 Beim Import als Revision prüft MoveHub den bisherigen Kalender einschließlich Verschiebungen. Der Start bleibt erhalten. Änderungen an vergangenen oder protokollierten Tagen verhindern ein Ersetzen. Das umfasst zugehörige Workout-Hinweise in `personalPlanning.workouts`, Einzelaufgaben und Impulse. Protokollierte Workout-IDs bleiben auch nach Stufenwechseln geschützt. Für Änderungen an gemeinsam genutzten Workouts nur zukünftige Zuordnungen anpassen. Ein neuer Plan kann separat gespeichert werden.
 

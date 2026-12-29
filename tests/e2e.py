@@ -60,14 +60,19 @@ def check_plan_integrity(browser):
     page.locator("[data-g=open]").click()
     page.locator("[data-g=review]").click()
     until(page, "() => document.querySelector('#gPrompt').value.includes('AKTUELLER PLAN (JSON)')")
-    ok("Keine unbekannten Planfelder im Bericht", "PRIVAT_MARKER" not in page.input_value("#gPrompt"))
+    prompt = page.input_value("#gPrompt")
+    ok("Keine unbekannten Planfelder im Bericht", "PRIVAT_MARKER" not in prompt)
+    ok("Überprüfung trennt Empfehlung und Revision", "nur mit einer Textempfehlung ohne JSON" in prompt and
+       "FORMAT NUR FÜR EINE BEAUFTRAGTE REVISION" in prompt and "FORMAT (verbindlich)" not in prompt)
     page.locator("#gptForm [name=plan]").uncheck()
     page.locator("#gPlanHint").wait_for()
     ok("Abgewählter Plan sperrt Überprüfung und Kopieren", not page.input_value("#gPrompt") and
        page.locator("[data-g=copy]").is_disabled() and page.locator("[data-g=go]").is_disabled())
     page.locator("[data-g=new]").click()
     page.locator("[data-g=copy]:enabled").wait_for()
-    ok("Neuer Bericht ohne Plandaten bleibt möglich", sample["planId"] not in page.input_value("#gPrompt"))
+    prompt = page.input_value("#gPrompt")
+    ok("Neuer Bericht ohne Plandaten bleibt möglich", sample["planId"] not in prompt and
+       "FORMAT (verbindlich)" in prompt and "extensions.personalPlanning fachlich verbindlich" in prompt)
     page.locator("[data-g=close]").click()
     page.locator(".plan-active-card").wait_for()
     # Folgewoche in Phase 2 hat je nach Wochentag eine andere Belegung.
@@ -296,7 +301,7 @@ with sync_playwright() as p:
     pg.locator("#gptForm input[name=logs]").uncheck(); pg.wait_for_timeout(400)
     ok("ChatGPT-Dialog schließt Krankheits- und Beschwerdedaten grundsätzlich aus", "Datenschutz" in pg.inner_text("main") and "werden in MoveHub nicht erfasst und nicht an ChatGPT übergeben" in pg.inner_text("main") and "Datenschutzeinstellungen deines ChatGPT-Kontos" in pg.inner_text("main") and "Beschwerden und Krankmeldungen" not in pg.inner_text("main"))
     ok("Abgewählter Abschnitt fehlt im Bericht", "TRAININGSZUSAMMENFASSUNG" not in pg.input_value("#gPrompt"))
-    v = pg.input_value("#gPrompt"); ok("Bericht enthält Standard-Regeln, Profil, Routine, Gewohnheiten", all(x in v for x in ["STANDARD-REGELN (Version 2.5)", "=== A. STAMMDATEN UND ROUTINE ===", "=== B. AKTUELLER KONTEXT UND FORTSCHRITT", "=== C. GEWOHNHEITEN UND TÄGLICHE AUFGABEN", "Sportliche Ausgangssituation: Einsteiger", "Mo: Training nicht möglich; Arbeit: 8-16 Uhr", "Bevorzugte Trainingszeiten: abends", "Maximal gewünschte Trainingsdauer: 30 Minuten", "Ernährung dokumentieren", "Gewicht erfassen"])); pg.locator("[data-g=close]").click()
+    v = pg.input_value("#gPrompt"); ok("Bericht enthält Standard-Regeln, Profil, Routine, Gewohnheiten", all(x in v for x in ["STANDARD-REGELN (Version 2.6)", "=== A. STAMMDATEN UND ROUTINE ===", "=== B. AKTUELLER KONTEXT UND FORTSCHRITT", "=== C. GEWOHNHEITEN UND TÄGLICHE AUFGABEN", "Sportliche Ausgangssituation: Einsteiger", "Mo: Training nicht möglich; Arbeit: 8-16 Uhr", "Bevorzugte Trainingszeiten: abends", "Maximal gewünschte Trainingsdauer: 30 Minuten", "Ernährung dokumentieren", "Gewicht erfassen"])); pg.locator("[data-g=close]").click()
     ok("Keine externen Netzwerkzugriffe (auch keine Schriften)", all(u.startswith(BASE) for u in reqs), [u for u in reqs if not u.startswith(BASE)][:2])
     # Backup, Reset, Restore: Der Reset-Hinweis liegt im zunächst eingeklappten Wartungsbereich.
     nav("Einstellungen")

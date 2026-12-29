@@ -1,12 +1,13 @@
 # MoveHub – Backlog (Quelle der Wahrheit für Offenes)
 
-Abgleich mit 1.4-dev01 auf Basis von 1.3. Umsetzungsstand, automatisierte Prüfungen und Abnahme auf realen Geräten getrennt betrachten. Siehe [Testprotokoll](TESTPROTOKOLL.md) und [Entscheidungen](ENTSCHEIDUNGEN.md).
+Abgleich mit 1.4-dev02 auf Basis von 1.3. Umsetzungsstand, automatisierte Prüfungen und Abnahme auf realen Geräten getrennt betrachten. Siehe [Testprotokoll](TESTPROTOKOLL.md) und [Entscheidungen](ENTSCHEIDUNGEN.md).
 
 ## Qualitätsrunde 1.4
 
 - **dev01** schützt neue Plankopien, vergangene und protokollierte Einheiten sowie die Berichtsauswahl. Zukünftige Rückmeldungen bleiben aus Rückblicken ausgeschlossen. Die Browserabnahme ist noch offen.
 - **Alte fehlerhafte Kopien** benötigen eine Einzelfallprüfung. Die lokale Kopie kann eine Quell-ID tragen. In der Sicherung stehen nur Status und Plan. Ohne eindeutige Vorlage und ursprünglichen Planstart lassen sich die richtigen Abstände nicht sicher ermitteln. Eine Reparatur bestehender Daten erfordert gesonderte Freigabe. Die Sicherungsprüfung bleibt strikt.
-- **Folgestände** betreffen den fachlichen Prompt 2.6 und die UX-Abnahme. Die bisherige Prompt-Version bleibt in dev01 erhalten.
+- **dev02** enthält den fachlichen Prompt 2.6 mit 14 Abschnitten. Neuerstellung, Überprüfung, Revision und Fortschrittsbewertung haben eigene Ausgabevorgaben. Der lokale Test mit einem synthetischen Musterplan ersetzt keine Abnahme einer realen ChatGPT-Antwort.
+- **Offen** bleiben der manuelle Praxistest mit synthetischen Angaben in ChatGPT und die geplanten UX-Arbeiten des nächsten Entwicklungsstands.
 
 ## 1. Apps-Seite (Auftrag in `docs/LEITLINIE.md`, Abschnitt 7)
 

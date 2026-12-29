@@ -1,3 +1,31 @@
+# 1.4-dev02 – KI-Planungsauftrag 2.6
+
+Der Branch `movehub/v1.4-dev02` baut auf `movehub/v1.4-dev01` bei `fdd0c0f` auf.
+
+- Eine Überprüfung empfiehlt zunächst die Fortsetzung oder einen gezielten Wiedereinstieg. Eine vollständige Revision setzt Änderungsbedarf und einen ausdrücklichen Auftrag voraus. Die Fortschrittsbewertung bleibt eine Textantwort.
+- Neue Pläne sollen Gesamtstrategie, Phasenziele und Ernährung sowie je Workout eine eigenständig verständliche Beschreibung, ein Ziel und eine Anleitung enthalten. Die Regeln berücksichtigen auch spontane Aktivitäten mit abweichender Belastung.
+- Die Planung prüft vorhandene Apps, selbstgeführte Maßnahmen, verifizierbare Zusatzvorteile und konkrete Audioangebote. Ohne belegten Mehrwert und direkten Link entfällt der Audiovorschlag.
+- Die Schlussprüfung umfasst Plausibilität, doppelte Aufgaben, technische Grenzen und bestehende Historie. Änderungen sollen auch die laufende Woche und mehrfach genutzte Trainingsvorlagen schützen.
+
+| Datei | Änderung und Grund |
+|---|---|
+| `README.md` | Entwicklungsstand und Verhalten bei Planprüfungen im Einstieg erklären. |
+| `docs/BACKLOG.md` | Prompt-Stand, offene Live-Abnahme und verbleibende UX-Arbeit trennen. |
+| `docs/BEDIENUNG.md` | Den manuellen Weg für eine Textempfehlung und die Übernahme eines beauftragten Plans erklären. |
+| `docs/CHANGELOG.md` | Diesen Entwicklungsstand mit Basis, Dateiliste, Zweck, Prüfungen und Grenzen dokumentieren. |
+| `docs/JSON-FORMAT.md` | Die bisherige pauschale JSON-Anweisung korrigieren. Ausgabe je Modus, persönliche Planangaben und Kompatibilität zum bestehenden Import beschreiben. |
+| `docs/TESTPROTOKOLL.md` | Durchgeführte Prüfungen, korrigierte Testerwartungen und offene Abnahmen festhalten. |
+| `js/core/version.js` | Die in MoveHub angezeigte Entwicklungsversion auf 1.4-dev02 setzen. |
+| `js/modules/ai/chatgpt.js` | Den Hinweis unter der Vorschau an Textempfehlungen und ausdrückliche Änderungen anpassen. |
+| `js/modules/ai/domain/report.js` | Standardregeln 2.6 in 14 Abschnitten, verbindliche Inhalte für neue Pläne, Historienregeln, Feldgrenzen und auftragsabhängige Ausgabe im vorhandenen Generator umsetzen. |
+| `sw.js` | Den Offline-Cache an 1.4-dev02 binden, damit die neue Promptfassung nach dem Update verfügbar ist. |
+| `tests/e2e.py` | Versionserwartung und Abgrenzung von Prüfung und Neuerstellung im Browserfall aktualisieren. |
+| `tests/run.mjs` | Die widersprüchliche JSON-Erwartung ersetzen und fachliche Vorgaben, Auftragsarten sowie einen Plan mit Revision und Historie testen. |
+
+Die bestehende manuelle Übergabe, die Auswahl der Datenquellen und die Importlogik bleiben erhalten. Keine neue Schnittstelle, kein geändertes Schema und keine Migration. Die Regeln für neue Pläne ändern die Annahme älterer Pläne nicht.
+
+141 Logikprüfungen sowie die Prüfungen von Modulgrenzen, Konsistenz und HTML-Ausgabe bestanden im V8-Testlauf. Ein synthetischer Plan wurde mit simuliertem Speicher geprüft. Der Node- und Browserlauf sowie eine echte externe Antwort sind offen. Einzelheiten im [Testprotokoll](TESTPROTOKOLL.md).
+
 # 1.4-dev01 – Planhistorie, Sicherungen und KI-Datenschutz
 
 Basis ist `main` bei `fe39f61` (Release 1.3). Branch `movehub/v1.4-dev01`.

@@ -34,7 +34,7 @@ export async function gptScreen() {
   <div class="card"><h2>Vorschau</h2><p id="gPlanHint" role="status"${prompt ? ' hidden' : ''}>Wähle für diesen Auftrag „Aktueller Plan“ aus oder wechsle zur Erstellung eines neuen Plans.</p>
   <textarea id="gPrompt" rows="12" readonly>${esc(prompt)}</textarea>
   <button class="btn p" data-g="go"${prompt ? '' : ' disabled'}>Kopieren und ChatGPT öffnen</button><button class="btn" data-g="copy"${prompt ? '' : ' disabled'}>Nur kopieren</button>
-  <p class="mut">Danach: Antwort von ChatGPT kopieren, in MoveHub unter Pläne auf „Plan importieren“ tippen und einfügen. Bei der Empfehlung, den Plan fortzusetzen, ist kein Import nötig. Ein Planimport ändert nur Pläne, nie dein Profil, deine Routine oder deine Gewohnheiten.</p></div>
+  <p class="mut">Eine Textempfehlung braucht keinen Import. Wenn du eine Anpassung möchtest, beauftrage sie ausdrücklich. Kopiere bei einem neuen oder geänderten Plan nur den JSON-Code und füge ihn unter „Pläne“ → „Plan importieren“ ein. Profil, Routine und Gewohnheiten bleiben erhalten.</p></div>
   <details class="card"><summary><b>Eigene Zusatzregeln für ChatGPT</b></summary><p class="mut">Gelten dauerhaft für jeden Bericht.</p><textarea id="gExtra">${esc(promptExtra)}</textarea><button class="btn" data-g="saveextra">Zusatzregeln speichern</button></details>
   <button class="btn" data-g="close">Zurück</button>`;
 }

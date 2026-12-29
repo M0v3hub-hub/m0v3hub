@@ -1,3 +1,15 @@
+# 1.4-dev02 – Planungsauftrag 2.6
+
+Basis `fdd0c0f` aus `movehub/v1.4-dev01`. Synthetische Daten, Entwicklungsmodus.
+
+- Der Cloud-Rechner war nicht verfügbar. Die Prüfungen verwendeten die GitHub-Dateien in V8 mit angepasster Modulladung und einem virtuellen Dateisystem. Die Versions- und Cache-Werkzeuge liefen mit dem Branch und der Vorgängerversion aus dem geprüften Stand. Keine Ausführung über die Node-Kommandozeile.
+- Im ersten Logiklauf schlugen drei Erwartungen fehl. Zwei bezogen sich auf Version 2.5. Eine forderte beim Prüfen die direkte JSON-Ausgabe. Die Versionsprüfungen erwarten 2.6. Direkte Planausgabe und bedingte Revision werden getrennt geprüft.
+- Danach bestanden 141 Prüfungen aus `tests/run.mjs`, die Modulgrenzen ohne Verstöße, 14 Konsistenzprüfungen und 457 kontrollierte Einsetzstellen der Escaping-Prüfung. Das schließt die bisherige Abwahl des Plans, die vier App-Bereiche, Trainingsmittel, Audioangebote, Altpläne und die importierbare Planrevision ein.
+- Zehn isolierte Ablaufprüfungen bestanden mit simuliertem Speicher. Eingabe war ein synthetisches Profil mit vier manuell zugeordneten Apps, einem wöchentlichen Zeitfenster im Stadtpark, Ernährung und Wiegetag. Der von Hand erstellte Musterplan enthielt zwei Montagsrunden, Phasenstrategie, selbstgeführte Einheit und optionale Begleitung. Geprüft wurden Bericht, Vorschau, Import und Aktivierung, Durchführung und unveränderter Aufgabenzähler, Prüfung ohne Schreibzugriff, erneutes Einlesen und ausdrückliche Verlängerung. Eine rückwirkende Zieländerung wurde gesperrt. Die zulässige Revision erhielt Archiv und Trainingsprotokoll.
+- Die 13 simulierten Funktionsprüfungen und fünf Dialogprüfungen aus dev01 bestanden erneut. Keine echten Geräte-, Browser- oder Zwischenablagezugriffe in diesen Simulationen.
+
+Offen bleiben der reguläre Projektlauf, die in `tests/e2e.py` ergänzten Chromium-Prüfungen mit echter IndexedDB und die manuelle Abnahme einer externen ChatGPT-Antwort einschließlich Recherche und Import. Die lokalen Prüfungen belegen die erzeugten Anweisungen und die Verarbeitung der Testdaten. Sie können die Befolgung der Vorgaben durch ein externes Modell nicht garantieren. Kein Release oder vollständiger Regressionstest.
+
 # 1.4-dev01 – Gezielte Prüfung im Entwicklungsmodus
 
 Basis `fe39f61`. Ausschließlich synthetische Testdaten.

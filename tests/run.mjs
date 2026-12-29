@@ -64,8 +64,11 @@ import { buildPrompt, SECTIONS, transferOverview, STANDARD_PROMPT_VERSION } from
 const all = Object.fromEntries(SECTIONS.map(s => [s[0], true]));
 const dat = { profile: { ageYears: 30, goals: 'Ausdauer' }, plan, logs: [L('2026-02-04', 't-runwalk', { effort: 'light', workoutId: 'w-rw-2', comment: 'gut' })], weights: [{ date: '2026-02-01', weightKg: 91 }], adapt: [], today: '2026-02-12' };
 const rp = buildPrompt('review', 'Bitte kompakt antworten', all, { ...dat, habitLines: ['- Ernährung dokumentieren'] });
-t('KI 2.5: Bericht trennt Stammdaten, aktuellen Kontext und Gewohnheiten', rp.includes('=== A. STAMMDATEN UND ROUTINE ===') && rp.includes('=== B. AKTUELLER KONTEXT UND FORTSCHRITT') && rp.includes('=== C. GEWOHNHEITEN UND TÄGLICHE AUFGABEN'));
-t('Direkter Import nach Recherche', rp.includes('nach der Recherche direkt EIN') && !rp.includes('Kein JSON in dieser Antwort'));
+t('KI 2.6: Bericht trennt Stammdaten, aktuellen Kontext und Gewohnheiten', rp.includes('=== A. STAMMDATEN UND ROUTINE ===') && rp.includes('=== B. AKTUELLER KONTEXT UND FORTSCHRITT') && rp.includes('=== C. GEWOHNHEITEN UND TÄGLICHE AUFGABEN'));
+const newRequest = buildPrompt('new', '', all, dat);
+t('Direkter Import nach Recherche bei Neuerstellung', newRequest.includes('nach der Recherche direkt den vollständigen Plan') &&
+  newRequest.includes('genau ein gültiges JSON-Objekt') && newRequest.includes('FORMAT (verbindlich)') &&
+  !newRequest.includes('FORMAT NUR FÜR EINE BEAUFTRAGTE REVISION'));
 const linkedApps = [
   { id: 'a-fit', name: 'Training', pillar: 'fitness', integration: 'manual' },
   { id: 'a-nut', name: 'Küche', pillar: 'nutrition', integration: 'link' },
@@ -81,19 +84,58 @@ t('Trainingsmittel bleiben verfügbar. Profilfreitext ist keine Quelle für App-
 t('Ein leerer Fitness-App-Profileintrag hindert keinen App-Bericht',
   buildPrompt('new', '', all, { ...dat, profile: {}, apps: linkedApps }).includes('a-mot = Musik'));
 
-t('KI 2.5: Fitness-Apps bleiben verfügbar, wenn Stammdaten abgewählt sind', (() => { const p=buildPrompt('new','',{...all,profile:false},{...dat,apps:[{id:'ntc',name:'Nike Training Club',pillar:'fitness'}]}); return p.includes('ntc = Nike Training Club'); })());
-t('KI 2.5: Fitness-App-Abschnitt kann bewusst abgewählt werden', (() => { const p=buildPrompt('new','',{...all,fitnessApps:false},{...dat,apps:[{id:'ntc',name:'Nike Training Club',pillar:'fitness'}]}); return !p.includes('ntc = Nike Training Club'); })());
-t('KI 2.5: Drei Planungsebenen und spontane Ersatzaktivitäten', rp.includes('operativen Plan') && rp.includes('vergleichbare Radtour') && rp.includes('Belastung, Dauer und Intensität'));
-t('KI 2.5: Phasenwechsel unterscheidet Daten und eigene Beurteilung', rp.includes('Enddatum allein rechtfertigt keine Belastungssteigerung') && rp.includes('Nutzer selbst beurteilt') && rp.includes('Wiederholen, Verlängern oder Reduzieren'));
-t('KI 2.5: App-Wahl enthält selbstgeführte Alternative und begrenzt neue Apps', rp.includes('Durchführung ohne App') && rp.includes('ohne verpflichtende externe Suche') && rp.includes('appId=none'));
+t('KI 2.6: Fitness-Apps bleiben verfügbar, wenn Stammdaten abgewählt sind', (() => { const p=buildPrompt('new','',{...all,profile:false},{...dat,apps:[{id:'ntc',name:'Nike Training Club',pillar:'fitness'}]}); return p.includes('ntc = Nike Training Club'); })());
+t('KI 2.6: Fitness-App-Abschnitt kann bewusst abgewählt werden', (() => { const p=buildPrompt('new','',{...all,fitnessApps:false},{...dat,apps:[{id:'ntc',name:'Nike Training Club',pillar:'fitness'}]}); return !p.includes('ntc = Nike Training Club'); })());
+t('KI 2.6: Drei Planungsebenen und spontane Ersatzaktivitäten', rp.includes('operativen Plan') && rp.includes('vergleichbare Radtour') && rp.includes('Belastung, Dauer und Intensität'));
+t('KI 2.6: Phasenwechsel unterscheidet Daten und eigene Beurteilung', rp.includes('Enddatum allein rechtfertigt keine Belastungssteigerung') && rp.includes('Nutzer selbst beurteilt') && rp.includes('Wiederholen, Verlängern oder Reduzieren'));
+t('KI 2.6: App-Wahl enthält selbstgeführte Alternative und begrenzt neue Apps', rp.includes('Durchführung ohne App') && rp.includes('ohne verpflichtende externe Suche') && rp.includes('appId=none'));
 t('Audioangebote erfordern verifizierten Inhalt, Titel, App und direkten Link',
   rp.includes('exakten Titel, App und verifizierten direkten Link') && rp.includes('Lasse die Empfehlung vollständig weg'));
 t('Audioangebote vermeiden Selbstsuche, Platzhalter und doppelte App-Empfehlungen',
   ['Erstellen eigener Playlists', 'zur eigenen Suche', 'Platzhalter', 'bereits geeignete Musik- oder Audioempfehlungen', 'Wiederhole Inhalte nur bei erkennbarem Mehrwert'].every(rule => rp.includes(rule)));
 t('Audioangebote verwenden den vorhandenen Planvertrag', rp.includes('companion.text') && rp.includes('lasse companion oder die eigenständige Audioaufgabe vollständig weg'));
-t('KI 2.5: Promptversion aktualisiert', STANDARD_PROMPT_VERSION === '2.5');
-t('Überprüfung kann mit einer Textempfehlung enden', buildPrompt('review','',all,{...dat,plan}).includes('nur mit einer Textempfehlung'));
-t('KI 2.5: Leistungsstand und aktuelles Gewicht liegen im Kontext B, nicht bei Stammdaten A', (() => { const p = buildPrompt('new', '', { ...all }, { ...dat, profile: { ageYears: 30, levelAndPbs: '5 km 30 Min', weightKg: 99 }, weights: [{date:'2026-02-10',weightKg:90}] }); const a=p.indexOf('=== A.'), b=p.indexOf('=== B.'); return p.indexOf('5 km 30 Min') > b && p.indexOf('Aktuelles Gewicht (letzter Eintrag): 90 kg') > b && p.indexOf('Alter: 30') > a; })());
+t('KI 2.6: Promptversion aktualisiert', STANDARD_PROMPT_VERSION === '2.6');
+t('Prüfung ohne Änderungswunsch bleibt auch bei Anpassungsbedarf eine Textempfehlung',
+  rp.includes('nur mit einer Textempfehlung ohne JSON') && rp.includes('Die Prüfung allein ist kein Änderungsauftrag') &&
+  rp.includes('FORMAT NUR FÜR EINE BEAUFTRAGTE REVISION') && !rp.includes('FORMAT (verbindlich)') &&
+  !rp.includes('nach der Recherche direkt') && !rp.includes('Liefere nach der Recherche direkt EIN'));
+t('Prüfung priorisiert Fortsetzung vor Wiedereinstieg und erst zuletzt Neuplanung',
+  rp.includes('Bevorzuge die Fortsetzung') && rp.includes('gezielt einen Wiedereinstieg') &&
+  rp.includes('nur bei erheblichem Änderungsbedarf') && rp.includes('Nur bei notwendiger und ausdrücklich gewünschter Änderung'));
+t('Ausdrückliche Anpassung liefert vollständige Revision mit korrekter Nummer und Historie',
+  ['easier', 'run', 'strength', 'goal', 'extend', 'custom'].every(kind => {
+    const prompt = buildPrompt(kind, 'Test', DEFAULT_ON, { ...dat, plan: { ...plan, revision: 6 } });
+    return prompt.includes('FORMAT (verbindlich)') && prompt.includes('revision 7 setzen') &&
+      prompt.includes('planId "' + plan.planId + '"') && prompt.includes('startDate "' + plan.startDate + '"') &&
+      prompt.includes('changeLog ergänzen') && !prompt.includes('Die Prüfung allein');
+  }));
+t('Bewertung ist ein reiner Textauftrag ohne Ausgabeformat, Revisions- oder Änderungsauftrag', (() => {
+  const prompt = buildPrompt('assess', '', DEFAULT_ON, dat);
+  return prompt.includes('nicht als JSON') && !prompt.includes('PLANUNGSREGELN FÜR PLÄNE') &&
+    !prompt.includes('FORMAT NUR') && !prompt.includes('revision 2 setzen');
+})());
+t('Alle 14 fachlichen Abschnitte stehen vor den technischen Vorgaben', (() => {
+  const rules = newRequest.split('PLANUNGSREGELN FÜR PLÄNE')[0];
+  const numbers = [...rules.matchAll(/^(\d+)\. /gm)].map(match => Number(match[1]));
+  return numbers.length === 14 && numbers.every((number, i) => number === i + 1);
+})());
+t('Gesamtstrategie, Phasen- und Workoutdetails sind bei neuen Plänen fachlich verbindlich',
+  ['extensions.personalPlanning fachlich verbindlich', 'goal und strategy', 'je Phase über phaseId',
+    'je Workout summary', 'workoutId goal und instructions', 'unabhängig vom App-Angebot'].every(x => newRequest.includes(x)) &&
+    !newRequest.includes('Optional extensions.personalPlanning'));
+t('Ersatzregeln berücksichtigen abweichende Belastung ohne Nachholpflicht',
+  newRequest.includes('kürzerer, längerer oder intensiverer Aktivität') && newRequest.includes('kein zusätzliches Nachholen'));
+t('Rechenweg und Unsicherheit für Ernährungsziele, überprüfbare Vorteile, keine erfundenen Erstattungen',
+  ['Datenbasis, Rechenweg, Annahmen und Unsicherheit', 'Ohne belastbare Grundlage keine konkreten Werte',
+    'Bonusbedingungen anhand aktueller Quellen', 'bestätigte und nur mögliche Vorteile', 'garantierten Erstattungen'].every(x => newRequest.includes(x)));
+t('Historie schützt auch die laufende Woche, Verschiebungen und mehrfach verwendete Vorlagen',
+  ['einschließlich der laufenden Woche', 'alle protokollierten Tage', 'Impulse, Verschiebungen',
+    'keine gemeinsam genutzte Vorlage rückwirkend', 'Fehlende Daten sind kein Beleg für einen Ausfall'].every(x => rp.includes(x)));
+t('Abschlussprüfung umfasst fachliche Passung und Importgrenzen',
+  ['Konsistenz der drei Ebenen', 'Trainingsintention und Ersatzregeln', 'doppelte Aufgaben',
+    'Schema, Werte, Referenzen, Termine und Historie', '1–1000 Zeichen', '500 Einträge je Liste',
+    'durationWeeks (Ganzzahl 1–52)', 'Sonntag der letzten Planwoche'].every(x => newRequest.includes(x)));
+t('KI 2.6: Leistungsstand und aktuelles Gewicht liegen im Kontext B, nicht bei Stammdaten A', (() => { const p = buildPrompt('new', '', { ...all }, { ...dat, profile: { ageYears: 30, levelAndPbs: '5 km 30 Min', weightKg: 99 }, weights: [{date:'2026-02-10',weightKg:90}] }); const a=p.indexOf('=== A.'), b=p.indexOf('=== B.'); return p.indexOf('5 km 30 Min') > b && p.indexOf('Aktuelles Gewicht (letzter Eintrag): 90 kg') > b && p.indexOf('Alter: 30') > a; })());
 t('Prompt: Überarbeitung behält planId und erhöht Revision', rp.includes('planId "beispiel-einstieg"') && rp.includes('revision 2') && rp.includes('startDate "2026-01-05"'));
 t('Prompt: Protokoll, Gewicht, Profil und Anmerkung enthalten', rp.includes('Gehen und Joggen 2') && rp.includes('91 kg') && rp.includes('Ausdauer') && rp.includes('Bitte kompakt antworten'));
 t('Prompt: abgewählte Abschnitte fehlen', !buildPrompt('review', '', { ...all, logs: false, weight: false }, dat).includes('TRAININGSPROTOKOLL') && !buildPrompt('review', '', { ...all, weight: false }, dat).includes('GEWICHTSVERLAUF'));
@@ -125,7 +167,7 @@ const hab = [nutri, w2], comp = [{ habitId: 'nutrition', date: mo }];
 const appsL = [{ id: 'fddb', name: 'FDDB', pillar: 'nutrition' }, { id: 'nrc', name: 'Nike Run Club', pillar: 'fitness' }], routineObj = { days: { 1: { status: 'no_training', work: '8–16', windows: [] }, 3: { windows: [{ from: '18:00', to: '19:00' }] } }, preferredTimes: 'abends' };
 const full = buildPrompt('new', '', all, { ...dat, habitLines: habitPromptLines(hab, comp, [], appsL, '2026-02-12'), apps: appsL, routineText: routineText({ ...routineObj, maxTrainingDurationMin: 30 }), promptExtra: 'Bitte kurze Sätze.' });
 t('Prompt: fünf Ebenen in fester Reihenfolge', ['=== 1. STANDARD-REGELN', '=== A. STAMMDATEN UND ROUTINE', '=== B. AKTUELLER KONTEXT', '=== C. GEWOHNHEITEN UND TÄGLICHE AUFGABEN', '=== 5. AUFTRAG'].map(x => full.indexOf(x)).every((v, i, a) => v >= 0 && (i === 0 || v > a[i - 1])));
-t('Prompt: Standard-Version, Gewohnheiten getrennt vom Plan, Zusatzregeln', full.includes('Version 2.5') && full.includes('unabhängig vom Trainingsplan') && full.includes('Ernährung dokumentieren') && full.includes('Gewicht erfassen (Gewicht, Mo, Do') && full.includes('Bitte kurze Sätze.'));
+t('Prompt: Standard-Version, Gewohnheiten getrennt vom Plan, Zusatzregeln', full.includes('Version 2.6') && full.includes('unabhängig vom Trainingsplan') && full.includes('Ernährung dokumentieren') && full.includes('Gewicht erfassen (Gewicht, Mo, Do') && full.includes('Bitte kurze Sätze.'));
 t('Prompt: Alltagsroutine und App-Liste enthalten', full.includes('Mo: Training nicht möglich; Arbeit: 8–16') && full.includes('Mi: Trainingsfenster: 18:00–19:00') && full.includes('Bevorzugte Trainingszeiten: abends') && full.includes('Maximal gewünschte Trainingsdauer: 30 Minuten') && full.includes('nrc = Nike Run Club'));
 t('Prompt: ohne Routine und ohne Gewohnheiten fehlen diese Ebenen, nichts erfunden', (() => { const p = buildPrompt('new', '', all, dat); return !p.includes('ALLTAGSROUTINE') && !p.includes('=== C.') && !p.includes('Arbeit:'); })());
 t('Prompt: Gewohnheiten abwählbar', !buildPrompt('new', '', { ...all, habits: false }, { ...dat, habitLines: habitPromptLines(hab, comp, [], appsL, '2026-02-12') }).includes('=== C.') && !buildPrompt('new', '', { ...all, routine: false }, { ...dat, routineText: 'Bevorzugte Trainingszeiten: x' }).includes('ALLTAGSROUTINE'));
@@ -355,6 +397,36 @@ t('Aufgabenabschluss nur als Anzahl, Datum und Titel der Erledigung nur mit Deta
 t('Neuer Plan ohne vorherigen Plankontext verrät keine Trainings- oder Reihennamen',
   !buildPrompt('new', '', noPlan, { ...dat, trackStates: [{ name: 'MARKER_TRACK', step: 0, total: 1 }] })
     .match(/Gehen und Joggen 2|MARKER_TRACK|beispiel-einstieg|w-rw-2/));
+
+t('KI 2.6: Bereichsübergreifender Plan bleibt nach Bericht und Verlängerung importierbar', (() => {
+  const fullPlan = structuredClone(dated), planning = fullPlan.extensions.personalPlanning;
+  planning.goal = 'Regelmäßig aktiv bleiben';
+  planning.phases = fullPlan.phases.map(phase => ({
+    phaseId: phase.id, goal: phase.name, strategies: { nutrition: 'Ernährung weiter dokumentieren' },
+    criteria: ['Eigene Belastung vor dem Wechsel prüfen'],
+  }));
+  planning.workouts = fullPlan.workouts.map(w => ({
+    workoutId: w.id, goal: 'Ausdauer und Kraft aufbauen', instructions: w.summary || w.name,
+  }));
+  planning.milestones = [{ title: 'Einstieg', criterion: 'Erste Einheit dokumentiert' }];
+  const review = buildPrompt('review', '', DEFAULT_ON, { ...dat, plan: fullPlan });
+  const raw = review.match(/### AKTUELLER PLAN \(JSON\)\n(.*)\n/);
+  if (!raw) return false;
+  const previous = JSON.parse(raw[1]), next = structuredClone(previous);
+  next.revision++;
+  next.phases.at(-1).durationWeeks++;
+  next.changeLog = [{ revision: next.revision, date: dat.today, summary: 'Weitere Woche zur Festigung' }];
+  return !validatePlan(previous).errors.length && !validatePlan(next).errors.length &&
+    next.extensions.personalPlanning.phases[0].strategies.nutrition === 'Ernährung weiter dokumentieren' &&
+    next.extensions.personalPlanning.workouts.length === next.workouts.length &&
+    next.extensions.personalPlanning.milestones[0].title === 'Einstieg' &&
+    preservesPlanHistory(previous, next, dat.logs, [], dat.today);
+})());
+t('KI 2.6: Keine erfundenen Katalogeinträge bei leerem App-Bestand', (() => {
+  const prompt = buildPrompt('new', '', DEFAULT_ON, { ...dat, plan: null, apps: [] });
+  return prompt.includes('Keine Apps im Katalog hinterlegt') && prompt.includes('appId=none') &&
+    prompt.includes('Ohne verifiziertes Angebot lasse companion') && !prompt.includes('z. B. nrc, ntc');
+})());
 
 const dueRoutines = [{ habit: { id: 'nutrition', name: 'Essensprotokoll' }, done: true },
   { habit: { id: 'weight', kind: 'weight', name: 'Gewicht erfassen' }, done: false }];
