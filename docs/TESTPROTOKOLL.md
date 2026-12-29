@@ -1,3 +1,13 @@
+# Release 1.3
+
+- Basis: `movehub/v1.3-dev01` bis `movehub/v1.3-dev13` plus Brand Kit 1.0 aus `25e41dc`.
+- Prüfauftrag: vollständige Suite `node tools/check.mjs --e2e` auf dem Release-Branch und GitHub Actions für den konkreten PR-Stand.
+- Erster lokaler Lauf: Logik, Modulgrenzen, Konsistenz und Escaping bestanden. 95 von 96 Browserprüfungen bestanden. Der Test zur Rückkehr aus den Tagesdetails klickte während des asynchronen Wochenwechsels. Er wartet nun auf das erwartete Kalenderdatum in Woche, Auswahl und Detailziel.
+- Gezielter Chromium-Update-Test von dev13 auf 1.3: Theme-Einstellung erhalten, neue Cache-Inhalte und Icon-Pfade verfügbar, Offline-Neuladen und Themes geprüft. Die produktiven Markenassets sind bytegleich mit den Quellen.
+- Android-Geräteprüfung bleibt separat offen: Launcher- und Maskable-Darstellung, System-Icon-Caches und Update einer bestehenden Installation mit lokalem Datenbestand.
+
+---
+
 # 1.3-dev13 – Branding-Integration
 
 - `node tools/check.mjs`: Logik, Modulgrenzen und Escaping bestanden. Konsistenzprüfung meldet die Abweichung zwischen `feature/branding` und dem für `1.3-dev13` erwarteten Branch `movehub/v1.3-dev13`. Versionsformat, App-/Cache-Gleichheit, Changelog, JSON, Codeübersicht und Assetliste bestanden. Branch und Version folgen dem konkreten Branding-Auftrag.

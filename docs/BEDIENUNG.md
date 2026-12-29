@@ -4,7 +4,7 @@
 
 **Übersicht (Startseite):** Oben vier Kacheln (Pläne, Apps, Fortschritt, Einstellungen), darunter die Statuskarte mit dem Wichtigsten für jetzt, dann „Dein Tag“ mit kompakten Aufgaben (Haken zum Erledigen, Gewicht und Tennis über kleine Dialoge) und „Deine Entwicklung“. Für Ablauf einer Einheit, Rückmeldung und Vorschläge tippst du auf „Ansehen“ oder „Heute im Detail“.
 
-**Heute im Detail:** Zwei getrennte Bereiche.
+**Heute im Detail:** Gemeinsame Tagesansicht für Training, Gewohnheiten und persönliche Planaufgaben. Aus „Pläne“ öffnet dieselbe Ansicht den ausgewählten Tag.
 - *Gewohnheiten:* Aufgaben, die unabhängig vom Plan gelten, z. B. „Ernährung dokumentieren“ (mit Link zu FDDB, du bestätigst selbst). Am Wiegetag erscheint „Heute ist dein Wiegetag – Gewicht eintragen.“ Gewicht kannst du jederzeit über „Gewicht manuell eintragen“ erfassen, auch an anderen Tagen. Mehrere Einträge pro Tag sind möglich.
 - *Training:* Deine Aufgabe für heute aus dem aktiven Plan (ohne Plan entfällt dieser Bereich).
 - Einheit mit Ablauf, benötigter App und Button zum Öffnen. Steht ein Workout-Name da (z. B. für Nike), suchst du ihn dort selbst und kannst ihn mit einem Tipp kopieren.
@@ -69,7 +69,7 @@ ChatGPT sieht nur den Bericht, den du einfügst. MoveHub kann deinen ChatGPT-Ver
 
 MoveHub gibt keine medizinische Einschätzung ab und erkennt keine Beschwerden. Bei Brustschmerz, Schwindel, ungewöhnlicher Atemnot oder plötzlichem stechendem Schmerz das Training abbrechen und ärztliche Hilfe suchen.
 
-### Persönliche Plansteuerung
+## Persönliche Plansteuerung
 
 Im aufgeklappten aktiven Plan stehen Gesamtziel, Strategie und vorhandene Phasenhinweise. Die Tagesdetails zeigen Ziele, Durchführung, App-Angebote und optionale Begleitung bei der jeweiligen Aufgabe. Eigenständige Aufgaben lassen sich ab ihrem vorgesehenen Tag erledigen und zurücknehmen. Tipps, Begleitungen und Strategiehinweise zählen nicht als Aufgaben. Vorhandene Ernährungsroutinen können einen Hinweis auf die aktuelle Phasenstrategie anzeigen.
 

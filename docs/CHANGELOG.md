@@ -1,3 +1,86 @@
+# 1.3 – Intelligente Plansteuerung und MoveHub Brand Kit
+
+Enthält die aufeinander aufbauenden Entwicklungsstände 1.3-dev01 bis 1.3-dev13 und die Branding-Integration aus `25e41dc`. Die Entwicklungsprotokolle darunter bleiben Teil der Historie.
+
+- **Planung und Tagesdetails.** Kompakter aktiver Plan, sieben Wochentage mit Trainingsstatus und Bereichspunkten, ausgewählter Tag mit Fortschritt, standardmäßig eingeklappten Aufgabeninfos und direkten App-Links. Gemeinsame Tagesdetails in derselben Bereichsreihenfolge, mit visueller Gruppierung eindeutig zusammengehöriger Trainingsaufgaben. Sportliche Ruhetage können andere Aufgaben enthalten. Die Gesamtansicht zeigt die Phasen ohne zusätzliche Planwoche-Blöcke.
+- **Intelligente Plansteuerung.** Gesamtziel, Strategie, Phasen, Aufgabenbeschreibung, Ziel, Durchführung und geplante Meilensteinkriterien im bestehenden Plan. Optionale Begleitungen und Impulse haben keinen eigenen Status. Nachweisbare Trainingsmeilensteine erscheinen in der bestehenden Fortschrittsansicht.
+- **ChatGPT.** Manueller Ablauf für neuen Plan und bewusst gestartete Planüberprüfung. Prompt 2.5 berücksichtigt flexible Ersatzaktivitäten, Planungsebenen, Phasenkriterien und Maßnahmen ohne App. Konkrete Audioangebote nur mit verifiziertem Titel und direktem Link. App-Katalog aller vier Bereiche aus der Apps-Seite einschließlich Kennungen, Profil und Trainingsmittel aus den Einstellungen.
+- **Import und Historie.** Optionale, rückwärtskompatible Planfelder, Prüfung doppelter Standardroutinen und des Aufgabenzeitraums. Revisionen erhalten bisherige Historie. Sichere Wiederherstellung im vorhandenen Sicherungsformat. Lokale IndexedDB und bestehende manuelle Datenübertragung bleiben erhalten.
+- **Marke und PWA.** Originale Light-/Dark-Symbole im Startseiten-Header, helle Installationsicons für beide Themes und Simple-Standard-Favicons. Offline-Cache und App-Version tragen 1.3.
+- **Entwicklung.** Zweistellige Release-Versionen, fortlaufende Entwicklungsbranches und gezielte Prüfungen im Entwicklungsmodus. Vollständige Prüfsuite vor dem Release.
+
+## Vollständiger Dateidiff seit 1.2.7
+
+| Datei | Änderung und Grund |
+|---|---|
+| `AGENTS.md` | Verbindliche Agentenregeln, fokussierter Entwicklungsmodus und zweistellige Releases. |
+| `README.md` | Release-Stand und Funktionsübersicht aktualisiert. |
+| `css/home.css` | Themeabhängiges Markensymbol im bestehenden Header. |
+| `css/plans.css` | Kompakte Kalender- und Tageskarten, Bereichsakzente und Aufklappdarstellung. |
+| `docs/ARCHITEKTUR.md` | Tagesdatenfluss, Aufgabenstatus, KI-Kontext und Datenmodell auf 1.3 abgeglichen. |
+| `docs/BACKLOG.md` | Umsetzungsstand, Profilfeld und offene Android-Abnahme dokumentiert. |
+| `docs/BEDIENUNG.md` | Wochenplanung, geteilte Tagesansicht, App-Links und manuelle KI-Überprüfung beschrieben. |
+| `docs/BEREITSTELLUNG.md` | Release-, Tag-, Pages- und Aktualisierungsablauf dokumentiert. |
+| `docs/CHANGELOG.md` | Release-Übersicht, vollständiger Dateidiff und Entwicklungsprotokolle. |
+| `docs/CODEMAP.md` | Generierte Übersicht mit tatsächlichen Abhängigkeiten aktualisiert. |
+| `docs/DESIGN-STARTSEITE.md` | Nutzung des Brand Kits im bestehenden Markenheader beschrieben. |
+| `docs/ENTSCHEIDUNGEN.md` | Branch- und Versionskonvention festgehalten. |
+| `docs/JSON-FORMAT.md` | Persönliche Planung, Importgrenzen und Rückwärtskompatibilität beschrieben. |
+| `docs/TESTPROTOKOLL.md` | Release-Prüfungen und offene Geräteabnahme dokumentiert. |
+| `docs/UEBERGABEPROMPT.md` | Kompakte Auftragsvorlage mit Verweis auf AGENTS.md. |
+| `docs/ZUSAMMENARBEIT.md` | Entwicklungsbranchfolge und Freigabeablauf dokumentiert. |
+| `docs/branding/app-icons/movehub-app-dark-any-192.png` | Alternative Originalvariante aus Brand Kit 1.0 für die Markendokumentation aufgenommen. |
+| `docs/branding/app-icons/movehub-app-dark-any-512.png` | Alternative Originalvariante aus Brand Kit 1.0 für die Markendokumentation aufgenommen. |
+| `docs/branding/app-icons/movehub-app-dark-maskable-192.png` | Alternative Originalvariante aus Brand Kit 1.0 für die Markendokumentation aufgenommen. |
+| `docs/branding/app-icons/movehub-app-dark-maskable-512.png` | Alternative Originalvariante aus Brand Kit 1.0 für die Markendokumentation aufgenommen. |
+| `docs/branding/app-icons/movehub-apple-touch-dark-180.png` | Alternative Originalvariante aus Brand Kit 1.0 für die Markendokumentation aufgenommen. |
+| `docs/branding/lockups/movehub-dark-horizontal-full.svg` | Alternative Originalvariante aus Brand Kit 1.0 für die Markendokumentation aufgenommen. |
+| `docs/branding/lockups/movehub-dark-horizontal-slogan.svg` | Alternative Originalvariante aus Brand Kit 1.0 für die Markendokumentation aufgenommen. |
+| `docs/branding/lockups/movehub-dark-horizontal-wordmark.svg` | Alternative Originalvariante aus Brand Kit 1.0 für die Markendokumentation aufgenommen. |
+| `docs/branding/lockups/movehub-dark-stacked-full.svg` | Alternative Originalvariante aus Brand Kit 1.0 für die Markendokumentation aufgenommen. |
+| `docs/branding/lockups/movehub-light-horizontal-full.svg` | Alternative Originalvariante aus Brand Kit 1.0 für die Markendokumentation aufgenommen. |
+| `docs/branding/lockups/movehub-light-horizontal-slogan.svg` | Alternative Originalvariante aus Brand Kit 1.0 für die Markendokumentation aufgenommen. |
+| `docs/branding/lockups/movehub-light-horizontal-wordmark.svg` | Alternative Originalvariante aus Brand Kit 1.0 für die Markendokumentation aufgenommen. |
+| `docs/branding/lockups/movehub-light-stacked-full.svg` | Alternative Originalvariante aus Brand Kit 1.0 für die Markendokumentation aufgenommen. |
+| `docs/branding/logos/movehub-simple-multicolor.svg` | Alternative Originalvariante aus Brand Kit 1.0 für die Markendokumentation aufgenommen. |
+| `docs/branding/logos/movehub-simple-standard.svg` | Alternative Originalvariante aus Brand Kit 1.0 für die Markendokumentation aufgenommen. |
+| `icons/favicon-32.png` | Unverändertes Original aus Brand Kit 1.0 als lokal verfügbares Produktionsasset eingebunden. |
+| `icons/favicon.ico` | Unverändertes Original aus Brand Kit 1.0 als lokal verfügbares Produktionsasset eingebunden. |
+| `icons/icon-192.png` | Alticon durch das entsprechende Original aus Brand Kit 1.0 ersetzt. |
+| `icons/icon-512.png` | Alticon durch das entsprechende Original aus Brand Kit 1.0 ersetzt. |
+| `icons/icon.svg` | Alticon durch das entsprechende Original aus Brand Kit 1.0 ersetzt. |
+| `icons/movehub-app-light-any-192.png` | Unverändertes Original aus Brand Kit 1.0 als lokal verfügbares Produktionsasset eingebunden. |
+| `icons/movehub-app-light-any-512.png` | Unverändertes Original aus Brand Kit 1.0 als lokal verfügbares Produktionsasset eingebunden. |
+| `icons/movehub-app-light-maskable-192.png` | Unverändertes Original aus Brand Kit 1.0 als lokal verfügbares Produktionsasset eingebunden. |
+| `icons/movehub-app-light-maskable-512.png` | Unverändertes Original aus Brand Kit 1.0 als lokal verfügbares Produktionsasset eingebunden. |
+| `icons/movehub-apple-touch-light-180.png` | Unverändertes Original aus Brand Kit 1.0 als lokal verfügbares Produktionsasset eingebunden. |
+| `icons/movehub-dark.svg` | Unverändertes Original aus Brand Kit 1.0 als lokal verfügbares Produktionsasset eingebunden. |
+| `icons/movehub-favicon.svg` | Unverändertes Original aus Brand Kit 1.0 als lokal verfügbares Produktionsasset eingebunden. |
+| `icons/movehub-light.svg` | Unverändertes Original aus Brand Kit 1.0 als lokal verfügbares Produktionsasset eingebunden. |
+| `index.html` | Neue Favicons und helles Apple Touch Icon referenziert. |
+| `js/app.js` | Fällige Gewohnheiten über die vorhandene Settings-Schnittstelle an Pläne übergeben. |
+| `js/core/version.js` | Sichtbare App-Version 1.3 gesetzt. |
+| `js/home/home.js` | Gemeinsame datumsbezogene Tagesdetails, Trainingsgruppierung, Bereichsreihenfolge und Markensymbol. |
+| `js/modules/ai/chatgpt.js` | Manuelle Planüberprüfung und App-Katalog im bestehenden Berichtsvorgang. |
+| `js/modules/ai/domain/report.js` | Prompt 2.5 mit bereichsübergreifender Planung, Phasenregeln, App-Kennungen und verifizierbaren Audioangeboten. |
+| `js/modules/plans/domain/calendar.js` | Planwoche, datierte Aufgaben und Bereichsreihenfolge für gemeinsame Planung. |
+| `js/modules/plans/domain/validate.js` | Persönliche Planung, Verweise, Datumsgrenzen und Doppelerfassung von Standardroutinen validiert. |
+| `js/modules/plans/training.js` | Aktiver Plan, Wochenübersicht, Aufgabenstatus, App-Einstiege und Import/Revision erweitert. |
+| `js/modules/settings/habits.js` | Historische Gewohnheiten und Hinweise zur Ernährungsstrategie dargestellt. |
+| `js/modules/settings/settings.js` | Persönliche Aufgabenstatus aus der Anzahl der Trainingsprotokolle herausgenommen. |
+| `manifest.webmanifest` | Helle any- und maskable-Icons in 192 und 512 Pixeln deklariert. |
+| `schema/movehub-backup.schema.json` | Aufgabenstatus im vorhandenen Sicherungsformat berücksichtigt. |
+| `schema/movehub-plan.schema.json` | Optionale persönliche Planung und Importgrenzen beschrieben. |
+| `sw.js` | Offline-Assetliste aktualisiert, Cache-Kennung auf movehub-1.3 gesetzt. |
+| `tests/consistency.mjs` | Versions-, Branch- und Changelog-Prüfungen ergänzt. |
+| `tests/e2e.py` | Browserabläufe für Wochenplanung, Tagesdetails und KI ergänzt. Die Rückkehrprüfung wartet auf das tatsächlich ausgewählte Datum. |
+| `tests/run.mjs` | Domänentests für Planformat, Kalender, Prompt und Routinen ergänzt. |
+| `tools/release.mjs` | Versionsfolge und gemeinsame Aktualisierung von App und Cache abgesichert. |
+
+Release-Prüfungen und Geräteabnahme siehe [Testprotokoll](TESTPROTOKOLL.md).
+
+---
+
 # 1.3-dev13 – Brand Kit 1.0
 
 Integration auf `feature/branding` auf Basis des abgeschlossenen Stands `848cf62`. Der bestehende Markenheader verwendet das zum Theme passende Standardsymbol. Die PWA verwendet den hellen Icon-Satz, Favicons verwenden Simple Standard. Nicht eingebundene Varianten verbleiben im Brand Kit. Navigation, Layoutstruktur, Funktionen, Design-Tokens, Drittanbieter-Logos und Datenspeicherung werden durch die Integration nicht geändert. Die App-Version bleibt auf ausdrücklichen Auftrag bei 1.3-dev13.
@@ -53,7 +136,7 @@ Eigentümerentscheidung: Standard-App-Icon ist **Light**, unabhängig vom App-Th
 | `docs/CHANGELOG.md` | Eigentümerentscheidung und Asset-Umfang dokumentiert. |
 | `docs/TESTPROTOKOLL.md` | Prüfung der ergänzten Dateien dokumentiert. |
 
---- 
+---
 
 # Branding-Assets – 29.12.2026 (Vorbereitung, kein Release)
 

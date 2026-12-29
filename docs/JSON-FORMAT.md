@@ -2,7 +2,7 @@
 
 Das [Planschema](../schema/movehub-plan.schema.json) beschreibt das Austauschformat. Für die tatsächliche Übernahme gelten zusätzlich [Importbereinigung](../js/modules/plans/training.js) und [Validator](../js/modules/plans/domain/validate.js). Auch ältere Beispiele können Felder enthalten, die heute entfallen.
 
-## Kompatibilität in 1.2.7
+## Kompatibilität in 1.3
 
 Beim Import bereinigt `cleanPlan()` den Plan vor der Validierung. Die folgenden älteren Schemaelemente sind keine Aufträge für neue KI-Pläne.
 
@@ -113,7 +113,7 @@ Der Plan steigert sich nie von selbst über die geplante Stufe hinaus. Die Engin
 
 ## Optionale persönliche Plansteuerung
 
-Ab 1.3-dev04 kann ein Plan unter `extensions.personalPlanning` Gesamtziel und Strategie, Phasen- und Workout-Erläuterungen, datierte eigenständige Aufgaben, Impulse und Meilensteinkriterien speichern. Das Planschema beschreibt die Felder. Der Import prüft Referenzen, doppelte Kennungen und die Typen. Die bestehenden Pflichtfelder gelten weiter. Begleitungen, Strategiehinweise, Impulse und Kriterien erhalten keinen Erledigungsstatus. Die Darstellung und Bearbeitung eigenständiger Aufgaben folgen im nächsten Entwicklungsstand.
+In 1.3 kann ein Plan unter `extensions.personalPlanning` Gesamtziel und Strategie, Phasen- und Workout-Erläuterungen, datierte eigenständige Aufgaben, Impulse und Meilensteinkriterien speichern. Das Planschema beschreibt die Felder. Der Import prüft Referenzen, doppelte Kennungen und die Typen. Die bestehenden Pflichtfelder gelten weiter. Begleitungen, Strategiehinweise, Impulse und Kriterien erhalten keinen Erledigungsstatus. Eigenständige datierte Aufgaben werden in der Wochenplanung und den gemeinsamen Tagesdetails dargestellt. Erledigen und Zurücknehmen sind ab dem vorgesehenen Tag möglich.
 
 Beim Import als Revision prüft MoveHub den aufgelösten bisherigen Kalender. Der Start bleibt erhalten. Änderungen an vergangenen Aufgaben und an Tagen mit gespeicherten Trainingsprotokollen verhindern ein Ersetzen. Ein neuer Plan kann separat gespeichert werden.
 
