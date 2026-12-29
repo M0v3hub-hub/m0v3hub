@@ -1,5 +1,9 @@
 # MoveHub 1.2 – Startseite „Übersicht“ (Personal Health Command Center)
 
+## Markenheader seit 1.3
+
+Das Standardsymbol aus Brand Kit 1.0 folgt der globalen Einstellung System, Hell oder Dunkel. Name, Claim und Motto bleiben als Text im bestehenden Header bzw. darunter. Die PWA verwendet helle Installationsicons, das Favicon die Simple-Standard-Variante. Produktive Dateien liegen unter `icons/`.
+
 ## Umgesetzt
 
 Aufbau von oben nach unten: kompakter Markenheader (Logo, MoveHub, Fitness & Health Hub, Motto, Profil-Icon zu den Einstellungen) → 2×2-Navigationsgrid → Statuskarte → „Dein Tag“ → „Deine Entwicklung“. Keine Begrüßung, kein „Deine Zentrale“, keine App-Logos, keine Diagramme, keine dauerhaft sichtbaren Eingabeformulare.

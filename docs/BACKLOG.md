@@ -1,6 +1,6 @@
 # MoveHub – Backlog (Quelle der Wahrheit für Offenes)
 
-Abgleich mit Version 1.2.7. Umsetzungsstand, automatisierte Prüfungen und Abnahme auf realen Geräten getrennt betrachten. Siehe [Testprotokoll](TESTPROTOKOLL.md) und [Entscheidungen](ENTSCHEIDUNGEN.md).
+Abgleich mit Version 1.3. Umsetzungsstand, automatisierte Prüfungen und Abnahme auf realen Geräten getrennt betrachten. Siehe [Testprotokoll](TESTPROTOKOLL.md) und [Entscheidungen](ENTSCHEIDUNGEN.md).
 
 ## 1. Apps-Seite (Auftrag in `docs/LEITLINIE.md`, Abschnitt 7)
 
@@ -77,6 +77,12 @@ Abgleich mit Version 1.2.7. Umsetzungsstand, automatisierte Prüfungen und Abnah
 
 | ID | Aufgabe | Status / Hinweise |
 |---|---|---|
-| P1 | Persönlichen Trainingsbereich umsetzen: aktiver Plan im Fokus, kompakte Wochenübersicht, Tagesdetails, getrennte Kalender-/Planwoche, Statusrückmeldung, App-Einstiege, Planstatus und nachvollziehbare Revisionen | **umgesetzt im Modul `plans`** (`training.js`, `plans.css`); Browser-Abnahme bleibt offen, da Chromium in der aktuellen Arbeitsumgebung nicht installiert ist |
+| P1 | Persönlichen Trainingsbereich umsetzen: aktiver Plan im Fokus, kompakte Wochenübersicht, Tagesdetails, getrennte Kalender-/Planwoche, Statusrückmeldung, App-Einstiege, Planstatus und nachvollziehbare Revisionen | **umgesetzt im Modul `plans`** (`training.js`, `plans.css`); automatisierte Browserprüfungen siehe Testprotokoll |
 | P2 | Mobile-/Desktop-Abnahme und Light-/Dark-Mode auf echtem Android-Gerät | **offen – Eigentümer-Abnahme** |
 | P3 | Original-App-Logos auf Apps-Seite ergänzen | **wartet auf Logo-Dateien des Eigentümers**; keine Änderungen an Apps in diesem Arbeitsschritt |
+
+## Nach Release 1.3
+
+- Gemeinsame Wochenplanung, Tagesdetails und KI-Plansteuerung einschließlich optionaler Motivationsbegleitung sind umgesetzt. Einzelheiten und Entwicklungsfolge stehen im [Changelog](CHANGELOG.md).
+- Prüfen, ob das Profilfeld „Verwendete Fitness-Apps“ nach dem Wechsel auf den App-Katalog entfallen kann. Die Entfernung ist eine separate Entscheidung.
+- Brand Kit 1.0 auf Android abnehmen. Offen sind Launcher- und Maskable-Darstellung, System-Icon-Caches und Update einer bestehenden Installation mit lokalem Datenbestand.

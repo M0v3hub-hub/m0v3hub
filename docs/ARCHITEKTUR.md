@@ -1,6 +1,6 @@
 # MoveHub – Architektur und Datenmodell
 
-Stand 1.2.7. Für Zuständigkeiten siehe [Modulkarte](MODULE.md), für Pfade und Schnittstellen [Codeübersicht](CODEMAP.md).
+Stand 1.3. Für Zuständigkeiten siehe [Modulkarte](MODULE.md), für Pfade und Schnittstellen [Codeübersicht](CODEMAP.md).
 
 ## 1. Die wichtigsten Entscheidungen
 
@@ -14,7 +14,7 @@ Stand 1.2.7. Für Zuständigkeiten siehe [Modulkarte](MODULE.md), für Pfade und
 | E6 | Alle Pfade relativ, nie mit führendem `/` | Die App läuft im Unterpfad von GitHub Pages. |
 | E7 | Kalendertage sind Text `JJJJ-MM-TT` (lokal), Wochentage nach ISO (1 = Montag) | Vermeidet Zeitzonen- und Sommerzeitfehler. Nur Zeitstempel sind UTC (`date-time`). |
 | E8 | Der Kalender wird **berechnet**, nicht gespeichert | Quelle der Wahrheit sind Plan, Einheitenprotokoll und bestätigte Anpassungen. Es gibt keinen Zustand, der auseinanderlaufen kann. |
-| E9 | ChatGPT liefert immer einen **vollständigen** Plan (neue `revision`), keine Teiländerungen | Einfacher und robuster. MoveHub zeigt vor dem Import den Unterschied zum alten Stand. |
+| E9 | ChatGPT liefert immer einen **vollständigen** Plan (neue `revision`), keine Teiländerungen | Einfacher und robuster. MoveHub zeigt eine Importvorschau. Eine manuelle Überprüfung kann auch mit einer Empfehlung ohne JSON enden. |
 | E10 | Eigener kleiner Validator in JavaScript statt einer Schema-Bibliothek | Passt zu E2. Die Schema-Dateien dienen als Dokumentation und für externe Prüfung. |
 | E11 | Vorschläge statt stiller Änderungen | Jede Planänderung ist ein Eintrag im Anpassungsprotokoll mit Begründung und Entscheidung. |
 
@@ -35,7 +35,7 @@ Datenbank `movehub`, Version 2. Schlüssel und Indizes definiert [db.js](../js/c
 | `categories` | `id` | `order` | Kategorien des App-Hubs |
 | `apps` | `id` | `categoryId`, `order` | Apps: Name, `launchUrl`, `fallbackUrl`, Icon, `builtIn` |
 | `plans` | `planId` | `status`, `updatedAt` | Plan mit Status und bereinigtem Plan-JSON |
-| `sessionLogs` | `id` | `planId`, `date`, `[planId, date]` | Einheitenprotokoll |
+| `sessionLogs` | `id` | `planId`, `date`, `[planId, date]` | Einheitenprotokoll und Status datierter persönlicher Planaufgaben (`task:`-Referenzen) |
 | `adaptationLog` | `id` | `planId`, `createdAt` | Vorschläge und Entscheidungen mit Begründung |
 | `weights` | `id` | `date` | Mehrere Messungen pro Tag möglich |
 | `habits` | `id` | – | Gewohnheiten |
@@ -89,9 +89,13 @@ Ohne Vorschläge bleibt der Plan unverändert. Der Plan steigert sich **nie** vo
 
 Bei der Initialisierung und nach der Wiederherstellung entfernen Einstellungen und Pläne bekannte Profil- und Protokollfelder. `purgeHealthData()` bereinigt auch bestehende Pläne. Die [Importregeln](JSON-FORMAT.md) beschreiben die Filter. Aus Freitexten lassen sich sensible Angaben nicht zuverlässig entfernen.
 
+### 4.4 Bereichsübergreifende Tagesplanung
+
+Pläne stellt datumsbezogen Training und optionale persönliche Planaufgaben bereit. Beim Start übergibt die App dem Planmodul die bestehende Funktion für fällige bzw. historisch dokumentierte Gewohnheiten. Die Wochenkarte und die gemeinsame Tagesdetailansicht verwenden den bestehenden Aufgabenstatus. Die Fortschrittsanzeige berücksichtigt erledigbare Einzelaufgaben. Empfehlungen, Impulse und reine Strategiehinweise erhalten keinen eigenen Aufgabenstatus. Details zu Format und Revisionen stehen im [JSON-Format](JSON-FORMAT.md).
+
 ## 5. App-Hub und Startlinks
 
-Das Modul Apps verwaltet die Zuordnung zu den vier Säulen und die Start- und Ersatzlinks. Ein Link belegt weder eine Installation noch ein absolviertes Training. Die KI nutzt für konkrete Workout-Suchen ausschließlich Fitness-Apps mit vorhandener ID.
+Das Modul Apps verwaltet die Zuordnung zu den vier Säulen und die Start- und Ersatzlinks. Ein Link belegt weder eine Installation noch ein absolviertes Training. Der auswählbare KI-Kontext nutzt die Apps-Seite als Quelle für die Kennungen und Verknüpfungsinformationen aller vier Bereiche. Konkrete Workout-Suchen verwenden Fitness-Apps mit vorhandener ID.
 
 ## 6. PWA, Offline und Updates
 

@@ -1,3 +1,43 @@
+# Release 1.3
+
+- Basis: `movehub/v1.3-dev01` bis `movehub/v1.3-dev13` plus Brand Kit 1.0 aus `25e41dc`.
+- Prüfauftrag: vollständige Suite `node tools/check.mjs --e2e` auf dem Release-Branch und GitHub Actions für den konkreten PR-Stand.
+- Erster lokaler Lauf: Logik, Modulgrenzen, Konsistenz und Escaping bestanden. 95 von 96 Browserprüfungen bestanden. Der Test zur Rückkehr aus den Tagesdetails klickte während des asynchronen Wochenwechsels. Er wartet nun auf das erwartete Kalenderdatum in Woche, Auswahl und Detailziel.
+- Gezielter Chromium-Update-Test von dev13 auf 1.3: Theme-Einstellung erhalten, neue Cache-Inhalte und Icon-Pfade verfügbar, Offline-Neuladen und Themes geprüft. Die produktiven Markenassets sind bytegleich mit den Quellen.
+- Android-Geräteprüfung bleibt separat offen: Launcher- und Maskable-Darstellung, System-Icon-Caches und Update einer bestehenden Installation mit lokalem Datenbestand.
+
+---
+
+# 1.3-dev13 – Branding-Integration
+
+- `node tools/check.mjs`: Logik, Modulgrenzen und Escaping bestanden. Konsistenzprüfung meldet die Abweichung zwischen `feature/branding` und dem für `1.3-dev13` erwarteten Branch `movehub/v1.3-dev13`. Versionsformat, App-/Cache-Gleichheit, Changelog, JSON, Codeübersicht und Assetliste bestanden. Branch und Version folgen dem konkreten Branding-Auftrag.
+- Gezielter Playwright-Lauf unter Chromium mit synthetischem Browserprofil: Update vom bisherigen dev13 über „Jetzt aktualisieren“ und anschließenden Reload geprüft. Die zuvor gespeicherte Theme-Einstellung blieb erhalten. Logo, Proportionen und horizontaler Überlauf bei 360 und 1440 Pixeln, Hell/Dunkel/System einschließlich Wechsel, Offline-Neuladen und gecachte Manifest-/HTML-Icons geprüft. Alle Produktionsassets sind bytegleich mit den Quellen. Die PNG-Installationsgrößen und Manifest-Purposes stimmen.
+- Testkorrektur: CSP blockierte die erste Wartemethode. Der gezielte Lauf bestand mit einem Service-Worker-Ereignis und explizitem Neuladen nach Aktivierung. Automatisches Neuladen ist durch diesen Lauf nicht belegt.
+- Offen: bestehende und neue Android-PWA-Installation am Gerät, Launcher-/Maskable-Darstellung, systembedingte Icon-Caches und Update mit lokalem Datenbestand auf Android. Keine projektweite Browserregression und kein CI-Lauf für diesen lokalen Stand.
+
+---
+
+# Branding-Assets – Light-Installationsicons (29.12.2026)
+
+- Fünf Light-PNG-Dateien aus dem bestehenden Brand Kit 1.0 unverändert übernommen. ZIP-Integrität, Bytegleichheit, Bildgrößen und Opazität: bestanden.
+- `node tools/codemap.mjs --check`, `node tools/sync-sw.mjs --check`, `node tools/check.mjs`: bestanden.
+- Keine App-/UI-Änderung; Browser-E2E und Android-Gerätetest folgen bei Integration. Kein PR oder Release; kein automatischer CI-Lauf für diesen Branch erwartet.
+
+---
+
+# Branding-Assets – 29.12.2026 (Vorbereitung, kein Release)
+
+- Basis: `main`, Commit `b1267df734ab3f278b1ecceb280c7dd9c8c3c423`; für die Prüfungen benötigte Dateien über den GitHub-Connector abgerufen und gegen ihre Git-Blob-SHAs geprüft (82 Dateien).
+- 20 Dateien aus dem unveränderten Brand-Kit-ZIP extrahiert; ZIP-Integrität und Bytegleichheit geprüft. SVG XML-Parsing; PNG-Bildgrößen und vollständig opake App-Icon-Hintergründe; ICO-Größen 16, 32, 48 px: **bestanden**.
+- Der erste lokale Bildprüfversuch nutzte Pillow `verify()` nach dem Einlesen der Pixel und brach deshalb ab. Prüfreihenfolge korrigiert (separates Öffnen für Integrität und Pixelprüfung); vollständige Prüfung anschließend bestanden. Kein Asset verändert.
+- `node tools/codemap.mjs`, `node tools/sync-sw.mjs`: **bestanden**, generierte Dateien unverändert (SHA-256-Abgleich).
+- `node tools/codemap.mjs --check`, `node tools/sync-sw.mjs --check`: **bestanden**.
+- `node tools/check.mjs`: **bestanden** (Logik, Modulgrenzen, Konsistenz, Escaping).
+- Browser-E2E und echtes Android-Gerät: **nicht durchgeführt**, da keine App- oder UI-Integration. Für die spätere Integration vorgesehen. CI: **nicht ausgelöst** durch regulären Push auf Feature-Branch; kein PR/Merge/Release.
+- Direkter Git-Checkout war wegen TLS-Zertifikatsfehler nicht möglich; die Prüfkopie wurde über den autorisierten Connector vollständig für die Prüfbefehle rekonstruiert.
+
+---
+
 # MoveHub 1.2.5 – Testprotokoll
 
 ## Historischer Prüfstand des Entwicklungszweigs `agent/settings-ai-ui`
@@ -500,3 +540,62 @@ Geprüfte Anwendungsbasis `e0c5883`, Arbeitsbranch `agent/docs-entwicklungsregel
 - `PLAYWRIGHT_BROWSERS_PATH=/tmp/movehub-browser node tools/check.mjs --e2e` bestand lokal mit System-Chromium. Logik, Modulgrenzen, Konsistenz, Escaping und Browserabläufe waren erfolgreich. Der Browserpfad war eine lokale Testeinrichtung.
 - Manueller Quellcodeabgleich zu IndexedDB, Planbereinigung, Feedbackexport und Wiederherstellung sowie den Auslösern von GitHub Actions. Keine Tests mit echten Nutzerdaten.
 - Kein CI-Ergebnis für diesen Dokumentationsstand. Der Branch-Push allein startet den Testworkflow nicht. Android-Gerät, Installation, Offline-Update und produktive Bereitstellung wurden nicht geprüft.
+
+## 1.3-dev01 – Versionswechsel
+
+- Ausgangspunkt war `main` bei `b1267df`. Die produktive Versionsdatei lieferte `1.2.7`.
+- `node tools/check.mjs --e2e` bestand lokal mit System-Chromium über PLAYWRIGHT_BROWSERS_PATH. Logik, Modulgrenzen, Konsistenz, Escaping und Browserabläufe einschließlich sichtbarer App-Version waren erfolgreich.
+- Übergänge in einer isolierten Git-Testkopie mit dem echten Werkzeug geprüft. Von `1.3-dev01` über `1.3-dev02` und `1.3` nach `1.4-dev01` erfolgreich. Schreiben auf `main` scheiterte erwartungsgemäß ohne Versionsänderung. Keine dieser Folgeversionen wurde auf GitHub angelegt.
+- Keine CI-Ausführung für diesen Stand nachgewiesen. Kein Test auf einem Android-Gerät, kein produktiver Update-Test und kein Release-Tag. Freigabe und tatsächliche Abstammung sind weiterhin vor jedem Release zu prüfen.
+
+## 1.3-dev02 – Wochen- und Tagesplanung
+
+Chromium mit synthetischen Daten. Der erste Lauf meldete zwei Fehler. Die Leeransicht nach dem Zurücksetzen bekam die erwartete Beschriftung zurück. Beim Löschen von Feedback wartet der Test nun auf das Entfernen des Eintrags aus dem DOM. Ein zusätzlicher Test bei 360 Pixeln zeigte einen Überlauf der Wochensteuerung. Nach dem Umbruch bestanden der Rückweg aus den Tagesdetails, die gemeinsame Ernährungsabhakung, die Breitenprüfung und die Ablehnung eines ungültigen Kalenderdatums. Android-Gerät und produktives Update sind offen.
+
+Der Wiederholungslauf mit `node tools/check.mjs --e2e` bestand in allen fünf Prüfbereichen einschließlich der Browser-Regressionen. Die abschließenden lokalen Basisprüfungen bestanden ebenfalls.
+
+## 1.3-dev03 – Pläne und Tagesdetails
+
+Die Basisprüfungen für Logik, Modulgrenzen, Konsistenz und Escaping bestanden. Der erste Browserlauf zeigte eine fehlende Indexübergabe beim Rendern der Woche. Nach der Korrektur funktionierten sieben Wochentage ohne horizontalen Überlauf, Tagesfortschritt und Rücknavigation im Chromium bei 360 Pixeln im Hellmodus und 1280 Pixeln im Dunkelmodus. Die Prüfung auf einem echten Android-Gerät bleibt offen.
+
+Der vollständige Browser-Regressionstest wurde auf Wunsch abgebrochen.
+
+## 1.3-dev04 – Import und KI-Prompt
+
+`node tools/check.mjs` bestand in den Bereichen Logik, Modulgrenzen, Konsistenz und Escaping. Geprüft wurden auch Altplan, optionale Erweiterungen, ungültige Referenz und Kalenderdatum, Erhalt der Tageshistorie sowie direkte JSON-Ausgabe und Textempfehlung bei der Überprüfung. Der vollständige Browsertest und die Geräteabnahme bleiben offen.
+
+## 1.3-dev05 – Planinhalte und Aufgaben
+
+`node tools/check.mjs` bestand in allen vier Bereichen. Eine gezielte Chromium-Prüfung mit synthetischem, über die Oberfläche importiertem Plan bestand bei 360 Pixeln im Hellmodus und 1280 Pixeln im Dunkelmodus. Geprüft wurden eingeklappter Plan, Strategie, Ernährungsroutine, Impuls, Fortschrittszählung, Speichern über Neuladen, Tageszusammenfassung, Überprüfungsprompt und horizontale Breite. Projektweite Browserregression und reales Android-Gerät bleiben offen.
+
+## 1.3-dev06 – Planzeitraum und Sicherung
+
+`node tools/check.mjs` bestand in allen vier Bereichen. Mit dem JSON-Schema-Validator wurden herkömmliche Trainingsprotokolle, erledigte Planungsaufgaben und ungültige Einträge geprüft. Chromium bei 360 Pixeln im Hellmodus exportierte einen Plan mit erledigter Aufgabe und stellte ihn über den Dateiauswahldialog in einem frischen Browserkontext wieder her. Der Status war vorhanden und ließ sich zurücknehmen. Vollständige Browserregression und reales Android-Gerät bleiben offen.
+
+## 1.3-dev07 – Doppelte Routinen
+
+`node tools/check.mjs` bestand in allen vier Bereichen. Der gezielte Chromium-Test blockierte eine zusätzliche Ernährungsdokumentation am fälligen Tag und speicherte denselben Plan mit eigenständiger Ernährungsreflexion. Die Logiktests decken auch Wiegetage, erledigte Routinen und Tage ohne passende Routine ab. Projektweite Browserregression und Geräteabnahme bleiben offen.
+
+## 1.3-dev08 – KI-Planungsauftrag 2.4
+
+`node tools/check.mjs` bestand in den Bereichen Logik, Modulgrenzen, Konsistenz und Escaping. Die Prompt-Tests prüfen die drei Planungsebenen, Ersatzaktivitäten, Phasenwechsel und App-Auswahl sowie den bestehenden direkten JSON-Ablauf und die manuelle Planüberprüfung. Die erwartete Prompt-Version im Browsertest wurde angepasst. Die vollständige Browserregression, die Android-Abnahme und ein Live-Test mit einer KI-Antwort wurden nicht durchgeführt.
+
+## 1.3-dev09 – App-Katalog im KI-Bericht
+
+`node tools/check.mjs` bestand in allen vier Bereichen. In Chromium wurden vier synthetische Apps über die Apps-Seite mit Status „Manuell zugeordnet“ gespeichert. Die Berichtsvorschau enthielt alle vier Namen und IDs, obwohl „Verwendete Fitness-Apps“ leer war. Die im Profil eingetragenen Trainingsmittel waren enthalten. Das Abwählen des App-Katalogs entfernte dessen Einträge aus der Vorschau. Die vollständige Browserregression und Geräteabnahme bleiben offen.
+
+## 1.3-dev10 – Audioangebote im KI-Prompt
+
+`node tools/check.mjs` bestand in allen vier Bereichen. Die Prompt-Tests prüfen verifizierten Inhalt mit direktem Link, das Weglassen ohne Mehrwert, die Abgrenzung zu vorhandenen Audioangeboten und die vorhandenen JSON-Felder. Eine Live-Antwort und der vollständige Browserlauf wurden nicht geprüft.
+
+## 1.3-dev11 – Tageskarte und Trainingsplan
+
+`node tools/check.mjs` bestand in allen vier Bereichen. Chromium bei 360 Pixeln im Hellmodus und 1280 Pixeln im Dunkelmodus bestätigte die geschlossene Kurzinfo, Öffnen per Tastatur, Schließen per Klick, erhaltene Phasen, entfernte Wochenblöcke und weiterhin erreichbare Ziele in den Tagesdetails. Die vollständige Browserregression und Android-Abnahme wurden nicht durchgeführt.
+
+## 1.3-dev12 – App-Einstiege in der Tageskarte
+
+`node tools/check.mjs` bestand in allen vier Bereichen. Chromium bei 360 Pixeln im Hellmodus und 1280 Pixeln im Dunkelmodus bestätigte verborgene Links im geschlossenen Zustand, FDDB und Spotify nach dem Öffnen, keinen Link ohne App und unveränderten Fortschritt nach einem Klick. Der neue Tab wurde mit einer synthetischen Antwort geprüft. Das Öffnen einer installierten Android-App wurde nicht getestet.
+
+## 1.3-dev13 – Reihenfolge der Tagesdetails
+
+`node tools/check.mjs` bestand in allen vier Bereichen. Die gezielte Chromium-Prüfung bestätigte bei 360 Pixeln im Hellmodus und 1280 Pixeln im Dunkelmodus, dass heute Training vor Ernährungsroutine und Motivationsaufgabe steht. Am ausgewählten Folgetag stand das Training ebenfalls vor den Routinen. Die vollständige Browserregression bleibt offen.

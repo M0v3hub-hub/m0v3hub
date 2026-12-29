@@ -13,3 +13,36 @@
 @media(min-width:640px){.plan-active-card{padding:22px}.plan-week-grid{gap:8px}.plan-day{min-height:94px}.plan-session{padding:16px 4px}.plan-actions{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .plan-day.state-moved .plan-day-mark{color:var(--iris)}
 .plan-delete{margin-top:9px;border-top:1px solid var(--line);padding-top:7px}.plan-delete>summary{font-size:.84rem;color:var(--bad)}.plan-delete .btn{max-width:320px}
+
+.plan-active-card > summary { min-height: 48px; align-content: center; cursor: pointer; font-weight: 700; overflow-wrap: anywhere; }
+.plan-week-head { flex-wrap: wrap; gap: 8px; }
+.plan-week-nav button { min-width: 48px; min-height: 48px; }
+.area-fitness, .workout-group { --area: #0F7A7A; }
+.area-nutrition { --area: #5C7A2E; }
+.area-health { --area: #1E4E9A; }
+.area-motivation { --area: #E9762B; }
+.area-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--area); }
+.area-dots { display: flex; gap: 2px; min-height: 6px; }
+.day-task, .workout-group { border-inline-start: 3px solid var(--area, var(--line)); padding-inline-start: 12px; }
+.day-task { padding-block: 8px; margin-block: 12px; }
+.day-task .h { flex-wrap: wrap; gap: 6px; }
+.day-task h3, .day-task p { margin: 0; overflow-wrap: anywhere; }
+.day-progress progress { display: block; width: 100%; height: 6px; accent-color: #5E5CE6; }
+.day-details-link { display:flex; justify-content:space-between; min-height:48px; margin-top:16px; background:#1A2B3C; color:white; }
+[data-theme="dark"] .day-details-link { background:#1F2C3A; color:#F0F4F8; }
+.workout-steps li { padding-block: 6px; }
+@media (max-width: 400px) { .plan-week-grid { gap:2px; } .plan-day { padding-inline:0; } }
+.plan-companion { border-inline-start: 3px solid #E9762B; padding: 6px 12px; margin-block: 10px; }
+.plan-phase-strategy > summary { min-height: 48px; align-content: center; overflow-wrap: anywhere; }
+
+.selected-day .day-task { padding-block: 0; margin-block: 8px; }
+.day-task-toggle { display: flex; align-items: center; gap: 8px; min-height: 48px; cursor: pointer; list-style: none; }
+.day-task-toggle::-webkit-details-marker { display: none; }
+.day-task-toggle::after { content: ''; inline-size: 7px; block-size: 7px; border: solid var(--mut); border-width: 0 2px 2px 0; transform: rotate(45deg); flex: none; margin-inline-end: 4px; }
+.day-task[open] > .day-task-toggle::after { transform: rotate(225deg); }
+.day-task-title { flex: 1; min-inline-size: 0; font-weight: 700; overflow-wrap: anywhere; }
+.day-task-state { font-size: .82rem; color: var(--mut); max-inline-size: 40%; overflow-wrap: anywhere; }
+.day-task-summary { padding-block-end: 10px; }
+.day-task-summary p + p { margin-block-start: 4px; }
+.day-task-toggle:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.day-task-summary .btn { display: inline-flex; align-items: center; min-height: 48px; margin-block-start: 8px; max-inline-size: 100%; }

@@ -2,6 +2,10 @@
 
 Status: **bestätigt** (ausdrücklich vom Eigentümer), **angewendet** (Empfehlung umgesetzt, nicht widersprochen), **offen**.
 
+## Branches und App-Versionen
+
+**Bestätigt durch den Eigentümer.** Ab `1.3-dev01` gilt die [Versionskonvention](../AGENTS.md#branch--und-versionskonvention). Die dritte Stelle von `1.2.7` bleibt Teil der Veröffentlichungshistorie. Die nächste reguläre Zielversion ist daher `1.3`.
+
 ## Grundsatz und Architektur
 
 | ID | Entscheidung | Status |
@@ -41,3 +45,7 @@ Status: **bestätigt** (ausdrücklich vom Eigentümer), **angewendet** (Empfehlu
 |---|---|---|
 | Y1 | Phase K (KI-Kontext) vor oder nach der Apps-Seite | umgesetzt nach Apps-Seite |
 | Y2 | Abgeleitete Dunkelmodus-Farben (siehe Leitlinie, mit * markiert) bestätigen | offen |
+
+## Planungszentrale in 1.3-dev02
+
+Start reicht den lesenden Zugriff auf fällige Gewohnheiten an Pläne weiter. Jede Quelle bleibt für ihre Einträge zuständig. Für heutige Gewohnheiten sind die vorhandenen Schreibaktionen erreichbar. An anderen Tagen zeigt die Tagesansicht den Verlauf beziehungsweise die Vorschau. Die Datumsnavigation nutzt den bestehenden Hash-Pfad.
