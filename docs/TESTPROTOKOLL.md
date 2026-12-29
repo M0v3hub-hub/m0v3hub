@@ -1,3 +1,12 @@
+# Release 1.4
+
+Basis ist `movehub/v1.4-dev05` bei `8f245d0`. Der Release übernimmt die Entwicklungsstände dev01 bis dev05 ausgehend von Version 1.3.
+
+- `node tools/check.mjs --e2e` bestand in allen fünf Prüfschritten. Die Logik-Suite umfasst 148 Prüfungen. Die vollständige Browserregression lief mit dem von Playwright verwalteten Chromium und synthetischen Testdaten.
+- Versionskonsistenz, generierte Codeübersicht, Service-Worker-Assetliste und `git diff --check` bestanden.
+- In einer bestehenden Chromium-Sitzung von 1.3 wurde über „Jetzt aktualisieren“ der Cache 1.4 aktiviert und der alte Cache entfernt. Nach explizitem Neuladen blieben der gespeicherte Dunkelmodus und ein synthetischer Gewichtseintrag erhalten. Die App startete danach offline. Der zusätzliche Lauf verwendet einen lokalen HTTP-Server ohne HTTP-Cache. Die automatische Aktualisierung der sichtbaren Seite wurde dabei nicht durchgehend bestätigt.
+- Die Android-Geräteabnahme einschließlich Launcher und Update einer installierten PWA bleibt offen. Der manuelle ChatGPT-Praxistest ist separat zu betrachten.
+
 # 1.4-dev05 – Spontane Aktivitäten und Abschlussschutz
 
 Basis `954d90d` aus `movehub/v1.4-dev04`. Entwicklungsmodus mit synthetischen Testdaten.

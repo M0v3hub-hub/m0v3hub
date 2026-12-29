@@ -1,3 +1,47 @@
+# 1.4 – Spontane Aktivitäten, Gewichtsnachträge und Planüberprüfung
+
+Übernimmt die Entwicklungsstände `movehub/v1.4-dev01` bis `movehub/v1.4-dev05`. Ausgangspunkt ist Version 1.3.
+
+- **Planung und Bestandsschutz.** Wiederverwendete Pläne behalten die Abstände ihrer Termine. Revisionen und manuelle Änderungen schützen vergangene oder protokollierte Einheiten. Die Rückmeldung für eine Einheit steht ab dem vorgesehenen Tag zur Verfügung.
+- **KI-Planung.** Prompt 2.6 konkretisiert Gesamtstrategie, Phasen, die vier Bereiche und spontane Ersatzaktivitäten. Die manuelle Überprüfung liefert zunächst eine Empfehlung. Eine ausdrücklich beauftragte Revision kann weiterhin importiert werden. Vorschau und Bericht respektieren die gewählten Datenquellen. Zusammenfassung und Einzelprotokoll unterscheiden Zusatzaktivität und Ersatz.
+- **Tagesdetails und Wochenübersicht.** Konkrete Motivationsangebote können über geprüfte HTTPS-Ziele direkt geöffnet werden. Schmale Wochenansichten bieten 48 px breite Touchflächen. Gewichtsnachträge für vergangene eingestellte Wiegetage speichern den Wert am ausgewählten Datum.
+- **Spontane Aktivitäten und Fortschritt.** Die Aktion ersetzt die tägliche Tennisabfrage und verwendet die konfigurierten Sportarten. Zusätzliche Aktivitäten erscheinen im Verlauf. Ersatz zählt einmal zur Planerfüllung. Geplante Meilensteine sind von belegten Erfolgen unterscheidbar.
+- **Abschluss und Sicherung.** Nach ausdrücklichem Planabschluss braucht jeder Aktivitätsnachtrag oder jede Rücknahme eine bewusste Bestätigung. Neue Sicherungen bewahren den Abschlusszeitpunkt, vorhandene Tennis-Einträge und den dokumentierten Ersatz. Ältere Sicherungen bleiben lesbar.
+
+### Dateien gegenüber Version 1.3
+
+| Datei | Änderung und Grund |
+|---|---|
+| `README.md` | Version 1.4 und ihre wichtigsten Bedienwege im Projekteinstieg nennen. |
+| `css/plans.css` | Wochenraster, Umbruch langer Namen und Aktivitätenformular an schmale Ansichten anpassen. |
+| `docs/BACKLOG.md` | Übernommene Verbesserungen und offene Geräte- und ChatGPT-Abnahme trennen. |
+| `docs/BEDIENUNG.md` | Ablauf für Planüberprüfung, Direktangebote, Meilensteine, Nachträge und Aktivitätskorrekturen erklären. |
+| `docs/BEREITSTELLUNG.md` | Versionsbeispiele für Release und nächste Entwicklung nachführen. |
+| `docs/CHANGELOG.md` | Zusammengefassten Releaseumfang, Dateiliste und die ausführlichen Entwicklungsstände erhalten. |
+| `docs/CODEMAP.md` | Generierte Übersicht der geänderten Module, Exporte und Verdrahtung abgleichen. |
+| `docs/JSON-FORMAT.md` | Ausgabe je KI-Auftrag, Import- und Sicherungskompatibilität sowie Aktivitäts- und Linkfelder beschreiben. |
+| `docs/TESTPROTOKOLL.md` | Prüfungen der Entwicklungsstände und der Veröffentlichung festhalten. |
+| `js/app.js` | Das einzelne Profilfeld für weitere Sportarten an das Planmodul übergeben. |
+| `js/core/data/backup.js` | Abschlusszeitpunkt bewahren und optionale Ersetzungen in der Sicherung prüfen. |
+| `js/core/version.js` | App-Version auf 1.4 setzen. |
+| `js/home/home.js` | Spontane Aktivitäten und Ersatz anzeigen und zur gemeinsamen Erfassung führen. |
+| `js/modules/ai/chatgpt.js` | Vorschau für Auftrag und Datenauswahl absichern und die Ausgabe erklären. |
+| `js/modules/ai/domain/report.js` | Prompt 2.6, bewusst gewählten Kontext, getrennten Rückblick und Aktivitätsauswertung erzeugen. |
+| `js/modules/plans/domain/calendar.js` | Historie, Termine und protokollierte Bezüge bei Kopie und Revision schützen. |
+| `js/modules/plans/domain/validate.js` | Eindeutige HTTPS-Inhaltslinks für die Anzeige prüfen. |
+| `js/modules/plans/training.js` | Kopie, Revisionsschutz, Tagesaktionen, Inhaltseinstiege, Zusatzaktivität und Ersatz integrieren. |
+| `js/modules/progress/domain/facts.js` | Aktivitätsminuten und Planerfüllung getrennt auswerten. |
+| `js/modules/progress/history.js` | Nachträgliche Gewichtseingabe, Aktivitätsverlauf und Meilensteine ergänzen. |
+| `js/modules/settings/habits.js` | Fehlende Messwerte an vergangenen Wiegetagen als nachtragbar anzeigen. |
+| `js/modules/settings/index.js` | Das Feld für weitere Sportarten öffentlich bereitstellen. |
+| `js/modules/settings/settings.js` | Nur das benötigte Feld aus dem Profil lesen. |
+| `schema/movehub-backup.schema.json` | Optionale Abschluss- und Ersatzangaben sowie die Planstatus dokumentieren. |
+| `sw.js` | Cache auf 1.4 setzen und Assetliste prüfen. |
+| `tests/e2e.py` | Neue und betroffene bestehende Bedienwege im Browser absichern. |
+| `tests/run.mjs` | Termine, Historie, Prompt, Links, Sicherungen und Aktivitätsminuten prüfen. |
+
+Durchgeführte Prüfungen und offene Geräteabnahme stehen im [Testprotokoll](TESTPROTOKOLL.md).
+
 # 1.4-dev05 – Spontane Aktivitäten und Korrekturen nach Planabschluss
 
 Grundlage ist `movehub/v1.4-dev04` bei `954d90d`.
