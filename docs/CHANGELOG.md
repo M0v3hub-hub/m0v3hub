@@ -1,3 +1,18 @@
+# 1.3-dev13 – Gleiche Reihenfolge in Woche und Tagesdetails
+
+Die Tagesdetails zeigen Training zuerst, danach die bestehenden Routinen und dann die zusätzlichen Planaufgaben. So stimmt ihre Reihenfolge mit der Tageskarte der Woche überein.
+
+| Datei | Änderung und Zweck |
+|---|---|
+| `README.md` | Entwicklungsstand aktualisiert. |
+| `docs/CHANGELOG.md` | Umfang und Prüfung dokumentiert. |
+| `docs/TESTPROTOKOLL.md` | Basis- und Browserergebnisse festgehalten. |
+| `js/core/version.js` | Entwicklungsstand gesetzt. |
+| `js/modules/plans/training.js` | Reihenfolge in den Tagesdetails für heute und andere Daten angeglichen. |
+| `sw.js` | Cache mit der App-Version synchronisiert. |
+
+Basisprüfungen und gezielte Chromium-Tests sind bestanden. Die vollständige Browserregression bleibt offen.
+
 # 1.3-dev12 – Apps aus der Wochenübersicht öffnen
 
 In der aufgeklappten Kurzinfo öffnen vorhandene App-Links die zugeordnete Trainings-, Routine- oder Planungs-App. Aufgabenstatus und Tagesfortschritt bleiben beim Öffnen unverändert.

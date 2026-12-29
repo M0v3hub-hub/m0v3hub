@@ -383,14 +383,15 @@ export async function dayScreen(hab = '', routine = null, date = today(), fromPl
   const habits = typeof hab === 'function' ? await hab(nutrition) : hab;
   const planned = rec && (tasks.some(task => task.planTask) || personal(rec.plan)?.impulses?.some(item => item.date === date))
     ? taskDetails(rec.plan, tasks, date, await listApps()) : '';
-  let head = `<p>${back}</p><h1>${heading}</h1><p class="mut">${fmt(date)}</p>${progressMarkup(tasks)}${habits}${planned}<h2 class="sec">Training</h2>`;
-  if (!rec) return head + '<div class="card">Noch kein aktiver Plan. <a href="#/plaene">Zu den Plänen</a></div>';
+  let head = `<p>${back}</p><h1>${heading}</h1><p class="mut">${fmt(date)}</p>${progressMarkup(tasks)}<h2 class="sec">Training</h2>`;
+  const followingTasks = habits + planned;
+  if (!rec) return head + '<div class="card">Noch kein aktiver Plan. <a href="#/plaene">Zu den Plänen</a></div>' + followingTasks;
   const plan = rec.plan, d = date, wk = weekNo(plan, d), { logs, dl } = dayData, apps = await listApps(), ph = wk >= 1 && phaseAt(plan, wk);
-  if (date !== today()) return head + await renderSelectedDay(plan, date, logs, dl);
+  if (date !== today()) return head + await renderSelectedDay(plan, date, logs, dl) + followingTasks;
   head += `<p class="mut">${esc(plan.planName)}</p>`;
   if (wk < 1) head += `<div class="card"><h2>Dein Plan startet am ${fmt(plan.startDate)}</h2></div>`;
-  else if (!ph) return `${head}<div class="card"><h2>Plan abgeschlossen</h2><p class="mut">Du hast alle Wochen dieses Plans hinter dir. Importiere einen neuen oder überarbeiteten Plan.</p><a class="btn p" href="#/plaene">Zu den Plänen</a></div>${reminder}`;
-  else if (ph.phase.gate && !(await meta(`gate:${plan.planId}:${ph.phase.id}`))) return `${head}<div class="card"><h2>Vor Phase „${esc(ph.phase.name)}“</h2><p>${esc(ph.phase.gate.message)}</p><p class="mut">MoveHub prüft das nicht. Bestätige erst, wenn es für dich passt.</p><button class="btn p" data-t="gate" data-id="${esc(ph.phase.id)}">Gelesen, weiter</button></div>${reminder}`;
+  else if (!ph) return `${head}<div class="card"><h2>Plan abgeschlossen</h2><p class="mut">Du hast alle Wochen dieses Plans hinter dir. Importiere einen neuen oder überarbeiteten Plan.</p><a class="btn p" href="#/plaene">Zu den Plänen</a></div>${followingTasks}${reminder}`;
+  else if (ph.phase.gate && !(await meta(`gate:${plan.planId}:${ph.phase.id}`))) return `${head}<div class="card"><h2>Vor Phase „${esc(ph.phase.name)}“</h2><p>${esc(ph.phase.gate.message)}</p><p class="mut">MoveHub prüft das nicht. Bestätige erst, wenn es für dich passt.</p><button class="btn p" data-t="gate" data-id="${esc(ph.phase.id)}">Gelesen, weiter</button></div>${followingTasks}${reminder}`;
   for (const p of evaluate(plan, logs.filter(log => !isPlanTaskLog(log)), await db.all('adaptationLog'), d, new Date().toISOString())) await db.put('adaptationLog', p);
   const fxTxt = (e) => e.type === 'delay_steps' ? (e.delta > 0 ? 'Die nächste Steigerung rückt nach hinten.' : 'Du holst eine Stufe auf.') : e.type === 'skip_session' ? `Die Einheit am ${fmt(e.fromDate)} entfällt.` : e.type === 'move_session' ? `Einheit verschoben: ${fmt(e.fromDate)} → ${fmt(e.toDate)}.` : '';
   const props = (await db.all('adaptationLog')).filter(a => a.planId === plan.planId && a.status === 'proposed').map(a => `<div class="card"><h2>Vorschlag zur Planänderung</h2><p>${esc(a.reason)}</p><p class="mut">${a.effects.map(fxTxt).join(' ')}</p><div class="bar"><button class="btn p" data-t="prop-yes" data-id="${esc(a.id)}">Annehmen</button><button class="btn" data-t="prop-no" data-id="${esc(a.id)}">Ablehnen</button></div></div>`).join('');
@@ -420,7 +421,7 @@ export async function dayScreen(hab = '', routine = null, date = today(), fromPl
   for (let i = 1; i <= 28 && !ss.length; i++) { const n = sessionsOn(plan, addDays(d, i), dl); if (n.length) { next = `<div class="card"><h2>Als Nächstes</h2><p>${fmt(addDays(d, i))}: ${n.map(x => esc(x.workout.name)).join(', ')}</p></div>`; break; } }
   const mo = monday(d); let plannedN = 0, doneN = 0;
   for (let i = 0; i < 7; i++) sessionsOn(plan, addDays(mo, i), dl).filter(x => !x.optional).forEach(x => { plannedN++; if (status(plan, x, logs)?.status === 'completed') doneN++; });
-  return `${head}${props}${missed}${ss.length ? ss.map(card).join('') : wk >= 1 ? '<div class="card"><h2>Heute ist Ruhetag</h2><p class="mut">Erholung gehört zum Training.</p></div>' : ''}${next}${tennis}
+  return `${head}${props}${missed}${ss.length ? ss.map(card).join('') : wk >= 1 ? '<div class="card"><h2>Heute ist Ruhetag</h2><p class="mut">Erholung gehört zum Training.</p></div>' : ''}${next}${tennis}${followingTasks}
   <div class="card"><h2>Diese Woche</h2><p>${doneN} von ${plannedN} Einheiten erledigt</p><p class="mut">Ziele: ${plan.goals.map(g => esc(g.title)).join(' · ')}</p></div>${reminder}`;
 }
 

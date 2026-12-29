@@ -555,3 +555,7 @@ Der vollständige Browser-Regressionstest wurde auf Wunsch abgebrochen.
 ## 1.3-dev12 – App-Einstiege in der Tageskarte
 
 `node tools/check.mjs` bestand in allen vier Bereichen. Chromium bei 360 Pixeln im Hellmodus und 1280 Pixeln im Dunkelmodus bestätigte verborgene Links im geschlossenen Zustand, FDDB und Spotify nach dem Öffnen, keinen Link ohne App und unveränderten Fortschritt nach einem Klick. Der neue Tab wurde mit einer synthetischen Antwort geprüft. Das Öffnen einer installierten Android-App wurde nicht getestet.
+
+## 1.3-dev13 – Reihenfolge der Tagesdetails
+
+`node tools/check.mjs` bestand in allen vier Bereichen. Die gezielte Chromium-Prüfung bestätigte bei 360 Pixeln im Hellmodus und 1280 Pixeln im Dunkelmodus, dass heute Training vor Ernährungsroutine und Motivationsaufgabe steht. Am ausgewählten Folgetag stand das Training ebenfalls vor den Routinen. Die vollständige Browserregression bleibt offen.
