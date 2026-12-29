@@ -1,3 +1,34 @@
+# 1.4-dev01 – Planhistorie, Sicherungen und KI-Datenschutz
+
+Basis ist `main` bei `fe39f61` (Release 1.3). Branch `movehub/v1.4-dev01`.
+
+- Wiederverwendete Pläne behalten die zeitlichen Abstände datierter Aufgaben und Impulse. Falls der letzte Termin außerhalb der verkürzten Startwoche und der verbleibenden Wochen läge, bietet MoveHub nach Rückfrage einen Start am kommenden Montag an.
+- Revisionsimport und manuelle Bearbeitung schützen auch die persönlichen Angaben zu vergangenen und protokollierten Einheiten.
+- Für zukünftige Einheiten bleibt Verschieben verfügbar. Vorzeitige Rückmeldungen sind gesperrt. Vorhandene Zukunftseinträge bleiben gespeichert und zählen erst ab ihrem Datum.
+- Der manuell kopierte KI-Bericht respektiert die Auswahl. Eine Prüfung oder Anpassung ohne ausgewählten Plan lässt sich nicht kopieren. Die Vorschau unterscheidet Anzahl und Einzelheiten erledigter Planungsaufgaben.
+
+| Datei | Änderung und Grund |
+|---|---|
+| `README.md` | Aktuellen Entwicklungsstand und veröffentlichte Basis unterscheiden. |
+| `docs/BACKLOG.md` | Abnahmelücken, Grenzen einer Altdatenreparatur und Folgestände festhalten. |
+| `docs/BEDIENUNG.md` | Startwahl bei Kopien, Rückmeldungen, geschützte Historie und Auswahl beim Kopieren erklären. |
+| `docs/CHANGELOG.md` | Änderungen, Gründe und Grenzen dieses Entwicklungsstands dateibezogen nachweisen. |
+| `docs/CODEMAP.md` | Generierte Exportliste für die Datumsverschiebung nachführen. |
+| `docs/JSON-FORMAT.md` | Revisionsprüfung, Terminabstände und Datenauswahl im Bericht beschreiben. |
+| `docs/TESTPROTOKOLL.md` | Durchgeführte Prüfungen und offene Browserabnahme getrennt belegen. |
+| `js/core/version.js` | Sichtbare Entwicklungsversion mit der Branchfolge synchronisieren. |
+| `js/modules/ai/chatgpt.js` | Während der Aktualisierung und bei fehlender Planfreigabe die Zwischenablage schützen. Veraltete Vorschauen verwerfen und auf Freitexte hinweisen. |
+| `js/modules/ai/domain/report.js` | Nur bekannte, gewählte Felder übernehmen. Erledigungen getrennt zählen, Einzelheiten nur auf Wunsch zeigen und den Rückblick zeitlich begrenzen. |
+| `js/modules/plans/domain/calendar.js` | Termine relativ zum neuen Start verschieben. Persönliche Hinweise, protokollierte Stufen, Impulse und verschobene Referenzen in der Historienprüfung berücksichtigen. |
+| `js/modules/plans/training.js` | Kopien vor dem Speichern validieren, Bearbeitungen auf Historienkonflikte prüfen und künftige Rückmeldungen bei Anzeige, Schreiben und Auswertung ausschließen. Verschieben bleibt möglich. |
+| `sw.js` | Den Offline-Cache an die Entwicklungsversion binden. |
+| `tests/e2e.py` | Browserfall mit echtem Dateiimport der Sicherung, Rückmeldesperre, Planbearbeitung und Berichtsauswahl ergänzen. |
+| `tests/run.mjs` | Zwölf zusätzliche Logikfälle für Termine, Rückblick, Revisionen, Datenschutz und Sicherungen ergänzen. |
+
+Die Logiktests und isolierten Funktionsprüfungen sind bestanden. Die abschließenden Prüfungen liefen mit einer V8-Testumgebung und simulierten Schnittstellen. Browserabnahme und regulärer Projektlauf stehen noch aus. Details im [Testprotokoll](TESTPROTOKOLL.md).
+
+Unverändert bleiben der fachliche Prompt 2.5, Plan- und Sicherungsformate, Navigation, Logos und Speicherstruktur. Keine automatische Reparatur fehlerhafter Altbestände. Die bestehende Schnittstelle für Trainingsprotokolle liefert dem Fortschrittsmodul nur Einträge bis einschließlich heute.
+
 # 1.3 – Intelligente Plansteuerung und MoveHub Brand Kit
 
 Enthält die aufeinander aufbauenden Entwicklungsstände 1.3-dev01 bis 1.3-dev13 und die Branding-Integration aus `25e41dc`. Die Entwicklungsprotokolle darunter bleiben Teil der Historie.

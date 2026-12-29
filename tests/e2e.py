@@ -37,6 +37,83 @@ def save_diagnostics():
         if srv.poll() is None: srv.terminate()
     except Exception:
         pass
+def check_plan_integrity(browser):
+    # Isolierter Bestand, damit die bisherigen Tests ihre eigenen Pläne behalten.
+    context = browser.new_context(viewport={"width": 360, "height": 800}, color_scheme="dark", accept_downloads=True)
+    page = context.new_page()
+    page.on("dialog", lambda d: d.dismiss() if "vorher als Datei" in d.message else d.accept())
+    page.goto(BASE + "#/plaene")
+    page.get_by_role("button", name="Plan importieren", exact=True).click()
+    sample = json.loads(json.dumps(plan))
+    start = today - datetime.timedelta(days=today.weekday() + 7)
+    sample["startDate"] = start.isoformat()
+    sample["internal"] = "PRIVAT_MARKER"
+    sample["extensions"] = {"personalPlanning": {
+        "tasks": [{"id": "test", "area": "motivation", "title": "Testaufgabe", "date": start.isoformat()}],
+        "workouts": [{"workoutId": "w-str-1", "goal": "Stabilität"}],
+        "impulses": [{"date": (start + datetime.timedelta(days=41)).isoformat(), "text": "Impuls"}]}}
+    page.fill("#plText", json.dumps(sample))
+    page.locator("[data-t=imp-check]").click()
+    page.locator("[data-t=imp-go][data-m=new]").click()
+    page.locator("[data-t=act]").click()
+    page.locator(".plan-active-card > summary").click()
+    page.locator("[data-g=open]").click()
+    page.locator("[data-g=review]").click()
+    until(page, "() => document.querySelector('#gPrompt').value.includes('AKTUELLER PLAN (JSON)')")
+    ok("Keine unbekannten Planfelder im Bericht", "PRIVAT_MARKER" not in page.input_value("#gPrompt"))
+    page.locator("#gptForm [name=plan]").uncheck()
+    page.locator("#gPlanHint").wait_for()
+    ok("Abgewählter Plan sperrt Überprüfung und Kopieren", not page.input_value("#gPrompt") and
+       page.locator("[data-g=copy]").is_disabled() and page.locator("[data-g=go]").is_disabled())
+    page.locator("[data-g=new]").click()
+    page.locator("[data-g=copy]:enabled").wait_for()
+    ok("Neuer Bericht ohne Plandaten bleibt möglich", sample["planId"] not in page.input_value("#gPrompt"))
+    page.locator("[data-g=close]").click()
+    page.locator(".plan-active-card").wait_for()
+    # Folgewoche in Phase 2 hat je nach Wochentag eine andere Belegung.
+    future = start + datetime.timedelta(days=14 + sample["schedule"][1]["days"][0]["weekday"] - 1)
+    page.goto(BASE + "#/tag?date=" + future.isoformat() + "&from=plaene")
+    page.locator(".plan-session").first.wait_for()
+    ok("Zukunft nur verschiebbar", page.locator("[data-t=day-done], [data-t=day-miss]").count() == 0 and
+       page.locator(".plan-move").count() > 0)
+    page.goto(BASE + "#/tag?date=" + start.isoformat() + "&from=plaene")
+    page.locator("[data-t=day-done]").first.click()
+    page.locator("[data-t=day-undo]").first.wait_for()
+    page.goto(BASE + "#/plaene")
+    page.locator(".plan-active-card > summary").click()
+    page.locator(".plan-manage > summary").click()
+    page.locator("[data-t=editp]").click()
+    index = next(i for i, w in enumerate(sample["workouts"]) if w["id"] == "w-str-1")
+    page.fill("#epWS" + str(index), "Rückwirkende Änderung")
+    page.locator("[data-t-form=editplan] button[type=submit]").click()
+    page.get_by_text("Änderungen können noch nicht gespeichert werden").wait_for()
+    page.locator("[data-t=editp-cancel]").click()
+    page.locator(".plan-active-card > summary").click()
+    page.locator(".plan-manage > summary").click()
+    page.locator("[data-t=complete]").click()
+    page.locator("[data-t=reuse]").click()
+    page.locator("[data-t=act]").wait_for()
+    page.goto(BASE + "#/einstellungen")
+    with page.expect_download() as downloaded:
+        page.locator("[data-act=export]").click()
+    path = os.path.join(tmp, "kopie.json")
+    downloaded.value.save_as(path)
+    with open(path, encoding="utf-8") as saved:
+        data = json.load(saved)["data"]
+    copy = next(row["plan"] for row in data["plans"] if row["status"] == "planned")
+    details = copy["extensions"]["personalPlanning"]
+    ok("Kopie bewahrt alle Termine und Protokoll des Originals", len(data["sessionLogs"]) == 1 and
+       data["sessionLogs"][0]["planId"] == sample["planId"] and details["tasks"][0]["date"] == copy["startDate"] and
+       datetime.date.fromisoformat(details["impulses"][0]["date"]) == datetime.date.fromisoformat(copy["startDate"]) + datetime.timedelta(days=41))
+    with page.expect_file_chooser() as picker:
+        page.locator("[data-act=pick]").click()
+    picker.value.set_files(path)
+    until(page, "() => document.querySelector('#toast').textContent.includes('wiederhergestellt')")
+    page.goto(BASE + "#/plaene")
+    page.locator("[data-t=act]").wait_for()
+    ok("Wiederherstellung nach Wiederverwendung erhält beide Pläne", page.locator(".plan-library-card").count() == 2)
+    context.close()
+
 atexit.register(save_diagnostics)
 with sync_playwright() as p:
     b = p.chromium.launch(); ctx = b.new_context(viewport={"width": 390, "height": 844}, accept_downloads=True); ctx.tracing.start(screenshots=True, snapshots=True, sources=True); pg = ctx.new_page()
@@ -302,6 +379,7 @@ with sync_playwright() as p:
     badbk = json.loads(json.dumps(old)); del badbk["data"]["plans"][0]["plan"]["goals"]; badp = os.path.join(tmp, "badplan.json"); json.dump(badbk, open(badp, "w", encoding="utf-8")); q.locator("#nav a", has_text="Einstellungen").click(); q.wait_for_timeout(300)
     q.set_input_files("#file", badp); until(q, "() => document.querySelector('#toast').textContent.includes('fehlerhaft')"); q.locator("#nav a", has_text="Fortschritt").click(); q.wait_for_timeout(300)
     ok("Sicherung mit fehlerhaftem Plan wird abgelehnt, bestehende Daten bleiben", "99 kg" in q.inner_text("main"))
+    check_plan_integrity(b)
     if not all(r[1] for r in res):
         pg.screenshot(path=os.path.join(tmp, "failure.png"), full_page=True)
     ctx.tracing.stop(path=os.path.join(tmp, "playwright-trace.zip")); trace_saved = True

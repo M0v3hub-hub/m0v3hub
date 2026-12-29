@@ -1,6 +1,12 @@
 # MoveHub – Backlog (Quelle der Wahrheit für Offenes)
 
-Abgleich mit Version 1.3. Umsetzungsstand, automatisierte Prüfungen und Abnahme auf realen Geräten getrennt betrachten. Siehe [Testprotokoll](TESTPROTOKOLL.md) und [Entscheidungen](ENTSCHEIDUNGEN.md).
+Abgleich mit 1.4-dev01 auf Basis von 1.3. Umsetzungsstand, automatisierte Prüfungen und Abnahme auf realen Geräten getrennt betrachten. Siehe [Testprotokoll](TESTPROTOKOLL.md) und [Entscheidungen](ENTSCHEIDUNGEN.md).
+
+## Qualitätsrunde 1.4
+
+- **dev01** schützt neue Plankopien, vergangene und protokollierte Einheiten sowie die Berichtsauswahl. Zukünftige Rückmeldungen bleiben aus Rückblicken ausgeschlossen. Die Browserabnahme ist noch offen.
+- **Alte fehlerhafte Kopien** benötigen eine Einzelfallprüfung. Die lokale Kopie kann eine Quell-ID tragen. In der Sicherung stehen nur Status und Plan. Ohne eindeutige Vorlage und ursprünglichen Planstart lassen sich die richtigen Abstände nicht sicher ermitteln. Eine Reparatur bestehender Daten erfordert gesonderte Freigabe. Die Sicherungsprüfung bleibt strikt.
+- **Folgestände** betreffen den fachlichen Prompt 2.6 und die UX-Abnahme. Die bisherige Prompt-Version bleibt in dev01 erhalten.
 
 ## 1. Apps-Seite (Auftrag in `docs/LEITLINIE.md`, Abschnitt 7)
 
@@ -16,7 +22,7 @@ Abgleich mit Version 1.3. Umsetzungsstand, automatisierte Prüfungen und Abnahme
 |---|---|---|
 | K1 | Kennzahlen-Zusammenfassung statt Einzelprotokoll im Bericht (Wochenvolumen, Erfüllungsquote, Belastungsverteilung, Stufenstand je Reihe, Ausfälle mit Gründen, Beschwerden, Tennis je Woche, Gewichtstrend). Einzelprotokoll als abwählbarer Abschnitt, Standard aus | **umgesetzt** (`summarizeLogs`, `summarizeWeights`, `DEFAULT_ON.logsRaw = false`, `trackStates` aus `plans.aiContext()`) |
 | K2 | Optionale Profilfelder: aktuelles Leistungsniveau und Bestleistungen, Trainingserfahrung, weitere Sportarten (z. B. Radfahren) | **umgesetzt** (`levelAndPbs`, `experience`, `otherSports` in `settings.js` und `report.js`) |
-| K3 | Prompt: Annahmen und Unsicherheiten benennen. Übersicht „Das wird übertragen“ mit Anzahl und Zeitraum je Abschnitt | **umgesetzt** (Prompt-Version `2.1`, `transferOverview` + Live-Übersicht in `chatgpt.js`) |
+| K3 | Prompt: Annahmen und Unsicherheiten benennen. Übersicht „Das wird übertragen“ mit Anzahl und Zeitraum je Abschnitt | **umgesetzt** (`transferOverview` und Live-Übersicht in `chatgpt.js`, ab 1.4-dev01 mit erledigten Planungsaufgaben bei der Überprüfung) |
 | K4 | Konvention für künftige Datenquellen (z. B. Health Connect): nur mit Freigabe, Standard aus, mit Hinweis | **umgesetzt** (`FUTURE_SOURCES` in `report.js`, Anzeige in `chatgpt.js`) |
 
 ## 3. Einstellungen und KI-Übergabe

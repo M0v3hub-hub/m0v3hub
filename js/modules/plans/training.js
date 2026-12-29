@@ -2,7 +2,7 @@
 import * as db from '../../core/data/db.js';
 import { download } from '../../core/data/backup.js';
 import { today, addDays, monday, fmt, diffDays } from '../../core/dates.js';
-import { sessionsOn, weekNo, phaseAt, totalWeeks, delays, effStep, suggestDays, logId, phaseDates, planNowText, MOVED, preservesPlanHistory } from './domain/calendar.js';
+import { sessionsOn, weekNo, phaseAt, totalWeeks, delays, effStep, suggestDays, logId, phaseDates, planNowText, MOVED, preservesPlanHistory, copyForStart } from './domain/calendar.js';
 import { validatePlan, matchingRoutine } from './domain/validate.js';
 import { evaluate } from './domain/progression.js';
 import { listApps, appUrl } from '../apps/index.js';
@@ -64,7 +64,12 @@ export async function purgeHealthData() {
     }
   }
 }
-const load = async planId => ({ logs: (await db.all('sessionLogs')).filter(l => l.planId === planId).map(stripLogHealth), dl: delays(await db.all('adaptationLog'), planId) });
+// Altprotokolle aus der Zukunft bleiben gespeichert, zählen aber noch nicht als Rückmeldung.
+async function logsThroughToday() {
+  const end = today();
+  return (await db.all('sessionLogs')).filter(log => log.date <= end).map(stripLogHealth);
+}
+const load = async planId => ({ logs: (await logsThroughToday()).filter(l => l.planId === planId), dl: delays(await db.all('adaptationLog'), planId) });
 const status = (plan, s, logs) => logs.find(l => l.id === logId(plan, s));
 
 function preview(plan, from, days, logs, dl) {
@@ -228,7 +233,7 @@ async function renderSelectedDay(plan, date, logs, dl) {
     return `<article class="plan-session workout-group"><div class="plan-session-top"><div><h3>${esc(w.name)}</h3><p class="mut">${w.durationMin} Min · ${esc(w.summary || '')}${s.optional ? ' · optional' : ''}${s.movedFrom ? ` · verschoben vom ${fmt(s.movedFrom)}` : ''}</p></div><span class="plan-session-status ${log?.status === 'completed' ? 'is-done' : ''}">${esc(state)}</span></div>
       ${w.app?.appId && w.app.appId !== 'none' ? `<div class="plan-session-app"><span>Durchführung: <b>${esc(app?.name || w.app.appId)}</b>${w.app.workoutName ? ` · ${esc(w.app.workoutName)}` : ''}</span>${url ? `<a class="btn" href="${esc(url)}" target="_blank" rel="noopener">App öffnen</a>` : ''}</div>` : ''}
       ${workoutNotes(plan, w, apps)}<details><summary>Ablauf</summary><ol class="workout-steps">${w.blocks.map(b => `<li>${esc(blockTxt(b))}</li>`).join('')}</ol></details>
-      <div class="plan-session-actions">${log ? `<span class="mut">${esc(ST[log.status] || 'Rückmeldung')} gespeichert</span><button class="mini" data-t="day-undo" data-date="${date}" data-key="${esc(s.refKey)}">Rückmeldung ändern</button>` : `<button class="mini" data-t="day-done" data-date="${date}" data-key="${esc(s.refKey)}">✓ Erledigt</button><button class="mini" data-t="day-miss" data-date="${date}" data-key="${esc(s.refKey)}">Ausgefallen</button>`}
+      <div class="plan-session-actions">${date > today() ? '' : log ? `<span class="mut">${esc(ST[log.status] || 'Rückmeldung')} gespeichert</span><button class="mini" data-t="day-undo" data-date="${date}" data-key="${esc(s.refKey)}">Rückmeldung ändern</button>` : `<button class="mini" data-t="day-done" data-date="${date}" data-key="${esc(s.refKey)}">✓ Erledigt</button><button class="mini" data-t="day-miss" data-date="${date}" data-key="${esc(s.refKey)}">Ausgefallen</button>`}
       ${!log ? `<details class="plan-move"><summary>Einheit verschieben</summary><form data-t-form="move" data-date="${date}" data-key="${esc(s.refKey)}" data-w="${esc(w.id)}" data-opt="${s.optional ? '1' : '0'}"><label>Neuer Tag<input type="date" name="toDate" min="${addDays(date, 1)}" value="${addDays(date, 1)}" required></label><button class="btn" type="submit">Verschieben</button></form></details>` : ''}</div>
       </article>`;
   }).join('');
@@ -313,9 +318,9 @@ async function editPlanView() {
     <div class="card"><h2>Einheiten</h2>
       ${p.workouts.map((w, i) => `<div class="plan-edit-item"><label for="epWN${i}">Einheit ${i + 1}: Name</label><input id="epWN${i}" name="w_${i}_name" value="${esc(w.name)}">
         <div class="row"><div><label for="epWD${i}">Dauer (Min)</label><input id="epWD${i}" name="w_${i}_min" type="number" min="1" max="300" value="${w.durationMin}"></div>
-        <div><label for="epWI${i}">Intensität</label><select id="epWI${i}" name="w_${i}_int">${intOpts.map(([k, l]) => `<option value="${k}" ${w.intensity === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div></div>
+        <div><label for="epWI${i}">Intensität</label><select id="epWI${i}" name="w_${i}_int">${w.intensity ? '' : '<option value="">Ohne Angabe</option>'}${intOpts.map(([k, l]) => `<option value="${k}" ${w.intensity === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div></div>
         <label for="epWS${i}">Kurzbeschreibung</label><input id="epWS${i}" name="w_${i}_sum" value="${esc(w.summary || '')}">
-        <label for="epWA${i}">App</label><select id="epWA${i}" name="w_${i}_app">${appOpts.map(([k, l]) => `<option value="${esc(k)}" ${(w.app?.appId || 'none') === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>
+        <label for="epWA${i}">App</label><select id="epWA${i}" name="w_${i}_app">${w.app?.appId && !appOpts.some(([id]) => id === w.app.appId) ? `<option value="${esc(w.app.appId)}" selected>${esc(w.app.appId)}</option>` : ''}${appOpts.map(([k, l]) => `<option value="${esc(k)}" ${(w.app?.appId || 'none') === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>
         <label for="epWAn${i}">Workout-Name in der App (optional)</label><input id="epWAn${i}" name="w_${i}_appName" value="${esc(w.app?.workoutName || '')}"></div>`).join('')}
     </div>
     <button class="btn p" type="submit">Änderungen prüfen und speichern</button>
@@ -341,9 +346,12 @@ async function importView() {
   return `<h1>Plan importieren</h1><div class="card"><label for="plFile">JSON-Datei wählen</label><input id="plFile" type="file" accept="application/json,.json">
   <label for="plText">oder JSON hier einfügen</label><textarea id="plText" rows="6">${esc(i.text)}</textarea><button class="btn p" data-t="imp-check">Prüfen</button><button class="btn" data-t="imp-cancel">Abbrechen</button></div>${body}`;
 }
-async function canReplace(previous, next) {
+async function canReplace(previous, next, manual = false) {
   const logs = (await db.all('sessionLogs')).filter(log => log.planId === previous.planId);
-  return preservesPlanHistory(previous, next, logs, await db.all('adaptationLog'), today());
+  const adjustments = (await db.all('adaptationLog')).filter(item => item.planId === previous.planId);
+  const date = today();
+  if (manual && previous.startDate >= date && next.startDate >= date && !logs.length && !adjustments.length) return true;
+  return preservesPlanHistory(previous, next, logs, adjustments, date);
 }
 async function routineConflicts(plan) {
   const byDate = new Map(), errors = [];
@@ -355,6 +363,28 @@ async function routineConflicts(plan) {
   }
   return errors;
 }
+async function reusePlan(rec) {
+  const source = rec.plan, date = today();
+  const invalid = validatePlan(source).errors;
+  if (invalid.length) return ctx.toast('Vorlage kann nicht übernommen werden. ' + invalid[0]);
+  let copy = copyForStart(source, date);
+  // Ein Start mitten in der Woche verkürzt den verfügbaren Planzeitraum.
+  if (validatePlan(copy).errors.length) {
+    const nextMonday = addDays(monday(date), 7);
+    if (!confirm('Bei einem Start heute lägen Termine nach dem Planende. Den neuen Plan am ' + fmt(nextMonday) + ' beginnen und alle Termine erhalten?')) return;
+    copy = copyForStart(source, nextMonday);
+  }
+  copy.planId = rec.planId.slice(0, 42) + '-reuse-' + Date.now().toString(36);
+  copy.planName += ' (neue Phase)';
+  copy.revision = 1;
+  copy.updatedAt = new Date().toISOString();
+  copy.changeLog = [...(copy.changeLog || []), { revision: 1, date, summary: 'Als neue Planphase aus „' + source.planName + '“ übernommen.' }];
+  const errors = validatePlan(copy).errors;
+  if (!errors.length) errors.push(...await routineConflicts(copy));
+  if (errors.length) return ctx.toast('Kopie nicht gespeichert. ' + errors[0]);
+  await db.put('plans', { planId: copy.planId, status: 'planned', sourcePlanId: rec.planId, updatedAt: copy.updatedAt, plan: copy });
+  ctx.toast('Als neuer geplanter Trainingsplan angelegt. Die bisherige Historie bleibt erhalten.');
+}
 async function check(text) {
   let plan, errors;
   text = text.replace(/^\s*```(?:json)?\s*/i, '').replace(/\s*```\s*$/, '');
@@ -365,6 +395,7 @@ async function check(text) {
 
 const meta = k => db.get('meta', k).then(m => m?.value);
 async function saveLog(plan, s, v) {
+  if (!s || s.date > today()) throw new Error('Rückmeldungen sind erst ab dem Trainingstag möglich.');
   const rec = { id: logId(plan, s), planId: plan.planId, date: s.date, refKey: s.refKey, workoutId: s.workout.id, status: v.status, plannedDurationMin: s.workout.durationMin, loggedAt: new Date().toISOString() };
   if (s.track) rec.trackId = s.track.id; if (v.effort) rec.effort = v.effort; if (v.minutes) rec.actualDurationMin = v.minutes; if (v.comment) rec.comment = v.comment;
   if (v.status === 'not_done' || v.status === 'aborted') rec.reason = 'other';
@@ -476,7 +507,7 @@ listen('click', 'plans', async e => {
     else if (a === 'cancel') { if (!confirm(`Trainingsplan „${rec.plan.planName}“ abbrechen?`)) return; await db.put('plans', { ...rec, status: 'cancelled', cancelledAt: new Date().toISOString() }); }
     else if (a === 'arch') await db.put('plans', { ...rec, status: 'archived', archivedAt: new Date().toISOString() });
     else if (a === 'unarch') await db.put('plans', { ...rec, status: 'planned' });
-    else if (a === 'reuse') { const copy = JSON.parse(JSON.stringify(rec.plan)), newId = `${rec.planId.slice(0, 42)}-reuse-${Date.now().toString(36)}`; copy.planId = newId; copy.planName = `${copy.planName} (neue Phase)`; copy.startDate = today(); copy.revision = 1; copy.updatedAt = new Date().toISOString(); copy.changeLog = [...(copy.changeLog || []), { revision: 1, date: today(), summary: `Als neue Planphase aus „${rec.plan.planName}“ übernommen.` }]; await db.put('plans', { planId: newId, status: 'planned', sourcePlanId: rec.planId, updatedAt: copy.updatedAt, plan: copy }); ctx.toast('Als neuer geplanter Trainingsplan angelegt. Die bisherige Historie bleibt erhalten.'); }
+    else if (a === 'reuse') await reusePlan(rec);
     else if (a === 'exp') download(rec.plan, `${rec.planId}-r${rec.plan.revision || 1}.json`);
     else if (a === 'delp') { if (!confirm(`„${rec.plan.planName}“ löschen? Das Trainingsprotokoll bleibt erhalten.`)) return; await db.del('plans', id); }
     else if (a === 'gate') { const p = await activePlan(); await db.put('meta', { key: `gate:${p.planId}:${id}`, value: true }); }
@@ -492,7 +523,13 @@ listen('click', 'plans', async e => {
       else await db.put('sessionLogs', { id: key, planId: current.planId, date, refKey: planTaskRef(task.id),
         status: 'completed', loggedAt: new Date().toISOString() });
     }
-    else if (a === 'day-done' || a === 'day-miss' || a === 'day-undo') { const p = await activePlan(), d = el.dataset.date, s = sessionsOn(p, d, delays(await db.all('adaptationLog'), p.planId)).find(x => x.refKey === el.dataset.key); if (s && a === 'day-undo') await db.del('sessionLogs', logId(p, s)); else if (s) await saveLog(p, s, { status: a === 'day-done' ? 'completed' : 'not_done' }); }
+    else if (a === 'day-done' || a === 'day-miss' || a === 'day-undo') {
+      const d = el.dataset.date;
+      if (!d || d > today()) return;
+      const p = await activePlan(), s = sessionsOn(p, d, delays(await db.all('adaptationLog'), p.planId)).find(x => x.refKey === el.dataset.key);
+      if (s && a === 'day-undo') await db.del('sessionLogs', logId(p, s));
+      else if (s) await saveLog(p, s, { status: a === 'day-done' ? 'completed' : 'not_done' });
+    }
     else if (a === 'tennis' || a === 'tennis-undo') await logTennis(a === 'tennis-undo' ? null : el.dataset.e); else if (a === 'miss') { const p = await activePlan(), s = sessionsOn(p, el.dataset.d, delays(await db.all('adaptationLog'), p.planId)).find(x => x.refKey === el.dataset.key); await saveLog(p, s, { status: 'not_done' }); }
     else if (a === 'quick' || a === 'undo') {
       const p = await activePlan(), s = sessionsOn(p, today(), delays(await db.all('adaptationLog'), p.planId)).find(x => x.refKey === el.dataset.key);
@@ -523,12 +560,18 @@ listen('submit', 'plans', async e => {
       next.startDate = String(f.get('startDate') || '').trim();
       next.phases.forEach((ph, i) => { ph.name = String(f.get(`ph_${i}_name`) || '').trim() || ph.name; ph.durationWeeks = Number(f.get(`ph_${i}_weeks`)) || ph.durationWeeks; });
       next.workouts.forEach((w, i) => {
-        w.name = String(f.get(`w_${i}_name`) || '').trim() || w.name;
+        // Unveränderte optionale Felder bleiben auch bei Altplänen exakt wie gespeichert.
+        const old = rec.plan.workouts[i], name = f.get(`w_${i}_name`);
+        if (name && name !== old.name) w.name = name.trim() || old.name;
         w.durationMin = Number(f.get(`w_${i}_min`)) || w.durationMin;
-        w.intensity = String(f.get(`w_${i}_int`) || w.intensity);
-        w.summary = String(f.get(`w_${i}_sum`) || '').trim();
-        const appId = String(f.get(`w_${i}_app`) || 'none'), appName = String(f.get(`w_${i}_appName`) || '').trim();
-        w.app = { ...(w.app || {}), appId, workoutName: appId === 'none' ? null : (appName || null) };
+        const intensity = f.get(`w_${i}_int`);
+        if (intensity) w.intensity = intensity;
+        const summary = String(f.get(`w_${i}_sum`) || '');
+        if (summary !== (old.summary || '')) w.summary = summary.trim();
+        const appId = String(f.get(`w_${i}_app`) || 'none'), appName = String(f.get(`w_${i}_appName`) || '');
+        if (appId !== (old.app?.appId || 'none') || appName !== (old.app?.workoutName || '')) {
+          w.app = { ...(w.app || {}), appId, workoutName: appId === 'none' ? null : (appName.trim() || null) };
+        }
       });
       next.revision = (rec.plan.revision || 1) + 1;
       next.updatedAt = new Date().toISOString();
@@ -536,6 +579,9 @@ listen('submit', 'plans', async e => {
       const summary = String(f.get('changeSummary') || '').trim() || 'In MoveHub bearbeitet';
       next.changeLog = [...(Array.isArray(next.changeLog) ? next.changeLog : []), { revision: next.revision, date: today(), summary }];
       const v = validatePlan(next);
+      if (!v.errors.length && !await canReplace(rec.plan, next, true)) {
+        v.errors.push('Die Änderung würde die bisherige Planung, eine Verschiebung oder ein Protokoll verändern. Ändere nur noch ausstehende Einheiten oder lege einen neuen Plan an.');
+      }
       if (v.errors.length) { st.edit = { ...st.edit, plan: next, errors: v.errors, summary }; await ctx.render(); return; }
       const o = rec.plan, aid = `${o.planId.slice(0, 48)}-r${o.revision || 1}`;
       if (!plans.some(r => r.planId === aid)) await db.put('plans', { planId: aid, revisionOf: rec.planId, revisionNumber: o.revision || 1, status: 'archived', updatedAt: o.updatedAt, plan: { ...o, planId: aid, profile: {}, planName: `${o.planName} (Revision ${o.revision || 1})` } });
@@ -563,7 +609,7 @@ export async function todaySummary(d) {
 }
 
 // Öffentliche Lesefunktionen für andere Module (nur Lesen, Eigentümer bleibt dieses Modul)
-export const getLogs = async () => (await db.all('sessionLogs')).filter(log => !isPlanTaskLog(log)).map(stripLogHealth);
+export const getLogs = async () => (await logsThroughToday()).filter(log => !isPlanTaskLog(log));
 export const getAdaptations = async () => (await db.all('adaptationLog')).filter(a => !healthText.test(a.reason || ''));
 export const activePlanData = async () => { const plan = (await db.all('plans')).find(r => r.status === 'active')?.plan; return cleanPlan(plan) || null; };
 export async function progressSnapshot(date = today()) {

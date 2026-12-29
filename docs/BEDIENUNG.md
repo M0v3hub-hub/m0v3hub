@@ -18,10 +18,11 @@
 - Tippe auf den Namen des aktiven Trainingsplans für Beschreibung, Fortschritt, Phasen und Verwaltung. Beim Einstieg ist der Abschnitt geschlossen.
 - Die Wochenübersicht zeigt sieben Tage. Mit den Pfeilen wechselst du die Kalenderwoche; „Heute“ springt zurück. Kalenderwoche und Planwoche werden getrennt angezeigt.
 - Wähle einen Tag. Die Karte darunter zeigt seine Aufgaben und den Tagesfortschritt. „Tagesdetails öffnen“ führt zur Durchführung. Die Punkte in der Woche stehen für vorhandene Aufgabenbereiche. Offene optionale Trainings gehen erst nach bestätigter Durchführung in den Tagesfortschritt ein. Auch ohne Trainingsplan zeigt die Woche fällige Gewohnheiten, Ernährungsdokumentation und Wiegetage. Heute kannst du Gewohnheiten abhaken oder eine Messung erfassen. Der App-Link öffnet die konfigurierte App. An anderen Tagen siehst du die Vorschau oder dokumentierte Gewohnheiten. Trainingsrückmeldungen sind dem ausgewählten Tag zugeordnet.
-- Einheiten lassen sich als erledigt oder ausgefallen markieren und auf einen späteren Tag verschieben. Ein App-Aufruf gilt nicht automatisch als erledigt.
+- Ab dem Trainingstag kannst du Einheiten als erledigt oder ausgefallen markieren. Zukünftige Einheiten kannst du ansehen und verschieben. Bereits gespeicherte Rückmeldungen für zukünftige Tage bleiben im Speicher und zählen erst ab dem jeweiligen Tag. Ein App-Aufruf gilt nicht automatisch als erledigt.
 - Unter „Plan verwalten“ kannst du den aktiven Plan bearbeiten, pausieren, abschließen, abbrechen oder exportieren.
 - Weitere Pläne haben eigene Status (Entwurf, geplant, aktiv, pausiert, abgeschlossen, abgebrochen, archiviert). Es kann immer nur einen aktiven Plan geben.
-- Änderungen erzeugen eine neue Revision; die vorherige Fassung bleibt als archivierte Revision im Verlauf erhalten. Abgeschlossene, abgebrochene oder archivierte Pläne können als neue Planphase wiederverwendet werden, ohne ihre Historie zu überschreiben.
+- Bei Änderungen bleibt die vorherige Fassung als archivierte Revision erhalten. Bearbeitung und Revisionsimport schützen vergangene und protokollierte Einheiten einschließlich ihrer Ziele und Hinweise. Eine Änderung an einem mehrfach verwendeten Workout kann auch frühere Tage betreffen.
+- „Als neuen Plan wiederverwenden“ übernimmt die Abstände der Aufgaben und Impulse zum Planstart. Falls bei einem Start heute ein Termin über die letzte Woche hinausreichen würde, kannst du dem Start am kommenden Montag zustimmen oder abbrechen. Die Vorlage bleibt erhalten. Bei einem Konflikt mit einer bestehenden Routine speichert MoveHub keine Kopie.
 - „Plan importieren“: JSON-Datei wählen oder Text einfügen, „Prüfen“, Vorschau ansehen und speichern. Fehler werden verständlich gemeldet.
 - „Mit ChatGPT erstellen oder anpassen“: siehe unten.
 
@@ -49,7 +50,7 @@
 ## Mit ChatGPT einen Plan erstellen oder anpassen
 
 1. Pläne → „Mit ChatGPT erstellen oder anpassen“.
-2. Aufgabe wählen, optional eine Anmerkung schreiben, Angaben ab- oder anwählen. Der Bericht enthält automatisch die Standard-Regeln, dein Profil, deine Alltagsroutine, deine Gewohnheiten und deinen Fortschritt. Du musst nichts erneut eingeben. Die Vorschau zeigt genau, was kopiert wird.
+2. Aufgabe wählen, optional eine Anmerkung schreiben, Angaben ab- oder anwählen. Die Vorschau enthält die Standardregeln, den Auftrag und die ausgewählten Angaben. Die Vorschau zeigt genau, was kopiert wird.
 3. „Kopieren und ChatGPT öffnen“, im Chat einfügen und senden.
 4. ChatGPTs Antwort (nur das JSON) kopieren. In MoveHub: Pläne → „Plan importieren“ → einfügen → „Prüfen“.
 5. Meldet MoveHub Fehler, gib sie ChatGPT zurück mit der Bitte um eine korrigierte Fassung. Hinweise (gelb) sind keine Fehler, sie weisen z. B. auf sehr lange Einheiten oder Läufe an aufeinanderfolgenden Tagen hin.
@@ -72,6 +73,10 @@ MoveHub gibt keine medizinische Einschätzung ab und erkennt keine Beschwerden. 
 ## Persönliche Plansteuerung
 
 Im aufgeklappten aktiven Plan stehen Gesamtziel, Strategie und vorhandene Phasenhinweise. Die Tagesdetails zeigen Ziele, Durchführung, App-Angebote und optionale Begleitung bei der jeweiligen Aufgabe. Eigenständige Aufgaben lassen sich ab ihrem vorgesehenen Tag erledigen und zurücknehmen. Tipps, Begleitungen und Strategiehinweise zählen nicht als Aufgaben. Vorhandene Ernährungsroutinen können einen Hinweis auf die aktuelle Phasenstrategie anzeigen.
+
+Zur Überprüfung oder Anpassung muss „Aktueller Plan“ ausgewählt sein. Andernfalls bleiben die Vorschau leer und beide Kopieraktionen gesperrt. Du kannst weiterhin einen neuen Plan ohne bisherigen Plankontext erstellen.
+
+Bei der Überprüfung nennt die Trainingszusammenfassung die Anzahl erledigter Planungsaufgaben. Datum und Titel der Erledigungen erscheinen erst bei ausgewähltem Einzelprotokoll. Die geplanten Aufgaben samt Terminen stehen unabhängig davon im gewählten Plan. Kontrolliere Freitexte, bevor du den Bericht weitergibst.
 
 „Aktuellen Plan überprüfen“ öffnet auf der ChatGPT-Unterseite denselben manuellen Ablauf aus Vorschau, Kopieren und gegebenenfalls Import. Geplante Meilensteine stehen mit ihrem Kriterium im aktiven Plan. Nachweisbare Trainingsmeilensteine erscheinen weiterhin im Fortschritt.
 

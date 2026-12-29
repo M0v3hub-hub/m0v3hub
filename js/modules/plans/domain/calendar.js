@@ -74,20 +74,44 @@ export function planNowText(plan, today) {
 export const logId = (plan, s) => `${plan.planId}|${s.date}|${s.refKey}`;
 export const phaseDates = (plan, start, weeks) => { const from = addDays(monday(plan.startDate), (start - 1) * 7); return [from, addDays(from, weeks * 7 - 1)]; };
 
+// Nur die Kopie verschieben. Abstände zum Start bleiben auch bei Zeitumstellung gleich.
+export function copyForStart(plan, startDate) {
+  const copy = JSON.parse(JSON.stringify(plan));
+  const offset = diffDays(plan.startDate, startDate);
+  copy.startDate = startDate;
+  for (const key of ['tasks', 'impulses']) {
+    for (const item of copy.extensions?.personalPlanning?.[key] || []) item.date = addDays(item.date, offset);
+  }
+  return copy;
+}
+
 // Vergleicht die fachlich aufgelöste Planung, ohne Protokolle oder Revisionen zu schreiben.
 export function preservesPlanHistory(previous, next, logs, adjustments, today) {
   if (previous.startDate !== next.startDate) return false;
   const dl = delays(adjustments, previous.planId);
-  const completedDates = new Set(logs.map(log => log.date));
+  const dates = new Set(logs.map(log => log.date));
+  // Auch eine zukünftige Verschiebung muss mit der neuen Revision auflösbar bleiben.
+  for (const move of dl[MOVED]) {
+    const [kind, id] = move.refKey.split(':');
+    const refs = kind === 'track' ? next.progressionRules.tracks : next.workouts;
+    if (!refs.some(item => item.id === id)) return false;
+    if (move.toDate < today) dates.add(move.toDate);
+  }
   const canonical = value => Array.isArray(value) ? value.map(canonical) :
     value && typeof value === 'object' ? Object.fromEntries(Object.keys(value).sort().map(key => [key, canonical(value[key])])) : value;
+  const details = (plan, id) => plan.extensions?.personalPlanning?.workouts?.find(item => item.workoutId === id);
   const signature = (plan, day) => JSON.stringify(canonical({
     sessions: sessionsOn(plan, day, dl).map(({ refKey, workout, optional, movedFrom, phase }) =>
-      ({ refKey, workout, optional, movedFrom, phaseId: phase?.id })),
+      ({ refKey, workout, optional, movedFrom, phaseId: phase?.id, notes: details(plan, workout.id) })),
     tasks: (plan.extensions?.personalPlanning?.tasks || []).filter(task => task.date === day),
+    impulses: (plan.extensions?.personalPlanning?.impulses || []).filter(item => item.date === day),
   }));
   const end = addDays(monday(previous.startDate), Math.max(totalWeeks(previous), totalWeeks(next)) * 7 - 1);
-  const dates = new Set(completedDates);
+  // Nach einer Stufenanpassung kann das Protokoll ein anderes Workout als der Kalender nennen.
+  const logged = (plan, id) => JSON.stringify(canonical([plan.workouts.find(w => w.id === id), details(plan, id)]));
+  for (const id of new Set(logs.map(log => log.workoutId).filter(Boolean))) {
+    if (logged(previous, id) !== logged(next, id)) return false;
+  }
   for (let day = monday(previous.startDate); day <= end && day < today; day = addDays(day, 1)) dates.add(day);
   return [...dates].every(day => signature(previous, day) === signature(next, day));
 }

@@ -1,3 +1,16 @@
+# 1.4-dev01 – Gezielte Prüfung im Entwicklungsmodus
+
+Basis `fe39f61`. Ausschließlich synthetische Testdaten.
+
+- Vor dem Ausfall des Cloud-Rechners bestanden die dort ausgeführten Logiktests mit `TZ=Europe/Berlin`, die Modulgrenzen und die Escaping-Prüfung auf einem Zwischenstand. Die veraltete Codeübersicht wurde neu erzeugt.
+- Der abschließende Stand wurde aus dem gleichen GitHub-Basiscommit wieder aufgebaut. Die folgenden Prüfungen liefen mit V8, den Repository-Dateien im Arbeitsspeicher und angepasster Modulladung anstelle der Node-Laufzeit. Der reguläre Projektlauf steht aus.
+- `tests/run.mjs` bestand mit 130 Logikprüfungen. Neu sind zwölf Fälle für die Terminverschiebung einschließlich Wochenende, Sicherungsprüfung 1.0 und 1.1, historische und protokollierte Einheiten, Verschiebungen, die Freigabe von Berichtsteilen und die Zeitgrenzen.
+- `tests/boundaries.mjs` meldete keine Verstöße. `tests/escaping.mjs` bestand mit 457 geprüften Einsetzstellen. `tests/consistency.mjs` bestand nach Ergänzung des Changelogs mit 14 Prüfungen. Version, Cache und Codeübersicht wurden mit der Logik der vorhandenen Werkzeuge im virtuellen Dateisystem abgeglichen.
+- 13 zusätzliche isolierte Prüfungen der Anwendungsfunktionen mit simuliertem Speicher und Ereignissen bestanden. Geprüft wurden Import, Aktivierung, Anzeige und Schreibsperre für zukünftige Einheiten, ein vorhandener Zukunftseintrag, eine rückwirkende Rückmeldung, Berichtsauswahl, abgewiesene Revision und manuelle Änderung, erlaubte Umbenennung, Abbruch und Bestätigung des Montagstarts sowie Export und Wiederherstellung mit Formatkennung 1.0 und 1.1. Die Prüfung mit Kennung 1.0 verwendete den synthetischen Export mit geänderter Kennung.
+- Fünf isolierte Prüfungen des ChatGPT-Dialogs mit simulierten Eingabefeldern bestanden. Geprüft wurden die freigegebene Überprüfung, das sofortige Leeren der Vorschau, die Kopiersperre, ein verspätetes Ergebnis und die Neuerstellung ohne alten Plan.
+
+**Offen** bleiben der Lauf mit `node tools/check.mjs`, der ergänzte Chromium-Fall in `tests/e2e.py` mit echter IndexedDB und Dateiauswahl, Mobile und Desktop in beiden Themes sowie CI. Der Cloud-Rechner war nach dem Sitzungsabbruch nicht verfügbar. Kein projektweiter Regressionslauf und keine Release-Abnahme in diesem Schritt.
+
 # Release 1.3
 
 - Basis: `movehub/v1.3-dev01` bis `movehub/v1.3-dev13` plus Brand Kit 1.0 aus `25e41dc`.

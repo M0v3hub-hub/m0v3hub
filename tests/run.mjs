@@ -1,7 +1,7 @@
 // Tests der domain-Schicht: node tests/run.mjs
 import { readFileSync } from 'node:fs';
 import { validatePlan, matchingRoutine } from '../js/modules/plans/domain/validate.js';
-import { sessionsOn, weekNo, delays, planNowText, preservesPlanHistory } from '../js/modules/plans/domain/calendar.js';
+import { sessionsOn, weekNo, delays, planNowText, preservesPlanHistory, copyForStart } from '../js/modules/plans/domain/calendar.js';
 import { addDays, weekday, monday } from '../js/core/dates.js';
 const plan = JSON.parse(readFileSync(new URL('../examples/beispielplan-einstieg.json', import.meta.url)));
 let fails = 0;
@@ -284,6 +284,77 @@ outsidePlan.extensions.personalPlanning.tasks[0].date = addDays(plan.startDate, 
 outsidePlan.extensions.personalPlanning.impulses = [{ date: addDays(plan.startDate, 500), text: 'Zu spät' }];
 t('Persönliche Aufgaben und Impulse müssen im Planzeitraum liegen',
   validatePlan(outsidePlan).errors.filter(error => error.includes('außerhalb des Plans')).length === 2);
+
+// Wiederverwendung und Historie, einschließlich der laufenden Woche.
+const dated = structuredClone(personal);
+const pp = dated.extensions.personalPlanning;
+pp.impulses = [{ date: '2026-01-08', text: 'Ein kurzer Impuls' }];
+pp.workouts = [{ workoutId: 'w-str-1', goal: 'Stabilität', instructions: 'Ruhig', offer: 'Kurs', companion: { text: 'Begleitung' } }];
+const shifted = copyForStart(dated, '2026-03-27');
+t('Kopie verschiebt Termine über Zeitumstellung hinweg, Quelle bleibt unverändert',
+  shifted.extensions.personalPlanning.tasks[0].date === '2026-03-27' &&
+  shifted.extensions.personalPlanning.impulses[0].date === '2026-03-30' &&
+  dated.startDate === '2026-01-05' && pp.tasks[0].date === dated.startDate && pp.impulses[0].date === '2026-01-08');
+t('Verschobene Vorlage und Altplan bleiben sicherungsfähig', ['1.0', '1.1'].every(schemaVersion =>
+  !thr(() => checkBackup({ ...bk({ plans: [{ plan: shifted }, { plan: copyForStart(plan, '2026-05-04') }] }), schemaVersion }))));
+const lastSunday = structuredClone(dated);
+lastSunday.extensions.personalPlanning.impulses[0].date = '2026-02-15';
+t('Letzter Sonntag passt nach verkürzter Startwoche erst mit dem nächsten Montag',
+  validatePlan(copyForStart(lastSunday, '2026-03-27')).errors.length === 1 &&
+  !validatePlan(copyForStart(lastSunday, '2026-03-30')).errors.length);
+const revisedNotes = changes => {
+  const updated = structuredClone(dated);
+  Object.assign(updated.extensions.personalPlanning.workouts[0], changes);
+  return updated;
+};
+t('Vergangene Einheit der aktuellen Woche schützt alle persönlichen Hinweise',
+  ['goal', 'instructions', 'offer', 'companion'].every(key => {
+    const updated = revisedNotes({ [key]: key === 'companion' ? { text: 'Anders' } : 'Anders' });
+    return !validatePlan(updated).errors.length && !preservesPlanHistory(dated, updated, [], [], '2026-01-06');
+  }));
+const otherGoal = revisedNotes({ goal: 'Anderes Ziel' });
+t('Protokollierte Stufe bleibt auch bei abweichender Kalenderstufe geschützt',
+  !preservesPlanHistory(dated, otherGoal, [L('2026-01-07', 't-strength', { workoutId: 'w-str-1' })], [], '2026-01-05'));
+t('Ausstehende Einheit änderbar, nach Rückmeldung am selben Tag geschützt',
+  preservesPlanHistory(dated, otherGoal, [], [], dated.startDate) &&
+  !preservesPlanHistory(dated, otherGoal, [L(dated.startDate, 't-strength')], [], dated.startDate));
+const moved = [acc([{ type: 'move_session', fromDate: '2026-01-05', toDate: '2026-01-08', refKey: 'track:t-strength' }])];
+t('Verschiebung bleibt bei unveränderter Revision erhalten, Entfernen der Reihe gesperrt',
+  preservesPlanHistory(dated, structuredClone(dated), [], moved, '2026-01-07') &&
+  !preservesPlanHistory(dated, { ...dated, progressionRules: { tracks: [] } }, [], moved, '2026-01-07'));
+
+// Bericht und Übertragungsübersicht müssen dieselbe bewusste Auswahl abbilden.
+const testPlan = structuredClone(dated);
+testPlan.internal = 'MARKER_ROOT';
+testPlan.workouts[0].blocks[0].private = 'MARKER_BLOCK';
+testPlan.workouts[0].app = { appId: 'demo-app', note: 'MARKER_APP' };
+testPlan.changeLog = [{ revision: 1, summary: 'MARKER_CHANGE' }];
+testPlan.extensions.extra = { text: 'MARKER_EXTENSION' };
+const reviewData = { ...dat, kind: 'review', plan: testPlan, logs: [L('2026-02-13', 't-runwalk', { workoutId: 'MARKER_FUTURE' })],
+  taskLogs: [{ date: dated.startDate, refKey: 'task:podcast', status: 'completed' }, { date: '2026-02-13', status: 'completed' }],
+  habitLines: ['- Bewegung (täglich, App: MARKER_APP) – letzte 28 Tage: 1 von 28 erledigt'] };
+const noPlan = { ...all, plan: false };
+t('Ohne Planfreigabe keine Überprüfung, keine Anpassung und keine angebliche Übertragung',
+  !buildPrompt('review', '', noPlan, reviewData) && !buildPrompt('extend', '', noPlan, reviewData) &&
+  transferOverview(noPlan, reviewData).every(item => !item.included));
+const redacted = buildPrompt('review', '', { ...DEFAULT_ON, fitnessApps: false, adapt: false }, reviewData);
+t('Keine unbekannten Felder, abgewählten App-Verweise oder Änderungsnotizen im KI-Kontext',
+  !redacted.includes('MARKER_') && redacted.includes('Stabilität') && redacted.includes('1 von 28') &&
+  testPlan.internal === 'MARKER_ROOT' && testPlan.workouts[0].app.appId === 'demo-app');
+const withDetails = buildPrompt('review', '', all, reviewData);
+const counts = transferOverview(DEFAULT_ON, reviewData);
+t('Rückblick und Übersicht ignorieren zukünftige Protokolle und zählen persönliche Aufgaben getrennt',
+  !withDetails.includes('MARKER_FUTURE') && withDetails.includes('Keine Einheiten in den letzten 8 Wochen') &&
+  counts.find(row => row.key === 'logs').summary.includes('0 Einheit(en)') &&
+  counts.find(row => row.key === 'logs').summary.includes('1 erledigte Planungsaufgabe') &&
+  !counts.find(row => row.key === 'logsRaw').included);
+t('Aufgabenabschluss nur als Anzahl, Datum und Titel der Erledigung nur mit Detailfreigabe',
+  redacted.includes('ERLEDIGTE PLANUNGSAUFGABEN (letzte 8 Wochen)\nAnzahl: 1') &&
+  !redacted.includes('2026-01-05 · Podcast anhören') && withDetails.includes('2026-01-05 · Podcast anhören') &&
+  !buildPrompt('review', '', { ...all, logs: false }, reviewData).includes('ERLEDIGTE PLANUNGSAUFGABEN'));
+t('Neuer Plan ohne vorherigen Plankontext verrät keine Trainings- oder Reihennamen',
+  !buildPrompt('new', '', noPlan, { ...dat, trackStates: [{ name: 'MARKER_TRACK', step: 0, total: 1 }] })
+    .match(/Gehen und Joggen 2|MARKER_TRACK|beispiel-einstieg|w-rw-2/));
 
 const dueRoutines = [{ habit: { id: 'nutrition', name: 'Essensprotokoll' }, done: true },
   { habit: { id: 'weight', kind: 'weight', name: 'Gewicht erfassen' }, done: false }];

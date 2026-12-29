@@ -55,26 +55,86 @@ const clean = a => a.filter(Boolean).join('\n');
 const r1 = n => Math.round(n * 10) / 10;
 const HEALTH_EVENTS = new Set(['illness_reported', 'pain_reported']);
 const HEALTH_TEXT = /krankheit|krank|beschwer|schmerz|medical|medizin|gesundheit|einschränk|symptom|verletz|safety|gesundheits|illness|pain/i;
-function planForPrompt(source) {
-  if (!source) return null;
-  const plan = JSON.parse(JSON.stringify(source));
-  delete plan.safety; plan.profile = {};
-  for (const phase of plan.phases || []) delete phase.gate;
-  for (const workout of plan.workouts || []) delete workout.safetyNote;
-  for (const rule of plan.progressionRules?.rules || []) {
-    if (rule.hold) {
-      delete rule.hold.onPain; delete rule.hold.onIllness;
-      if (!Object.keys(rule.hold).length) delete rule.hold;
-    }
-  }
-  plan.adaptationRules = (plan.adaptationRules || []).filter(rule => !HEALTH_EVENTS.has(rule.trigger?.event) && !HEALTH_TEXT.test(rule.message || '') && !HEALTH_TEXT.test(rule.description || ''));
+// Im Bericht nur fachlich bekannte Felder ausgeben. Die gespeicherte Vorlage bleibt unverändert.
+function fields(item, names) {
+  if (!item) return undefined;
+  const scalar = value => value === null || ['string', 'number', 'boolean'].includes(typeof value);
+  return Object.fromEntries(names.split(' ').filter(key => scalar(item[key]) ||
+    (Array.isArray(item[key]) && item[key].every(scalar))).map(key => [key, item[key]]));
+}
+
+function planForPrompt(source, sec) {
+  if (!sec.plan || !source) return null;
+  const block = item => ({
+    ...fields(item, 'kind label durationSec effort name sets reps holdSec restSec howTo notes repeat'),
+    steps: item.kind === 'group' ? item.steps.map(block) : undefined,
+  });
+  const params = item => fields(item, 'count days withinDays maxShiftDays noCatchUp replaceWorkoutTypes');
+  const limits = source.progressionRules.limits, details = source.extensions?.personalPlanning;
+  const plan = {
+    ...fields(source, 'schemaVersion planId revision planName description createdAt updatedAt startDate'),
+    profile: {},
+    goals: source.goals.map(g => fields(g, 'id title category description target')),
+    phases: source.phases.map(p => fields(p, 'id name description durationWeeks goalIds')),
+    schedule: source.schedule.map(s => ({
+      phaseId: s.phaseId,
+      days: s.days.map(day => ({ ...fields(day, 'weekday optional alternativeWeekdays'), ref: fields(day.ref, 'kind id') })),
+    })),
+    workouts: source.workouts.map(w => ({
+      ...fields(w, 'id name type durationMin intensity summary'),
+      app: sec.fitnessApps ? fields(w.app, 'appId workoutName note') : undefined,
+      blocks: w.blocks.map(block),
+    })),
+    progressionRules: {
+      limits: limits && {
+        ...fields(limits, 'maxStepsPerTrackPerWeek'),
+        minRestDaysBetweenSessionsOfType: fields(limits.minRestDaysBetweenSessionsOfType, 'walk run_walk run strength mobility tennis other'),
+      },
+      tracks: source.progressionRules.tracks.map(t => ({
+        ...fields(t, 'id name workoutType'), steps: t.steps.map(step => fields(step, 'workoutId plannedWeek label')),
+      })),
+      rules: source.progressionRules.rules?.map(r => ({
+        ...fields(r, 'id description trackIds workoutTypes'), advance: fields(r.advance, 'minSessionsInRow allowedEfforts'),
+        repeat: fields(r.repeat, 'efforts statuses'), regress: fields(r.regress, 'problemSessionsInRow stepsBack'),
+      })),
+    },
+    adaptationRules: source.adaptationRules.filter(rule => !HEALTH_EVENTS.has(rule.trigger?.event) &&
+      !HEALTH_TEXT.test(rule.message || '') && !HEALTH_TEXT.test(rule.description || '')).map(rule => ({
+        ...fields(rule, 'id description requiresConfirmation message'),
+        trigger: { ...fields(rule.trigger, 'event'), params: params(rule.trigger?.params) },
+        action: { ...fields(rule.action, 'type'), params: params(rule.action?.params) },
+      })),
+    changeLog: sec.adapt ? source.changeLog?.map(c => fields(c, 'revision date summary')) : undefined,
+  };
+  if (details) plan.extensions = { personalPlanning: {
+    ...fields(details, 'goal strategy'),
+    phases: details.phases?.map(p => ({
+      ...fields(p, 'phaseId goal criteria'), strategies: fields(p.strategies, 'fitness nutrition health motivation'),
+    })),
+    workouts: details.workouts?.map(w => ({
+      ...fields(w, sec.fitnessApps ? 'workoutId goal instructions offer' : 'workoutId goal instructions'),
+      companion: sec.fitnessApps ? fields(w.companion, 'text appId') : undefined,
+    })),
+    tasks: details.tasks?.map(t => fields(t, 'id date area title goal instructions optional' + (sec.fitnessApps ? ' offer appId' : ''))),
+    impulses: details.impulses?.map(i => fields(i, 'date text')),
+    milestones: details.milestones?.map(m => fields(m, 'title criterion phaseId')),
+  } };
   return plan;
 }
 
+function recentEntries(entries, today, days) {
+  const from = addDays(today, -days);
+  return entries.filter(item => item.date >= from && item.date <= today);
+}
+const reviewTasks = (kind, taskLogs, today) => kind === 'review'
+  ? recentEntries(taskLogs, today, 56).filter(log => log.status === 'completed') : [];
+const needsPlan = (kind, sec) => kind !== 'new' && kind !== 'assess' && !sec.plan;
+const decisions = adapt => adapt.filter(x => x.status !== 'proposed' && !HEALTH_TEXT.test(x.reason || '') && !HEALTH_EVENTS.has(x.trigger?.event))
+  .sort((a, b) => a.createdAt < b.createdAt ? -1 : 1).slice(-10);
+
 // Kennzahlen-Zusammenfassung statt Einzelprotokoll (K1). Rein, erfindet keine Daten.
 export function summarizeLogs(logs, trackStates = [], today) {
-  const from56 = addDays(today, -56);
-  const recent = logs.filter(x => x.date >= from56);
+  const recent = recentEntries(logs, today, 56);
   const train = recent.filter(x => x.refKey !== 'extra:tennis');
   const tennis = recent.filter(x => x.refKey === 'extra:tennis');
   const L = [];
@@ -116,8 +176,7 @@ export function summarizeLogs(logs, trackStates = [], today) {
 }
 
 export function summarizeWeights(weights, today) {
-  const from84 = addDays(today, -84);
-  const w = [...weights].filter(x => x.date >= from84).sort((a, b) => a.date < b.date ? -1 : 1);
+  const w = recentEntries(weights, today, 84).sort((a, b) => a.date < b.date ? -1 : 1);
   if (!w.length) return 'Keine Einträge.';
   const first = w[0], last = w.at(-1), days = Math.max(0, diffDays(first.date, last.date));
   const diff = r1(last.weightKg - first.weightKg), perWk = days >= 7 ? r1(diff / (days / 7)) : null;
@@ -129,9 +188,12 @@ export function summarizeWeights(weights, today) {
 // Übersicht „Das wird übertragen“ (K3): Anzahl und Zeitraum je Abschnitt.
 export function transferOverview(sec, d) {
   const { profile: pr = {}, routineText: rt = '', habitLines = [], apps = [], plan, logs = [], weights = [], adapt = [], today } = d;
-  const recentLogs = logs.filter(x => x.date >= addDays(today, -56));
-  const recentWeights = weights.filter(x => x.date >= addDays(today, -84));
-  const decidedAdapt = adapt.filter(x => x.status !== 'proposed').slice(-10);
+  const kind = plan ? d.kind || 'new' : 'new';
+  const recentLogs = recentEntries(logs, today, 56);
+  const recentWeights = recentEntries(weights, today, 84);
+  const decidedAdapt = decisions(adapt);
+  const count = reviewTasks(kind, d.taskLogs || [], today).length;
+  const taskInfo = count ? ' · ' + count + ' erledigte Planungsaufgabe(n)' : '';
   const fitnessApps = apps.filter(a => a.pillar === 'fitness');
   const profileCount = [pr.ageYears, pr.heightCm, pr.sessionsPerWeek, pr.goals, pr.background, pr.experience, pr.otherSports, pr.preferred, pr.facilities].filter(Boolean).length;
   const items = [
@@ -141,15 +203,15 @@ export function transferOverview(sec, d) {
     ['routine', 'Alltagsroutine', rt ? 'hinterlegt' : 'leer'],
     ['habits', 'Dauerhafte Gewohnheiten', `${habitLines.length} aktive Gewohnheit(en), letzte 28 Tage`],
     ['plan', 'Aktueller Plan', plan ? `1 Plan (${plan.phases?.length || 0} Phasen)` : 'kein aktiver Plan'],
-    ['logs', 'Trainingszusammenfassung', `${recentLogs.length} Einheit(en) verdichtet, letzte 8 Wochen`],
-    ['logsRaw', 'Einzelprotokoll (Details)', `${recentLogs.length} Einzelzeile(n), letzte 8 Wochen`],
+    ['logs', 'Trainingszusammenfassung', `${recentLogs.length} Einheit(en) verdichtet, letzte 8 Wochen${taskInfo}`],
+    ['logsRaw', 'Einzelprotokoll (Details)', `${recentLogs.length} Trainingszeile(n), letzte 8 Wochen${taskInfo}`],
     ['weight', 'Gewichtstrend', `${recentWeights.length} Eintrag/Einträge, letzte 12 Wochen`],
     ['adapt', 'Bisherige Planänderungen', `${decidedAdapt.length} Entscheidung(en)`],
   ];
   return items.map(([key, label, summary]) => ({
     key,
     label,
-    included: key === 'logsRaw' ? !!(sec.logs && sec.logsRaw) : !!sec[key],
+    included: !needsPlan(kind, sec) && !!sec[key] && (key !== 'logsRaw' || !!sec.logs),
     summary,
   }));
 }
@@ -157,15 +219,16 @@ export function transferOverview(sec, d) {
 export function buildPrompt(kind, note, sec, d) {
   const { profile: profileData = {}, routineText: routineTxt = '', habitLines = [], apps = [], plan: rawPlan, planNow = '', trackStates = [], logs: rawLogs = [], taskLogs = [], weights = [], adapt: rawAdapt = [], promptExtra = '', today } = d;
   const pr = { ...profileData }; delete pr.healthNotes; delete pr.notes;
-  const plan = planForPrompt(rawPlan);
+  const k = rawPlan ? kind : 'new', json = k !== 'assess';
+  if (needsPlan(k, sec)) return '';
+  const plan = planForPrompt(rawPlan, sec);
   const logs = rawLogs.map(x => {
     const clean = { ...x };
     for (const key of ['pain', 'illness', 'health', 'healthNotes', 'medical', 'medicalNotes', 'conditions', 'symptoms', 'limitations', 'restrictions', 'injuries']) delete clean[key];
     if (HEALTH_TEXT.test(clean.reason || '')) delete clean.reason;
     return clean;
   });
-  const adapt = rawAdapt.filter(x => !HEALTH_TEXT.test(x.reason || '') && !HEALTH_EVENTS.has(x.trigger?.event));
-  const k = plan || kind === 'new' ? kind : 'new', json = k !== 'assess';
+  const adapt = decisions(rawAdapt);
   const names = plan ? Object.fromEntries(plan.workouts.map(w => [w.id, w.name])) : {};
   const L = [];
   L.push(`=== 1. STANDARD-REGELN (Version ${STANDARD_PROMPT_VERSION}) ===\n${STANDARD}\n\nPLANUNGSREGELN FÜR PLÄNE:\n${PLAN_RULES}${promptExtra.trim() ? `\n\nZUSÄTZLICHE REGELN DES NUTZERS:\n${promptExtra.trim()}` : ''}${json ? `\n\nFORMAT (verbindlich):\n${FORMAT}` : ''}`);
@@ -213,28 +276,33 @@ export function buildPrompt(kind, note, sec, d) {
     else {
       const now = planNow;
       if (k === 'new') S.push(`### AKTUELLER PLAN\nBisheriger Plan: ${plan.planName} (Revision ${plan.revision || 1}), Phasen: ${plan.phases.map(p => `${p.name} (${p.durationWeeks} Wochen)`).join(', ')}. ${now}`);
-      else { const { history, profile, ...rest } = plan; S.push(`### AKTUELLER PLAN (JSON)\n${JSON.stringify({ ...rest, profile: {} })}\n${now}`); }
+      else { S.push(`### AKTUELLER PLAN (JSON)\n${JSON.stringify(plan)}\n${now}`); }
     }
   }
   if (sec.logs) {
-    S.push(`### TRAININGSZUSAMMENFASSUNG (letzte 8 Wochen)\n${summarizeLogs(logs, trackStates, today)}`);
+    S.push(`### TRAININGSZUSAMMENFASSUNG (letzte 8 Wochen)\n${summarizeLogs(logs, plan ? trackStates : [], today)}`);
     if (sec.logsRaw) {
-      const l = logs.filter(x => x.date >= addDays(today, -56)).sort((a, b) => a.date < b.date ? -1 : 1);
-      S.push(`### TRAININGSPROTOKOLL (Einzelzeilen, letzte 8 Wochen)\n${l.length ? l.map(x => [x.date, x.refKey === 'extra:tennis' ? 'Tennis' : names[x.workoutId] || x.workoutId, ST[x.status], x.effort && `Belastung ${EF[x.effort]}`, x.actualDurationMin && `${x.actualDurationMin} Min`, ].filter(Boolean).join(' | ')).join('\n') : 'Noch keine Einheiten dokumentiert.'}`);
+      const l = recentEntries(logs, today, 56).sort((a, b) => a.date < b.date ? -1 : 1);
+      S.push(`### TRAININGSPROTOKOLL (Einzelzeilen, letzte 8 Wochen)\n${l.length ? l.map(x => [x.date, x.refKey === 'extra:tennis' ? 'Tennis' : plan ? names[x.workoutId] || x.workoutId : 'Training', ST[x.status], x.effort && `Belastung ${EF[x.effort]}`, x.actualDurationMin && `${x.actualDurationMin} Min`, ].filter(Boolean).join(' | ')).join('\n') : 'Noch keine Einheiten dokumentiert.'}`);
     }
   }
   if (k === 'review' && sec.logs) {
-    const namedTasks = plan?.extensions?.personalPlanning?.tasks || [];
-    const completed = taskLogs.filter(log => log.status === 'completed' && log.date >= addDays(today, -56) && log.date <= today)
-      .map(log => [log.date, namedTasks.find(task => 'task:' + task.id === log.refKey && task.date === log.date)?.title].filter(Boolean).join(' · '));
-    if (completed.length) S.push('### ERLEDIGTE PLANUNGSAUFGABEN (letzte 8 Wochen)\n' + completed.join('\n'));
+    const completed = reviewTasks(k, taskLogs, today);
+    if (completed.length) {
+      S.push('### ERLEDIGTE PLANUNGSAUFGABEN (letzte 8 Wochen)\nAnzahl: ' + completed.length);
+      if (sec.logsRaw) {
+        const tasks = plan.extensions?.personalPlanning?.tasks || [];
+        S.push(completed.map(log => [log.date, tasks.find(task => 'task:' + task.id === log.refKey && task.date === log.date)?.title]
+          .filter(Boolean).join(' · ')).join('\n'));
+      }
+    }
   }
   if (sec.weight) {
     S.push(`### GEWICHTSVERLAUF (letzte 12 Wochen, Trend)\n${summarizeWeights(weights, today)}`);
   }
-  if (sec.adapt) { const a = adapt.filter(x => x.status !== 'proposed').sort((p, q) => p.createdAt < q.createdAt ? -1 : 1).slice(-10); S.push(`### BISHERIGE PLANÄNDERUNGEN\n${a.length ? a.map(x => `${x.createdAt.slice(0, 10)} | ${AS[x.status]} | ${x.reason}`).join('\n') : 'Keine.'}`); }
+  if (sec.adapt) { S.push(`### BISHERIGE PLANÄNDERUNGEN\n${adapt.length ? adapt.map(x => `${x.createdAt.slice(0, 10)} | ${AS[x.status]} | ${x.reason}`).join('\n') : 'Keine.'}`); }
   if (S.length) L.push(`=== B. AKTUELLER KONTEXT UND FORTSCHRITT (Stand ${today}) ===\n${S.join('\n\n')}`);
-  if (sec.habits && habitLines.length) L.push(`=== C. GEWOHNHEITEN UND TÄGLICHE AUFGABEN ===\nDiese Gewohnheiten gelten unabhängig vom Trainingsplan. Sie sind keine Trainingseinheiten und gehören nicht in den Plan.\n${habitLines.join('\n')}`);
+  if (sec.habits && habitLines.length) L.push(`=== C. GEWOHNHEITEN UND TÄGLICHE AUFGABEN ===\nDiese Gewohnheiten gelten unabhängig vom Trainingsplan. Sie sind keine Trainingseinheiten und gehören nicht in den Plan.\n${habitLines.map(line => sec.fitnessApps ? line : line.replace(/, App: .*?(?=, Erinnerung |\) – letzte 28 Tage:|\)$)/, '')).join('\n')}`);
   const task = !json ? '' : k === 'new' ? `\nNeuer Plan: planId z. B. "plan-${today.replaceAll('-', '')}", revision 1, startDate ${addDays(monday(today), 7)} (ein Montag).`
     : `\nFalls eine Änderung erforderlich und ausdrücklich gewünscht ist, gib den vollständigen überarbeiteten Plan zurück: planId "${plan.planId}" beibehalten, revision ${(plan.revision || 1) + 1}, updatedAt aktuell, startDate "${plan.startDate}" beibehalten, changeLog ergänzen. Bereits vergangene Wochen nicht ändern.`;
   L.push(`=== 5. AUFTRAG ===\n${TASK[k]}${note ? `\nMeine Anmerkung: ${note}` : ''}${task}`);
